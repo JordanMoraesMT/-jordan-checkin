@@ -1,6 +1,6 @@
 // TeamCheck — App (orquestração principal)
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
-import { Store, Map as MapIcon, MapPin, BarChart3, Calendar, Users, Settings, Plus, RefreshCw, ChevronUp, BookUser, Building2, Contact, Menu, Sun, Moon, ChevronRight, Gauge, KeyRound, Sparkles, Settings2 } from "lucide-react";
+import { Store, Map as MapIcon, MapPin, BarChart3, Calendar, Users, Settings, Plus, RefreshCw, ChevronUp, BookUser, Building2, Contact, Menu, Sun, Moon, ChevronRight, Gauge, KeyRound, Sparkles, Settings2, ClipboardCheck } from "lucide-react";
 import { aplicarTema, chaveMarca, HOMES, API, USERS, PEND_PREFIXO, pendenciasDe, fD1, toLocalDate, todayLocal, S, fT, fD, mins, hrsMin, hav, sL, sS, gps, fixMojibake, isRealVisit, loadCatalogos, syncFetch, reenviarSyncPendente, temSyncPendente, unificarCidades, temCoord } from "./lib";
 import { useSugestaoVisita, CartaoSugestao, sugCheckinLigado } from "./proximidade";
 import { Login, Banner, NoteModal, PendenciasAlerta, NewClientModal, PeopleModal, EditModal, JourneyModal, DayEndModal, DivergentModal, SearchOrAddModal, JordanLogo } from "./components";
@@ -8,6 +8,7 @@ import { RotasTab } from "./tabs/RotasTab";
 const AnaliseTab=lazy(()=>import("./tabs/AnaliseTab").then(m=>({default:m.AnaliseTab})));// v75/76: análise de visitas (vendedor vê sem valores)
 import { sugerirProxima, analisar, rotuloArea, chaveArea } from "./analiseVisitas.js";
 import { carregarBase, carregarPremissas } from "./analiseDados.js";
+const AvaliacaoTab=lazy(()=>import("./tabs/AvaliacaoTab").then(m=>({default:m.AvaliacaoTab})));// v139: avaliação de rota (coaching), só admin
 const RelatorioTab=lazy(()=>import("./tabs/RelatorioTab").then(m=>({default:m.RelatorioTab})));// recharts só carrega ao abrir o Relatório
 import { EquipeTab } from "./tabs/EquipeTab";
 import { AgendaTab } from "./tabs/AgendaTab";
@@ -97,7 +98,7 @@ export default function App(){
   // SSO: sem sessão local mas com cookie "ses" (ex.: logou no Dashboard) → entra sozinho
   useEffect(()=>{if(token&&user)return;const c=readCookie("ses");if(!c)return;(async()=>{try{const r=await fetch(`${API}/me`,{headers:{"X-Session":c}});const d=await r.json().catch(()=>({}));if(r.ok&&d&&d.ok){setToken(c);const u={id:d.userId,name:d.name,role:d.role,email:d.email};setUser(u);sS("jc:session",c);sS("jc:user",u);}}catch{}})();},[]);
   // Auto-clear cache once after v13.5 upgrade to remove old corrupted cached responses
-  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v138")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v138","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
+  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v139")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v139","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
   // Auto-atualização v19: PWAs antigos seguram o service worker velho e mostram o app desatualizado.
   // Uma única vez por aparelho: limpa caches, desregistra o SW e recarrega — o servidor já serve a v19.
   useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v19")){(async()=>{localStorage.setItem("jc:cleaned_v19","1");try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}location.reload();}catch{}})();}},[]);
@@ -415,11 +416,11 @@ export default function App(){
   const NAVG=[
     {grp:"CAMPO",itens:[{id:"pdvs",I:Store,l:"PDVs"},{id:"mapa",I:MapPin,l:"Mapa"},{id:"rotas",I:MapIcon,l:"Rotas"},{id:"agenda",I:Calendar,l:"Agenda"}]},
     {grp:"CRM",itens:[{id:"crm_inicio",I:BookUser,l:"Início"},{id:"crm_empresas",I:Building2,l:"Empresas"},{id:"crm_pessoas",I:Contact,l:"Pessoas"}]},
-    {grp:"GESTÃO",itens:[...(isAdmin?[{id:"equipe",I:Users,l:"Equipe",admin:true}]:[]),{id:"iris",I:Sparkles,l:"Íris",externo:true},...(isAdmin?[{id:"funcoes",I:Settings2,l:"Funções",admin:true}]:[]),{id:"senhas",I:KeyRound,l:"Senhas"},{id:"analise",I:Gauge,l:"Análise de visitas"},{id:"relatorio",I:BarChart3,l:"Relatório"}]},
+    {grp:"GESTÃO",itens:[...(isAdmin?[{id:"equipe",I:Users,l:"Equipe",admin:true},{id:"avaliacao",I:ClipboardCheck,l:"Avaliação de rota",admin:true}]:[]),{id:"iris",I:Sparkles,l:"Íris",externo:true},...(isAdmin?[{id:"funcoes",I:Settings2,l:"Funções",admin:true}]:[]),{id:"senhas",I:KeyRound,l:"Senhas"},{id:"analise",I:Gauge,l:"Análise de visitas"},{id:"relatorio",I:BarChart3,l:"Relatório"}]},
     {grp:"SISTEMA",itens:[{id:"config",I:Settings,l:"Configurações"}]},
   ];
   const embutida=tab==="senhas"||tab==="funcoes";// telas embutidas ocupam a área toda, sem rolagem própria
-  const TITULOS={pdvs:["PDVs","Pontos de venda"],crm_inicio:["CRM","Feed de atividades"],crm_empresas:["Empresas","Carteira de clientes"],crm_pessoas:["Pessoas","Contatos"],mapa:["Mapa","Clientes no mapa"],rotas:["Rotas","Roteiro do dia"],relatorio:["Relatório","Período, jornada e km"],equipe:["Equipe","Produtividade"],analise:["Análise de visitas","Carteira, jornada e saúde"],agenda:["Agenda","Tarefas e retornos"],iris:["Íris","Assistente"],funcoes:["Funções","Juvina"],senhas:["Senhas","Sistemas das indústrias"],config:["Configurações","Sistema"]};
+  const TITULOS={pdvs:["PDVs","Pontos de venda"],crm_inicio:["CRM","Feed de atividades"],crm_empresas:["Empresas","Carteira de clientes"],crm_pessoas:["Pessoas","Contatos"],mapa:["Mapa","Clientes no mapa"],rotas:["Rotas","Roteiro do dia"],relatorio:["Relatório","Período, jornada e km"],equipe:["Equipe","Produtividade"],avaliacao:["Avaliação de rota","Acompanhamento de campo e desenvolvimento da equipe"],analise:["Análise de visitas","Carteira, jornada e saúde"],agenda:["Agenda","Tarefas e retornos"],iris:["Íris","Assistente"],funcoes:["Funções","Juvina"],senhas:["Senhas","Sistemas das indústrias"],config:["Configurações","Sistema"]};
   // Bottom nav (mobile): CRM entra como atalho único (→ Início); Empresas/Pessoas ficam na gaveta lateral
   const baseTabs=[{id:"pdvs",I:Store,l:"PDVs"},{id:"mapa",I:MapPin,l:"Mapa"},{id:"crm_inicio",I:BookUser,l:"CRM"},{id:"rotas",I:MapIcon,l:"Rotas"},{id:"relatorio",I:BarChart3,l:"Relatório"},{id:"agenda",I:Calendar,l:"Agenda"},{id:"config",I:Settings,l:"Config"}];
   // v129: na barra do celular, a Íris ocupa o lugar do Relatório (que continua no menu ☰) — para todos
@@ -519,6 +520,7 @@ export default function App(){
       {tab==="relatorio"&&<Suspense fallback={<p style={{color:S.ts,textAlign:"center",padding:"2rem 0"}}>Carregando relatório…</p>}><RelatorioTab visits={visits} dayBases={dayBases} user={user} token={token} plocs={plocs} onEditBase={(d,start,end,uid)=>{const key=uid?uid+"_"+d:d;setDayBases(p=>{const n={...p,[key]:{...p[key],start,end}};sS("jc:dayBases",n);return n;});}}/></Suspense>}
           {tab==="funcoes"&&isAdmin&&<TelaEmbutida origem={JUVINA_ORIGEM} tema={tema} caminho="/voz/funcoes" query="embutido=1" titulo="Funções da Juvina" idFrame="juvina-funcoes" allow="clipboard-write" emoji="" nome="Funções"/>}
       {tab==="senhas"&&<TelaEmbutida origem={JUVINA_ORIGEM} tema={tema} caminho="/voz/cofre" query="embutido=1" titulo="Senhas dos sistemas" idFrame="juvina-senhas" allow="clipboard-write" emoji="" nome="Senhas"/>}
+      {tab==="avaliacao"&&isAdmin&&<Suspense fallback={<p style={{color:S.ts,textAlign:"center",padding:"2rem 0"}}>Carregando avaliação…</p>}><AvaliacaoTab token={token} user={user} visits={visits} allOrgs={allOrgs}/></Suspense>}
       {tab==="equipe"&&isAdmin&&<EquipeTab sel={equipeSel} setSel={setEquipeSel} plocs={plocs} dayBases={dayBases} user={user} visits={visits} token={token} bump={crmBump}/>}
       <AgendaTab visible={tab==="agenda"} token={token} user={user} allOrgs={allOrgs} bump={crmBump} onCrmChange={()=>setCrmBump(b=>b+1)}/>
 

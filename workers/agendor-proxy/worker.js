@@ -1,4 +1,12 @@
-// agendor-proxy — v15 (30/nov/2026)
+// agendor-proxy — v16 (01/dez/2026)
+// Novidade da v16 — Avaliação de rota (coaching de campo) do TeamCheck v139, SÓ ADMINISTRADOR:
+//   Tabela crm_avaliacao_rota no D1 (criada sozinha na 1ª chamada, como o log_acesso; nada existente é alterado).
+//   GET    /api/crm/avaliacoes-rota?vendedor_id=&de=&ate=   → lista (mais recentes primeiro, até 500), com o JSON da ficha
+//   POST   /api/crm/avaliacoes-rota {id?, vendedor_id, vendedor_nome, data, regiao, modelo, nota, pontos_2024, faixa,
+//                                    proxima_em, ciente_em, json}  → grava (sem id = nova; com id = atualiza)
+//   DELETE /api/crm/avaliacoes-rota?id=  → exclusão lógica (excluido_em), nunca apaga a linha
+//   Vendedor (papel ≠ admin) recebe 403 em tudo. JSON da ficha limitado a 300 KB.
+// --- v15 (30/nov/2026) ---
 // Novidade da v15 — comissão fora do alcance do vendedor também na leitura (pedido da conferência "regras no servidor"):
 //   GET ?sync=analisePremissas para quem não é admin devolve as premissas SEM "taxas", "excecoes" e "tramPorCliente"
 //   (o TeamCheck v136 do vendedor não usa taxa: o veredito vem da foto /api/crm/diag-visitas do Dashboard).
@@ -491,6 +499,59 @@ export default {
     }
 
     // ===== MIGRACAO GPS: KV(visit:plocs) -> D1(crm_gps) (inalterado) =====
+    // ===== v16: AVALIAÇÃO DE ROTA (coaching de campo) — só administrador =====
+    if (path === "/api/crm/avaliacoes-rota") {
+      const adm = await sessaoAdmin(request, env);
+      if (!adm) return json({ error: "apenas administrador logado" }, cors, 403);
+      try {
+        await garantirAvaliacao(env);
+        const DB = env.DASHBOARD_DB;
+        if (request.method === "GET") {
+          const conds = ["excluido_em IS NULL"], binds = [];
+          const vid = parseInt(url.searchParams.get("vendedor_id") || "", 10);
+          if (vid) { conds.push("vendedor_id=?"); binds.push(vid); }
+          const de = String(url.searchParams.get("de") || ""), ate = String(url.searchParams.get("ate") || "");
+          if (/^\d{4}-\d{2}-\d{2}$/.test(de)) { conds.push("data>=?"); binds.push(de); }
+          if (/^\d{4}-\d{2}-\d{2}$/.test(ate)) { conds.push("data<=?"); binds.push(ate); }
+          const { results } = await DB.prepare("SELECT * FROM crm_avaliacao_rota WHERE " + conds.join(" AND ") + " ORDER BY data DESC, id DESC LIMIT 500").bind(...binds).all();
+          return json({ ok: true, avaliacoes: results || [] }, cors);
+        }
+        if (request.method === "POST") {
+          const b = await request.json().catch(() => null);
+          if (!b || typeof b !== "object") return json({ error: "corpo invalido" }, cors, 400);
+          const data = String(b.data || "");
+          const vid = parseInt(b.vendedor_id, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !vid) return json({ error: "vendedor e data obrigatorios" }, cors, 400);
+          const js = typeof b.json === "string" ? b.json : JSON.stringify(b.json || {});
+          if (js.length > 300 * 1024) return json({ error: "ficha grande demais" }, cors, 413);
+          const dataOuNull = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : null);
+          const num = v => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? null : Number(v));
+          const txt = (v, n) => (v == null ? null : String(v).slice(0, n));
+          const vals = [vid, txt(b.vendedor_nome, 120), adm.userId || null, txt(adm.name || adm.email, 120), data, txt(b.regiao, 200),
+            txt(b.modelo, 40) || "rota-2026", num(b.nota), num(b.pontos_2024), txt(b.faixa, 80), dataOuNull(b.proxima_em), dataOuNull(b.ciente_em), js];
+          const id = parseInt(b.id, 10);
+          if (id) {
+            const r = await DB.prepare("UPDATE crm_avaliacao_rota SET vendedor_id=?, vendedor_nome=?, avaliador_id=?, avaliador_nome=?, data=?, regiao=?, modelo=?, nota=?, pontos_2024=?, faixa=?, proxima_em=?, ciente_em=?, json=?, atualizado_em=datetime('now') WHERE id=? AND excluido_em IS NULL")
+              .bind(...vals, id).run();
+            if (!r.meta || !r.meta.changes) return json({ error: "avaliacao nao encontrada" }, cors, 404);
+            return json({ ok: true, id }, cors);
+          }
+          const r = await DB.prepare("INSERT INTO crm_avaliacao_rota (vendedor_id, vendedor_nome, avaliador_id, avaliador_nome, data, regiao, modelo, nota, pontos_2024, faixa, proxima_em, ciente_em, json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+            .bind(...vals).run();
+          return json({ ok: true, id: r.meta && r.meta.last_row_id }, cors);
+        }
+        if (request.method === "DELETE") {
+          const id = parseInt(url.searchParams.get("id") || "", 10);
+          if (!id) return json({ error: "id" }, cors, 400);
+          await DB.prepare("UPDATE crm_avaliacao_rota SET excluido_em=datetime('now') WHERE id=? AND excluido_em IS NULL").bind(id).run();
+          return json({ ok: true }, cors);
+        }
+        return json({ error: "method" }, cors, 405);
+      } catch (e) {
+        return json({ error: String(e.message || e) }, cors, 500);
+      }
+    }
+
     if (path === "/api/crm/gps-migrar") {
       const s = request.headers.get("X-Session");
       const sr = s ? await env.SYNC_KV.get("auth:session:" + s) : null;
@@ -654,6 +715,17 @@ async function encerrarSessoes(env, email, exceto) {
 function escH(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 // ─────────────────────────────────────────────────────────────────────────────
+
+// ───────────────────────── v16: avaliação de rota (coaching de campo) ─────────────────────────
+let _avalPronta = false;
+async function garantirAvaliacao(env) {
+  if (_avalPronta || !env.DASHBOARD_DB) return;
+  await env.DASHBOARD_DB.prepare(
+    "CREATE TABLE IF NOT EXISTS crm_avaliacao_rota (id INTEGER PRIMARY KEY AUTOINCREMENT, vendedor_id INTEGER NOT NULL, vendedor_nome TEXT, avaliador_id INTEGER, avaliador_nome TEXT, data TEXT NOT NULL, regiao TEXT, modelo TEXT, nota REAL, pontos_2024 INTEGER, faixa TEXT, proxima_em TEXT, ciente_em TEXT, json TEXT, criado_em TEXT DEFAULT (datetime('now')), atualizado_em TEXT, excluido_em TEXT)"
+  ).run();
+  await env.DASHBOARD_DB.prepare("CREATE INDEX IF NOT EXISTS ix_aval_rota_vend ON crm_avaliacao_rota (vendedor_id, data)").run();
+  _avalPronta = true;
+}
 
 // ───────────────────────── v12: registro de acessos (Marco Civil, art. 15) ─────────────────────────
 // Só metadados: evento, e-mail, IP, Origin e navegador. Nunca senha, código, token ou corpo. Erro aqui nunca derruba nada.
