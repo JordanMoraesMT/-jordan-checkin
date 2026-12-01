@@ -1,4 +1,10 @@
-// agendor-proxy — v14 (24/nov/2026)
+// agendor-proxy — v15 (30/nov/2026)
+// Novidade da v15 — comissão fora do alcance do vendedor também na leitura (pedido da conferência "regras no servidor"):
+//   GET ?sync=analisePremissas para quem não é admin devolve as premissas SEM "taxas", "excecoes" e "tramPorCliente"
+//   (o TeamCheck v136 do vendedor não usa taxa: o veredito vem da foto /api/crm/diag-visitas do Dashboard).
+//   DELETE no sync: vendedor só apaga chave pessoal DELE ("<id>", "visits_<id>", "semana_<id>"); chave
+//   compartilhada (plocs, dayBases, analisePremissas…) só o admin apaga. Admin: tudo igual.
+// --- v14 (24/nov/2026) ---
 // Novidade da v14 — o sync confere DE QUEM é a chave (regra no servidor, não só na tela):
 //   Vendedor (papel diferente de admin) só lê e grava as chaves pessoais DELE: "<id>", "visits_<id>", "semana_<id>"
 //   (id = userId da sessão). Chave pessoal de outro usuário → 403. "analisePremissas" (premissas da Análise, com as
@@ -533,6 +539,19 @@ export default {
         const pessoal = uid.match(/^(?:visits_|semana_)?(\d+)$/);
         if (pessoal && String(pessoal[1]) !== String(usuarioSync.userId)) return json({ error: "sem permissao para esta chave" }, cors, 403);
         if (uid === "analisePremissas" && request.method !== "GET") return json({ error: "apenas admin" }, cors, 403);
+        // v15: chave compartilhada só o admin apaga
+        if (request.method === "DELETE" && !pessoal) return json({ error: "apenas admin" }, cors, 403);
+        // v15: vendedor lê as premissas sem as taxas de comissão
+        if (uid === "analisePremissas" && request.method === "GET") {
+          const d = await env.SYNC_KV.get("visit:" + uid);
+          let o = { active: null };
+          try { o = d ? JSON.parse(d) : o; } catch (e) {}
+          if (o && o.active && typeof o.active === "object") {
+            const { taxas, excecoes, tramPorCliente, ...resto } = o.active;
+            o = { ...o, active: resto };
+          }
+          return json(o, cors);
+        }
       }
       if (request.method === "PUT" && Number(request.headers.get("Content-Length") || 0) > SYNC_MAX_BYTES) return json({ error: "conteudo grande demais" }, cors, 413);
       try {

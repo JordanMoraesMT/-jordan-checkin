@@ -6,7 +6,6 @@
 //  • quem não é admin só vê o veredito (rentável / aguardar / não rentável), nunca valores.
 // Função pura (sem React/fetch) — conferível fora do app.
 
-import { TRAM_TAXA_CLIENTE } from "./tramTaxas.js";
 import { marcaFora } from "./lib.js";
 
 export const INDUSTRIAS = ["TRAMONTINA", "PADO", "Zagonel", "Plastilit", "Santana", "Festcolor", "Ruvolo", "Hiper Têxtil"];
@@ -16,12 +15,11 @@ export const ROTULO_CONTA = { "Plastilit Tubos": "Plastilit — tubos", "Plastil
 
 export const PREMISSAS_PADRAO = {
   inicio: "2026-07-04",          // início da implantação do TeamCheck
-  // Taxa média de comissão por representada (%). Tramontina e Pado = taxa REAL dos extratos (out/25–jun/26):
-  // Tramontina 4,16% efetivo (linhas de 3% a 6%); Pado 5% (exceções abaixo).
-  // Demais informadas pelo Jordan em 24/10/2026: Zagonel 5, Santana 4, Plastilit 3 tubos / 4 conexões, Ruvolo 5, Hiper Têxtil 3.
-  // Festcolor 4% (Jordan, 24/10). Plastilit: somar tubos×3% + demais×4% item a item = o ponderado de cada pedido.
-  taxas: { TRAMONTINA: 4.16, PADO: 5, Zagonel: 5, "Plastilit Tubos": 3, Plastilit: 4, Santana: 4, Festcolor: 4, Ruvolo: 5, "Hiper Têxtil": 3 },
-  excecoes: [{ ind: "PADO", razao: "VALE FORMOSO|IRMAOS DOMINGOS|IRMÃOS DOMINGOS", taxa: 1.5 }],
+  // v136 — sem taxa de comissão no código (o JavaScript do app é público). Admin: as taxas vêm da rota
+  //  /api/crm/tram-taxas do Dashboard (campo "padrao") + as que ele salvar nas premissas. Vendedor: não recebe taxa;
+  //  o veredito vem da FOTO do diagnóstico (/api/crm/diag-visitas) — ver analiseDados.js e "foto" abaixo.
+  taxas: {},
+  excecoes: [],
   limitePct: 65,                 // cliente rentável = rende ≥ 65% do valor médio da hora do vendedor
   horaMin: 88,                   // reserva quando o vendedor tem pouca hora registrada (< 40 h): R$ 80/visita ÷ 0,91 h
   intervaloMaxPago: 120,         // se nem 1 visita a cada 120 dias se paga → atender a distância
@@ -50,8 +48,8 @@ export function classeDe(fatMes, prem) {
   if (!(fatMes > 0)) return prem.classes.find(k => k.c === "Sem compra");
   return prem.classes.filter(k => k.c !== "Sem compra").sort((a, b) => b.min - a.min).find(k => fatMes >= k.min) || prem.classes[2];
 }
-// v87: taxas Tramontina AO VIVO (rota /api/crm/tram-taxas do Dashboard). Sem ela, vale a foto de tramTaxas.js.
-let TRAM_VIVO = null;
+// v87: taxas Tramontina AO VIVO (rota /api/crm/tram-taxas do Dashboard, só admin). v136: sem rota, sem taxa por cliente.
+let TRAM_VIVO = null;   // v136: sem foto local — só a rota (admin)
 export function setTramTaxas(t) { if (t && t.ok && t.clientes && Object.keys(t.clientes).length) TRAM_VIVO = t; }
 export const tramTaxasInfo = () => TRAM_VIVO;
 // taxa (%) de uma indústria para um cliente (aplica exceções por razão social)
@@ -62,8 +60,8 @@ export function taxaDe(ind, org, P) {
   const ex = (P.excecoes || []).find(e => e.ind === ind && new RegExp(e.razao, "i").test(`${org?.legalName || ""} ${org?.name || ""}`));
   if (ex) return ex.taxa;
   // Tramontina: taxa REAL do cliente nos extratos (mix de linhas/promoções), quando houver
-  if (ind === "TRAMONTINA" && P.tramPorCliente !== false) { const t = (TRAM_VIVO ? TRAM_VIVO.clientes : TRAM_TAXA_CLIENTE)[k14(org?.cnpj)]; if (t) return t; }
-  return P.taxas?.[ind] ?? 5;
+  if (ind === "TRAMONTINA" && P.tramPorCliente !== false) { const t = TRAM_VIVO && TRAM_VIVO.clientes[k14(org?.cnpj)]; if (t) return t; }
+  return P.taxas?.[ind] ?? 0;
 }
 // comissão estimada de um cliente sobre {industria: valor}
 export const comissaoDe = (porInd, org, P) => Object.entries(porInd || {}).reduce((s, [ind, v]) => s + (+v || 0) * taxaDe(ind, org, P) / 100, 0);
@@ -126,7 +124,7 @@ export function analisar({ visitas, carteira, carteiraValor, ultimaEquipe, vendI
   const rfvDe = o => (rfv && (rfv.byCnpj?.[k14(o.cnpj)] || rfv.byOrg?.[o.id])) || null;
   // taxa média ponderada da própria carteira — só para cliente sem detalhe por indústria (ex.: rota de vendas fora do ar)
   let fB = 0, cB = 0; (carteira || []).forEach(o => { const f = fat12Ind?.[k14(o.cnpj)]; if (f) { fB += Object.values(f).reduce((s, v) => s + (+v || 0), 0); cB += comissaoDe(f, o, P); } });
-  const taxaMedia = fB > 0 ? cB / fB : (P.taxas.TRAMONTINA + P.taxas.PADO) / 200;
+  const taxaMedia = fB > 0 ? cB / fB : ((+P.taxas.TRAMONTINA || 0) + (+P.taxas.PADO || 0)) / 200;
   const linhas = (carteira || []).map(o => {
     const cn = k14(o.cnpj);
     const mv = vCli.filter(v => (v.org_id && String(v.org_id) === String(o.id)) || (soDig(o.cnpj) && v.cn === cn));
@@ -155,10 +153,17 @@ export function analisar({ visitas, carteira, carteiraValor, ultimaEquipe, vendI
     const saude = indice == null ? "Sem visita" : indice >= 1 ? "Saudável" : indice >= 0.5 ? "Atenção" : "Não se paga";
     // veredito para a PRÓXIMA visita (o que o vendedor vê)
     let veredito, aPartir = null;
+    // v136 — vendedor (P.foto): o intervalo que se paga vem da foto gravada pelo admin (sem taxa nem R$);
+    //  a última visita é a local, então quem acabou de visitar já vê "Aguardar". Cliente fora da foto: frequência ideal da classe.
+    const ft = P.foto ? P.foto[cn] : null;
+    const intv = !P.foto ? intervaloPago
+      : ft ? (ft.veredito === "Atender a distância" ? Infinity : Number.isFinite(+ft.intervalo) && ft.intervalo !== null ? +ft.intervalo : null)
+      : 30.44 / Math.max(k.ideal || 1, 0.1);
     if (!(fat12m > 0)) veredito = "Prospecção";
-    else if (intervaloPago > P.intervaloMaxPago) veredito = "Atender a distância";
+    else if (intv == null) { veredito = ft.veredito || "Rentável visitar"; aPartir = ft.aPartir || null; }   // foto antiga, sem intervalo
+    else if (intv > P.intervaloMaxPago) veredito = "Atender a distância";
     else { const ue = ultimaEquipe?.[o.id]; const uRef = ue && (!ultVis || ue > ultVis) ? ue : ultVis; const dRef = uRef ? diffDias(hoje, uRef) : null;
-      const prox = Math.max(intervaloPago, 0); if (!uRef || dRef >= prox) veredito = "Rentável visitar"; else { veredito = "Aguardar"; aPartir = somaDias(uRef, prox); } }
+      const prox = Math.max(intv, 0); if (!uRef || dRef >= prox) veredito = "Rentável visitar"; else { veredito = "Aguardar"; aPartir = somaDias(uRef, prox); } }
     return { id: o.id, org: o, nome: o.nickname || o.name, cnpj: cn, cidade: o.addr?.city_name || o.addr?.city || "", bairro: o.addr?.district || "", status: o.cat || "",
       segmento: o.sector || "", fat12m, fatMes, classe: k.c, ideal: k.ideal, max: k.max, visitas: nVis, porMes, ultVis, diasSem, horas, emLoja, nReal, vendido,
       ultCompra: rfvDe(o)?.ultima || null, longas, ultAtend, quePagam, intervaloPago, situacao, diagnostico, indice, saude, veredito, aPartir };

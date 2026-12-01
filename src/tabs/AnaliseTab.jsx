@@ -6,7 +6,7 @@ import { ChevronDown, ChevronUp, Download, SlidersHorizontal, Search, X } from "
 import { S, USERS, API, DASH, todayLocal, csv, CC, CATS, CANAIS, sL, sS, marcaFora } from "../lib";
 import { SearchSelect, MultiSelect, DateField, Kpi, ColunasMenu, ColFiltro } from "../components";
 import { analisar, PREMISSAS_PADRAO, CONTAS, ROTULO_CONTA, tramTaxasInfo } from "../analiseVisitas.js";
-import { carregarBase, carregarPremissas, salvarPremissas } from "../analiseDados.js";
+import { carregarBase, carregarPremissas, salvarPremissas, premissasPadrao } from "../analiseDados.js";
 
 const brl = v => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const n1 = v => (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -55,7 +55,7 @@ function Quadro({ titulo, sub, itens, linhas, campo, ativos, onPick, extra }) {
 }
 
 export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) {
-  const [prem, setPrem] = useState(PREMISSAS_PADRAO);
+  const [prem, setPrem] = useState(() => ({ ...PREMISSAS_PADRAO, foto: {} }));   // v136: até as premissas chegarem, sem taxa (frequência ideal da classe)
   const [premAberta, setPremAberta] = useState(false); const [premEd, setPremEd] = useState(null);
   // v83: admin escolhe um ou mais vendedores (nomes); vendedor vê só a própria carteira
   const [vends, setVends] = useState(() => isAdmin ? [(USERS.find(u => String(u.id) !== String(user?.id)) || USERS[0] || { n: "Alisson Henrique" }).n] : [user?.name]);
@@ -197,6 +197,7 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
       </div>
     </div>
     {ld && <p style={{ fontSize: 13, color: S.ts, margin: "0 0 10px" }}>Carregando visitas e vendas…</p>}
+    {!isAdmin && prem.fotoEm && <p className="num" style={{ fontSize: 12, color: S.ts, margin: "0 0 10px" }}>"Vale nova visita?" conforme o diagnóstico de {String(prem.fotoEm).slice(0, 10).split("-").reverse().join("/")}, com as suas visitas até hoje</p>}
     {cargaAtrasada && <p style={{ fontSize: 13, color: S.gold, margin: "0 0 10px", padding: "8px 12px", border: `1px solid ${S.gold}55`, borderRadius: 8, background: S.gold + "12" }}>A carga mensal de vendas deste mês ainda não entrou — as vendas vão até {dBR(dataVendas)}. Atualize no Dashboard.</p>}
     {!cargaAtrasada && dataVendas && isAdmin && <p className="num" style={{ fontSize: 12, color: S.ts, margin: "0 0 10px" }}>vendas até {dBR(dataVendas)} · próxima carga no dia 1º</p>}
     {erro && <p style={{ fontSize: 13, color: S.dng, margin: "0 0 10px" }}>{erro}</p>}
@@ -323,9 +324,9 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
           <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 600, color: S.txt }}>Taxa média por representada (%)</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
             {CONTAS.filter(ind => !marcaFora(ind)).map(ind => <label key={ind} style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 12.5, color: S.t2 }}>{ROTULO_CONTA[ind] || ind}</span>
-              <input type="number" step="0.01" value={pe.taxas[ind] ?? 5} onChange={e => setPe(p => ({ ...p, taxas: { ...p.taxas, [ind]: +e.target.value } }))} className="num" style={{ height: 40, boxSizing: "border-box" }} /></label>)}
+              <input type="number" step="0.01" value={pe.taxas[ind] ?? 0} onChange={e => setPe(p => ({ ...p, taxas: { ...p.taxas, [ind]: +e.target.value } }))} className="num" style={{ height: 40, boxSizing: "border-box" }} /></label>)}
           </div>
-          <p style={{ margin: "6px 0 0", fontSize: 12, color: S.ts }}>Tramontina 4,16% e Pado 5% vêm dos extratos (out/25–jun/26); Pado 1,5% para Vale Formoso e Irmãos Domingos. Plastilit: tubos (categoria "Tubos") a 3% e o resto a 4% — a soma item a item dá o ponderado de cada pedido. Tramontina: usa a taxa real de cada cliente nos extratos quando existe ({(() => { const t = tramTaxasInfo(); const mm = x => x ? x.split("-").reverse().join("/") : "?"; return t ? `${t.total} clientes, extratos ${mm(t.desde)} a ${mm(t.ate)}, atualiza sozinho a cada extrato novo` : "taxa por cliente indisponível agora (usa a média)"; })()}); os demais, a média acima.</p>
+          <p style={{ margin: "6px 0 0", fontSize: 12, color: S.ts }}>As taxas padrão vêm do Dashboard (só admin recebe; o código do app não guarda taxa). Plastilit: tubos (categoria "Tubos") e o resto têm taxas próprias — a soma item a item dá o ponderado de cada pedido. Tramontina: usa a taxa real de cada cliente nos extratos quando existe ({(() => { const t = tramTaxasInfo(); const mm = x => x ? x.split("-").reverse().join("/") : "?"; return t ? `${t.total} clientes, extratos ${mm(t.desde)} a ${mm(t.ate)}, atualiza sozinho a cada extrato novo` : "taxa por cliente indisponível agora (usa a média)"; })()}); os demais, a média acima.</p>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 10 }}>
           <label style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 12.5, color: S.t2 }}>Início do TeamCheck</span><DateField value={pe.inicio} onChange={v => setPe(p => ({ ...p, inicio: v }))} today={hoje} placeholder="Data" /></label>
@@ -340,7 +341,7 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
         </table></div>
         <p style={{ margin: 0, fontSize: 12, color: S.ts, lineHeight: 1.5 }}>Valor da hora = comissão estimada da carteira (vendas de cada representada × taxa) ÷ horas de campo, até a última venda carregada. Horas no PDV = tempo exato dentro do cliente: soma de check-in → check-out de cada visita (com segundos; check-out esquecido em outro dia fica de fora; ⚠ = visita com mais de 4h para conferir); embaixo, a última visita. "C/ desloc." = jornada do dia (1º → último check-out) repartida entre as visitas na proporção da duração real — é essa a base do valor da hora e da saúde. Saúde = comissão gerada pelo cliente ÷ (horas investidas × limite). Vale nova visita = a comissão mensal esperada do cliente já cobre mais uma visita desde a última?</p>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
-          <button onClick={() => setPremEd({ ...PREMISSAS_PADRAO })} style={{ height: 40, padding: "0 12px", fontSize: 13.5 }}>Voltar ao padrão</button>
+          <button onClick={() => setPremEd({ ...premissasPadrao() })} style={{ height: 40, padding: "0 12px", fontSize: 13.5 }}>Voltar ao padrão</button>
           <button onClick={() => salvaPrem(pe)} style={{ height: 40, padding: "0 16px", fontSize: 13.5, fontWeight: 600, background: S.pri, border: "none", color: "#fff" }}>Salvar e recalcular</button>
         </div>
       </div>}

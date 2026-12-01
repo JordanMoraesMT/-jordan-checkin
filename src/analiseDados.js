@@ -8,15 +8,37 @@ const mesMenos = (ym, n) => { const [y, m] = ym.split("-").map(Number); const t 
 const DEZ_MIN = 10 * 60 * 1000;
 let cacheBase = null, cachePrem = null;
 
+// v136 — comissão fora do aparelho do vendedor:
+//  • admin: taxas padrão vêm da rota /api/crm/tram-taxas (campo "padrao"; 403 para vendedor) + as salvas nas premissas;
+//  • vendedor (ou rota fora do ar): sem taxa nenhuma — vem a FOTO do diagnóstico (/api/crm/diag-visitas: rótulos,
+//    datas e o intervalo em dias que o admin gravou) e o veredito é refeito com a última visita local (analiseVisitas.js).
+let basePadrao = null;
+export const premissasPadrao = () => basePadrao || PREMISSAS_PADRAO;
+const tokSessao = () => { try { const t = JSON.parse(localStorage.getItem("jc:session") || "\"\""); return typeof t === "string" ? t : ""; } catch { return ""; } };
+const SEM_TAXA = ({ taxas, excecoes, tramPorCliente, foto, ...r }) => r;   // eslint-disable-line no-unused-vars
 export function carregarPremissas(forcar = false) {
   if (cachePrem && !forcar && Date.now() - cachePrem.t < DEZ_MIN) return cachePrem.p;
-  const p = syncFetch(`analisePremissas`).then(r => r.json()).then(d => d && d.active && d.active.inicio
-    ? { ...PREMISSAS_PADRAO, ...d.active, taxas: { ...PREMISSAS_PADRAO.taxas, ...(d.active.taxas || {}) } } : PREMISSAS_PADRAO).catch(() => PREMISSAS_PADRAO);
+  const H = { headers: { "X-Session": tokSessao() }, cache: "no-store" };
+  const p = (async () => {
+    const [pr, tt] = await Promise.all([
+      syncFetch(`analisePremissas`).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`${DASH}/api/crm/tram-taxas`, H).then(r => { if (r.ok) return r.json(); try { r.body && r.body.cancel(); } catch {} return null; }).catch(() => null),
+    ]);
+    const ativo = pr && pr.active && pr.active.inicio ? pr.active : null;
+    if (tt && tt.ok && tt.padrao) {
+      setTramTaxas(tt);
+      basePadrao = { ...PREMISSAS_PADRAO, taxas: { ...(tt.padrao.taxas || {}) }, excecoes: tt.padrao.excecoes || [] };
+      return ativo ? { ...basePadrao, ...SEM_TAXA(ativo), taxas: { ...basePadrao.taxas, ...(ativo.taxas || {}) }, excecoes: ativo.excecoes || basePadrao.excecoes } : basePadrao;
+    }
+    const f = await fetch(`${DASH}/api/crm/diag-visitas`, H).then(r => r.ok ? r.json() : null).catch(() => null);
+    return { ...PREMISSAS_PADRAO, ...(ativo ? SEM_TAXA(ativo) : {}), taxas: {}, excecoes: [], foto: (f && f.mapa) || {}, fotoEm: (f && f.gerado_em) || null };
+  })().catch(() => ({ ...PREMISSAS_PADRAO, foto: {} }));
   cachePrem = { t: Date.now(), p }; return p;
 }
 export async function salvarPremissas(p) {
-  cachePrem = { t: Date.now(), p: Promise.resolve(p) };
-  await syncFetch(`analisePremissas`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: p }) });
+  const { foto, fotoEm, ...limpo } = p || {};   // eslint-disable-line no-unused-vars
+  cachePrem = { t: Date.now(), p: Promise.resolve(limpo) };
+  await syncFetch(`analisePremissas`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: limpo }) });
 }
 
 /** check-outs desde o início + vendas por cliente×representada (período e 12 meses) */
@@ -40,7 +62,7 @@ export function carregarBase(token, inicio, hoje, uids) {
     // v88: visitas do app (têm check-in E check-out) — últimas 200 de cada usuário
     Promise.all(ids.map(id => syncFetch(`visits_${id}`, { cache: "no-store" }).then(r => r.json()).then(d => Array.isArray(d && d.active) ? d.active : []).catch(() => []))).then(l => l.flat()),
   ]).then(([a, v, f, tt, kv]) => {
-    setTramTaxas(tt); // v87: taxa Tramontina por cliente direto dos extratos (sem rota → foto de tramTaxas.js)
+    setTramTaxas(tt); // v87: taxa Tramontina por cliente direto dos extratos (só admin; vendedor recebe 403 → sem taxa)
     const ok = !!(a && a.atividades);
     // duração real (min) de cada visita: casa o check-out do D1 com a visita do app (mesmo cliente, check-out a até 10 min)
     const porOrg = new Map(); (kv || []).forEach(x => { if (!x || !x.orgId || !x.checkinTime || !x.checkoutTime || x.note === "Auto 18h") return;
