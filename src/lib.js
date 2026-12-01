@@ -1,3 +1,4 @@
+import { definirJornadaIdeal } from "./jornadaIdeal.js";
 // TeamCheck — biblioteca: constantes e utilitários
 const API="https://agendor-proxy.administrativo-fc3.workers.dev";
 const OSRM="https://router.project-osrm.org/route/v1/driving";
@@ -198,6 +199,9 @@ async function loadCatalogos(token){
     // v118: etiquetas das pessoas (mesma lista do agente de WhatsApp) — ativas para marcar; cor de todas para exibir
     ETIQUETAS=by("etiqueta").map(x=>({nome:x.nome,cor:x.cor||"#8899AB"}));
     ETQ_COR=Object.fromEntries(it.filter(x=>x.tipo==="etiqueta").map(x=>[x.nome,x.cor||"#8899AB"]));
+    { // v138: jornada ideal — cadastro opcional tipo "jornada_ideal" (extra = JSON da tabela por vigência); sem ele, vale a padrão
+      const ji=by("jornada_ideal")[0];let t=null;if(ji){try{t=JSON.parse(ji.extra||"null");}catch{}}
+      definirJornadaIdeal(t,ji?"configuração":"padrão"); }
     const us=by("usuario");
     if(us.length){
       USERS=us.map(x=>({id:x.agendor_id,n:x.nome}));
