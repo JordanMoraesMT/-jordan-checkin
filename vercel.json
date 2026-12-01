@@ -8,7 +8,7 @@
       "destination": "https://api.agendor.com.br/v3/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
   ]

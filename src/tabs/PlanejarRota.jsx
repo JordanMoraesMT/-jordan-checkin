@@ -105,7 +105,7 @@ const ddmm = d => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 function pinNum(n, cor) {
   return L.divIcon({ className: "tc-pin", iconSize: [30, 30], iconAnchor: [15, 15], html: `<div style="width:30px;height:30px;border-radius:50%;background:${cor};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#fff;font:800 13px Roboto,sans-serif">${n}</div>` });
 }
-const pinCasa = L.divIcon({ className: "tc-pin", iconSize: [34, 34], iconAnchor: [17, 17], html: `<div style="width:34px;height:34px;border-radius:50%;background:#0F1B2D;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:16px">🏠</div>` });
+const pinCasa = L.divIcon({ className: "tc-pin", iconSize: [34, 34], iconAnchor: [17, 17], html: `<div style="width:34px;height:34px;border-radius:50%;background:#0F1B2D;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:16px"></div>` });
 
 function MapaRoteiro({ partida, paradas, geo }) {
   const div = useRef(null), map = useRef(null);
@@ -127,11 +127,11 @@ function MapaRoteiro({ partida, paradas, geo }) {
     setTimeout(() => m.invalidateSize(), 80);
     return () => { g.remove(); };
   }, [partida, paradas, geo]);
-  return <div ref={div} style={{ height: 340, borderRadius: 12, overflow: "hidden", border: `1px solid ${S.brd}`, zIndex: 0, position: "relative" }} />;
+  return <div ref={div} style={{ height: 340, borderRadius: 4, overflow: "hidden", border: `1px solid ${S.brd}`, zIndex: 0, position: "relative" }} />;
 }
 
 function Pill({ t, cor }) {
-  return <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 5, color: tom(cor), background: cor + "1c", border: `1px solid ${cor}44`, whiteSpace: "nowrap" }}>{t}</span>;
+  return <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 4, color: tom(cor), background: cor + "1c", border: `1px solid ${cor}44`, whiteSpace: "nowrap" }}>{t}</span>;
 }
 
 // v100: partida em hotel / outro local (viagens). Endereço pelo OpenStreetMap (Nominatim), GPS ou coordenadas coladas.
@@ -156,9 +156,9 @@ function LocalModal({ atual, locais, onUsar, onRemover, onFechar }) {
   };
   const aqui = async () => { setLo(true); setErr(""); try { const g = await gps(); setPt({ lat: g.lat, lng: g.lng, end: "Minha localização atual" }); } catch { setErr("Não consegui sua localização. Verifique a permissão de GPS."); } setLo(false); };
   const inp = { width: "100%", boxSizing: "border-box", height: 38, fontSize: 13 };
-  const b = (on) => ({ padding: "8px 12px", fontSize: 12.5, fontWeight: 700, borderRadius: 9, border: on ? "none" : `1px solid ${S.inpBdr}`, background: on ? "#0578A6" : S.inp, color: on ? "#fff" : S.t2, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 });
-  return createPortal(<div onMouseDown={e => { if (e.target === e.currentTarget) onFechar(); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
-    <div role="dialog" aria-label="Ponto de partida" style={{ width: "100%", maxWidth: 460, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 16, padding: 16, boxShadow: "0 18px 50px rgba(0,0,0,.45)" }}>
+  const b = (on) => ({ padding: "8px 12px", fontSize: 12.5, fontWeight: 700, borderRadius: 4, border: on ? "none" : `1px solid ${S.inpBdr}`, background: on ? "#0578A6" : S.inp, color: on ? "#fff" : S.t2, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 });
+  return createPortal(<div className="jc-ov" onMouseDown={e => { if (e.target === e.currentTarget) onFechar(); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+    <div className="jc-sheet" role="dialog" aria-label="Ponto de partida" style={{ width: "100%", maxWidth: 460, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
         <Hotel size={18} color={S.pl} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: S.txt }}>Partida: hotel ou outro local</span>
         <button onClick={onFechar} aria-label="Fechar" style={{ padding: 6, border: "none", display: "flex" }}><X size={17} color={S.ts} /></button>
@@ -166,7 +166,7 @@ function LocalModal({ atual, locais, onUsar, onRemover, onFechar }) {
       {locais.length > 0 && <div style={{ marginBottom: 14 }}>
         <p style={{ margin: "0 0 6px", fontSize: 11.5, color: S.ts, fontWeight: 600 }}>Locais salvos</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {locais.map(l => <div key={l.label} style={{ display: "flex", alignItems: "center", gap: 8, border: `1px solid ${S.brd}`, borderRadius: 10, padding: "8px 10px" }}>
+          {locais.map(l => <div key={l.label} style={{ display: "flex", alignItems: "center", gap: 8, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "8px 10px" }}>
             <MapPin size={14} color={S.pl} style={{ flexShrink: 0 }} />
             <button onClick={() => onUsar(l)} style={{ flex: 1, minWidth: 0, textAlign: "left", border: "none", padding: 0, fontSize: 13, fontWeight: 700, color: S.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.label}<span style={{ display: "block", fontSize: 11, fontWeight: 400, color: S.ts, overflow: "hidden", textOverflow: "ellipsis" }}>{l.end || `${l.lat.toFixed(4)}, ${l.lng.toFixed(4)}`}</span></button>
             <button onClick={() => onRemover(l)} title="Apagar local" aria-label={`Apagar ${l.label}`} style={{ padding: 5, border: "none", display: "flex" }}><X size={14} color={S.dng} /></button>
@@ -181,10 +181,10 @@ function LocalModal({ atual, locais, onUsar, onRemover, onFechar }) {
       </div>
       <button onClick={aqui} disabled={lo} style={{ ...b(false), marginBottom: 8 }}><Crosshair size={14} /> Onde estou agora</button>
       {res.length > 0 && <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 8 }}>
-        {res.map((r, i) => <button key={i} onClick={() => { setPt(r); if (!nome.trim()) setNome(r.nome); setRes([]); }} style={{ textAlign: "left", fontSize: 12, padding: "8px 10px", borderRadius: 8, border: `1px solid ${S.brd}`, color: S.t2 }}>{r.end}</button>)}
+        {res.map((r, i) => <button key={i} onClick={() => { setPt(r); if (!nome.trim()) setNome(r.nome); setRes([]); }} style={{ textAlign: "left", fontSize: 12, padding: "8px 10px", borderRadius: 4, border: `1px solid ${S.brd}`, color: S.t2 }}>{r.end}</button>)}
       </div>}
       {err && <p style={{ margin: "0 0 8px", fontSize: 12, color: tom(S.gold) }}>{err}</p>}
-      {pt && <p style={{ margin: "0 0 10px", fontSize: 12, color: tom(S.acc) }}>📍 {pt.end || `${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`}</p>}
+      {pt && <p style={{ margin: "0 0 10px", fontSize: 12, color: tom(S.acc) }}>{pt.end || `${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`}</p>}
       <button onClick={() => onUsar({ label: nome.trim(), lat: pt.lat, lng: pt.lng, end: pt.end || "" }, true)} disabled={!pt || !nome.trim()} style={{ ...b(!!pt && !!nome.trim()), width: "100%", justifyContent: "center", padding: "11px 12px", opacity: pt && nome.trim() ? 1 : .55 }}>Salvar e usar como partida</button>
       <p style={{ margin: "8px 0 0", fontSize: 11, color: S.td }}>Com "Voltar ao fim" marcado, o roteiro termina neste local. Os locais ficam salvos neste aparelho.</p>
     </div>
@@ -195,18 +195,18 @@ function LocalModal({ atual, locais, onUsar, onRemover, onFechar }) {
 const RECENTE_DIAS = 30;
 function ConfirmaModal({ itens, onIncluir, onDeixar }) {
   const varios = itens.length > 1;
-  return createPortal(<div onMouseDown={e => { if (e.target === e.currentTarget) onDeixar(); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
-    <div role="dialog" aria-label="Confirmar inclusão" style={{ width: "100%", maxWidth: 480, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.gold}66`, borderRadius: 16, padding: 16, boxShadow: "0 18px 50px rgba(0,0,0,.45)" }}>
+  return createPortal(<div className="jc-ov" onMouseDown={e => { if (e.target === e.currentTarget) onDeixar(); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+    <div className="jc-sheet" role="dialog" aria-label="Confirmar inclusão" style={{ width: "100%", maxWidth: 480, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.gold}66`, borderRadius: 4, padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}><AlertTriangle size={19} color={S.gold} /><span style={{ fontSize: 15, fontWeight: 800, color: S.txt }}>{varios ? `${itens.length} clientes com alerta` : "Confirmar inclusão"}</span></div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
-        {itens.map(x => <div key={x.id} style={{ border: `1px solid ${S.brd}`, borderRadius: 10, padding: "9px 11px" }}>
+        {itens.map(x => <div key={x.id} style={{ border: `1px solid ${S.brd}`, borderRadius: 4, padding: "9px 11px" }}>
           <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: S.txt }}>{x.nome}</p>
-          {x.alertas.map((a, i) => <p key={i} style={{ margin: "3px 0 0", fontSize: 12, color: tom(a.cor) }}>{a.tipo === "visita" ? "🕑 " : "📅 "}{a.longo}</p>)}
+          {x.alertas.map((a, i) => <p key={i} style={{ margin: "3px 0 0", fontSize: 12, color: tom(a.cor) }}>{a.tipo === "visita" ? "" : ""}{a.longo}</p>)}
         </div>)}
       </div>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
-        <button onClick={onDeixar} style={{ padding: "10px 14px", fontSize: 13, borderRadius: 10, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>{varios ? "Deixar de fora" : "Cancelar"}</button>
-        <button onClick={onIncluir} autoFocus style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: 10, border: "none", background: S.gold, color: "#fff", cursor: "pointer" }}>{varios ? "Incluir todos mesmo assim" : "Incluir mesmo assim"}</button>
+        <button onClick={onDeixar} style={{ padding: "10px 14px", fontSize: 13, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>{varios ? "Deixar de fora" : "Cancelar"}</button>
+        <button onClick={onIncluir} autoFocus style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: 4, border: "none", background: S.sol.gold, color: "#fff", cursor: "pointer" }}>{varios ? "Incluir todos mesmo assim" : "Incluir mesmo assim"}</button>
       </div>
     </div>
   </div>, document.body);
@@ -420,7 +420,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
       const pills = [
         x.ver && <Pill key="v" t={x.ver.v === "Aguardar" && x.ver.aPartir ? `Aguardar · ${x.ver.aPartir.slice(8, 10)}/${x.ver.aPartir.slice(5, 7)}` : x.ver.v} cor={VER_COR[x.ver.v] || S.ts} />,
         x.pend && <Pill key="p" t={x.pend.length === 1 ? `Pendência: ${x.pend[0]}` : `${x.pend.length} pendências`} cor="#C8964E" />,
-        ...al.map(a => <Pill key={a.tipo} t={`⚠ ${a.curto}`} cor={a.cor} />),
+        ...al.map(a => <Pill key={a.tipo} t={`${a.curto}`} cor={a.cor} />),
         ...x.mot.map(([t, c]) => <Pill key={t} t={t} cor={c} />),
         !x.temGps && <Pill key="g" t="sem GPS" cor={S.dng} />,
         d != null && <span key="d" className="num" style={{ fontSize: 11, color: S.ts }}>{fmtKm(d)} km</span>,
@@ -615,9 +615,9 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
     setLo(false); setMsg(ok === paradas.length ? `✓ ${antigas.length ? `Roteiro de ${ddmm(dia)} atualizado na Agenda: ${ok} visita(s)` : `${ok} visita(s) lançadas na Agenda`}${feitas.size ? ` (${feitas.size} já concluída(s) mantida(s))` : ""}.` : `Lancei ${ok} de ${paradas.length}. Toque de novo para tentar o restante.`);
   };
 
-  const card = { background: S.card, border: `1px solid ${S.brd}`, borderRadius: 14, padding: mob ? "14px" : "16px 18px", marginBottom: 14 };
-  const chip = on => ({ flexShrink: 0, padding: "6px 11px", fontSize: 12, borderRadius: 8, border: `1px solid ${on ? S.pri : S.inpBdr}`, background: on ? S.pri + "1c" : S.inp, color: on ? S.pl : S.ts, fontWeight: on ? 700 : 500, cursor: "pointer" });
-  const grid = { display: "grid", gridTemplateColumns: mob ? "1fr 1fr" : "repeat(auto-fit,minmax(170px,1fr))", gap: 8 };
+  const card = { background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: mob ? "14px" : "16px 18px", marginBottom: 14 };
+  const chip = on => ({ flexShrink: 0, padding: "6px 11px", fontSize: 12, borderRadius: 4, border: `1px solid ${on ? S.pri : S.inpBdr}`, background: on ? S.pri + "1c" : S.inp, color: on ? S.pl : S.ts, fontWeight: on ? 700 : 500, cursor: "pointer" });
+  const grid = { display: "grid", gridTemplateColumns: mob ? "1fr 1fr" : "repeat(auto-fit,minmax(min(170px,100%),1fr))", gap: 8 };
 
   // ───────── RESULTADO ─────────
   if (plano && roteiro && !editar) {
@@ -625,25 +625,25 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
     return (<div>
       {confirma && <ConfirmaModal itens={confirma.itens} onIncluir={confirma.ok} onDeixar={() => setConfirma(null)} />}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
-        <button onClick={() => { setSel(new Set(plano.ids)); setEditar(true); setMsg(""); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", fontSize: 12.5, borderRadius: 9, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}><ArrowLeft size={15} /> Editar seleção</button>
-        <button onClick={() => { setPlano(null); setSel(new Set()); setMsg(""); }} style={{ padding: "8px 12px", fontSize: 12.5, borderRadius: 9, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.ts, cursor: "pointer" }}>Novo roteiro</button>
-        {plano.agenda?.dia && <span style={{ fontSize: 11.5, fontWeight: 700, color: tom(S.acc), background: S.acc + "18", border: `1px solid ${S.acc}44`, borderRadius: 7, padding: "4px 8px" }}>📅 Na Agenda em {ddmm(plano.agenda.dia)}</span>}
+        <button onClick={() => { setSel(new Set(plano.ids)); setEditar(true); setMsg(""); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", fontSize: 12.5, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}><ArrowLeft size={15} /> Editar seleção</button>
+        <button onClick={() => { setPlano(null); setSel(new Set()); setMsg(""); }} style={{ padding: "8px 12px", fontSize: 12.5, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.ts, cursor: "pointer" }}>Novo roteiro</button>
+        {plano.agenda?.dia && <span style={{ fontSize: 11.5, fontWeight: 700, color: tom(S.acc), background: S.acc + "18", border: `1px solid ${S.acc}44`, borderRadius: 4, padding: "4px 8px" }}>Na Agenda em {ddmm(plano.agenda.dia)}</span>}
         <span style={{ fontSize: 12.5, color: S.ts }}>Partida: <b style={{ color: S.t2 }}>{plano.partida.label}</b>{plano.voltar ? " · volta ao fim" : " · termina na última parada"}</span>
       </div>
-      {plano.estimado && <p style={{ fontSize: 12, color: tom(S.gold), background: S.gold + "14", border: `1px solid ${S.gold}44`, borderRadius: 10, padding: "8px 12px", margin: "0 0 12px" }}>⚠️ O roteador de mapas não respondeu. A ordem e os km são uma estimativa em linha reta — toque em "Recalcular" daqui a pouco.</p>}
+      {plano.estimado && <p style={{ fontSize: 12, color: tom(S.gold), background: S.gold + "14", border: `1px solid ${S.gold}44`, borderRadius: 4, padding: "8px 12px", margin: "0 0 12px" }}>O roteador de mapas não respondeu. A ordem e os km são uma estimativa em linha reta — toque em "Recalcular" daqui a pouco.</p>}
       <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr 1fr" : "repeat(4,1fr)", gap: 10, marginBottom: 12 }}>
         <Kpi k="Paradas" v={roteiro.paradas.length} />
         <Kpi k="Distância" v={fmtKm(roteiro.km)} u="km" />
         <Kpi k="Dirigindo" v={fmtMin(roteiro.dir)} />
         <Kpi k={plano.voltar ? "Chegada em casa" : "Fim previsto"} v={hhmm(roteiro.fim)} />
       </div>
-      {plano.manual && <p style={{ fontSize: 12.5, color: S.ts, margin: "0 0 12px", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>✋ Ordem definida por você (▲▼ para mudar). <button onClick={reotimizar} disabled={lo} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", fontSize: 12, borderRadius: 8, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, cursor: "pointer", fontWeight: 700 }}><Shuffle size={13} /> Otimizar ordem</button></p>}
+      {plano.manual && <p style={{ fontSize: 12.5, color: S.ts, margin: "0 0 12px", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>Ordem definida por você (▲▼ para mudar). <button onClick={reotimizar} disabled={lo} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", fontSize: 12, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, cursor: "pointer", fontWeight: 700 }}><Shuffle size={13} /> Otimizar ordem</button></p>}
       {!plano.manual && ganho != null && ganho > 0 && <p style={{ fontSize: 12.5, color: tom(S.acc), margin: "0 0 12px" }}>✓ Ordem otimizada: cerca de <b>{ganho}% menos rodagem</b> do que na ordem em que você marcou.</p>}
       <div style={card}>
         <MapaRoteiro partida={plano.partida} paradas={roteiro.paradas} geo={plano.geo} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-          {trechos.map((t, i) => <a key={i} href={t.url} target="_blank" rel="noopener" style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 13px", fontSize: 12.5, fontWeight: 700, borderRadius: 9, background: "#0578A6", color: "#fff", textDecoration: "none" }}><Navigation size={14} /> Google Maps{trechos.length > 1 ? ` · ${rotTrecho(t)}` : ""}</a>)}
-          <button onClick={criar} disabled={lo} style={{ padding: "9px 13px", fontSize: 12.5, borderRadius: 9, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>{lo ? "…" : "Recalcular"}</button>
+          {trechos.map((t, i) => <a key={i} href={t.url} target="_blank" rel="noopener" style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 13px", fontSize: 12.5, fontWeight: 700, borderRadius: 4, background: "#0578A6", color: "#fff", textDecoration: "none" }}><Navigation size={14} /> Google Maps{trechos.length > 1 ? ` · ${rotTrecho(t)}` : ""}</a>)}
+          <button onClick={criar} disabled={lo} style={{ padding: "9px 13px", fontSize: 12.5, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>{lo ? "…" : "Recalcular"}</button>
         </div>
       </div>
       <div style={card}>
@@ -652,11 +652,11 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
           <label style={{ fontSize: 11.5, color: S.ts, display: "flex", alignItems: "center", gap: 6 }}>Saída <input type="time" value={saida} onChange={e => setSaida(e.target.value)} style={{ width: 118, fontSize: 12 }} /></label>
           <label style={{ fontSize: 11.5, color: S.ts, display: "flex", alignItems: "center", gap: 6 }}>Min/visita <input type="number" min={5} max={240} step={5} value={minVisita} onChange={e => setMinVisita(e.target.value)} style={{ width: 64, fontSize: 12 }} /></label>
         </div>
-        <div style={{ fontSize: 12, color: S.pl, fontWeight: 600, padding: "4px 0 8px", borderBottom: `1px dashed ${S.brd}` }}>🏠 {plano.partida.label} · saída {saida}</div>
+        <div style={{ fontSize: 12, color: S.pl, fontWeight: 600, padding: "4px 0 8px", borderBottom: `1px dashed ${S.brd}` }}>{plano.partida.label} · saída {saida}</div>
         {roteiro.paradas.map((p, i) => (<div key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: `1px solid ${S.cl}` }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 2, flexShrink: 0 }}>
-            <button onClick={() => mover(i, -1)} disabled={lo || i === 0} title="Subir" aria-label="Subir parada" style={{ padding: "2px 4px", borderRadius: 6, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: i === 0 ? "default" : "pointer", opacity: i === 0 ? .35 : 1, display: "flex" }}><ChevronUp size={14} color={S.t2} /></button>
-            <button onClick={() => mover(i, 1)} disabled={lo || i === roteiro.paradas.length - 1} title="Descer" aria-label="Descer parada" style={{ padding: "2px 4px", borderRadius: 6, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: i === roteiro.paradas.length - 1 ? "default" : "pointer", opacity: i === roteiro.paradas.length - 1 ? .35 : 1, display: "flex" }}><ChevronDown size={14} color={S.t2} /></button>
+            <button onClick={() => mover(i, -1)} disabled={lo || i === 0} title="Subir" aria-label="Subir parada" style={{ padding: "2px 4px", borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: i === 0 ? "default" : "pointer", opacity: i === 0 ? .35 : 1, display: "flex" }}><ChevronUp size={14} color={S.t2} /></button>
+            <button onClick={() => mover(i, 1)} disabled={lo || i === roteiro.paradas.length - 1} title="Descer" aria-label="Descer parada" style={{ padding: "2px 4px", borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: i === roteiro.paradas.length - 1 ? "default" : "pointer", opacity: i === roteiro.paradas.length - 1 ? .35 : 1, display: "flex" }}><ChevronDown size={14} color={S.t2} /></button>
           </div>
           <div style={{ width: 28, height: 28, borderRadius: "50%", background: RFV_COR[p.rfv?.rfv] || "#0578A6", color: "#fff", fontWeight: 800, fontSize: 12.5, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{i + 1}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -664,15 +664,15 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
             <p style={{ margin: "2px 0 0", fontSize: 11.5, color: S.ts }}>{[p.bairro, p.cidade].filter(Boolean).join(" · ")}</p>
             <p className="mono" style={{ margin: "3px 0 0", fontSize: 11, color: S.td }}>+{fmtKm(p.leg.km)} km · {fmtMin(p.leg.min)} · chega <b style={{ color: S.t2 }}>{hhmm(p.chega)}</b> · sai {hhmm(p.sai)}{p.dias == null ? " · nunca visitado" : ` · última visita ${quando(p.dias)}`}</p>
           </div>
-          <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`} target="_blank" rel="noopener" title="Abrir no Google Maps" style={{ padding: "7px 9px", borderRadius: 8, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, fontSize: 11.5, fontWeight: 700, textDecoration: "none" }}>Maps</a>
-          <a href={`https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`} target="_blank" rel="noopener" title="Abrir no Waze" style={{ padding: "7px 9px", borderRadius: 8, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, fontSize: 11.5, fontWeight: 700, textDecoration: "none" }}>Waze</a>
-          {onIris && String(p.o?.cnpj || "").replace(/\D/g, "") && <button onClick={() => onIris(p.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ padding: 6, borderRadius: 8, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", display: "flex" }}><Sparkles size={15} color={S.pl} /></button>}
-          <button onClick={() => tirar(p.id)} disabled={lo} title="Tirar do roteiro" style={{ padding: 6, borderRadius: 8, border: `1px solid ${S.dng}44`, background: "transparent", cursor: "pointer", display: "flex" }}><X size={15} color={S.dng} /></button>
+          <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`} target="_blank" rel="noopener" title="Abrir no Google Maps" style={{ padding: "7px 9px", borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, fontSize: 11.5, fontWeight: 700, textDecoration: "none" }}>Maps</a>
+          <a href={`https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`} target="_blank" rel="noopener" title="Abrir no Waze" style={{ padding: "7px 9px", borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, fontSize: 11.5, fontWeight: 700, textDecoration: "none" }}>Waze</a>
+          {onIris && String(p.o?.cnpj || "").replace(/\D/g, "") && <button onClick={() => onIris(p.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ padding: 6, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", display: "flex" }}><Sparkles size={15} color={S.pl} /></button>}
+          <button onClick={() => tirar(p.id)} disabled={lo} title="Tirar do roteiro" style={{ padding: 6, borderRadius: 4, border: `1px solid ${S.dng}44`, background: "transparent", cursor: "pointer", display: "flex" }}><X size={15} color={S.dng} /></button>
         </div>))}
-        {roteiro.volta && <div style={{ fontSize: 12, color: S.pl, fontWeight: 600, padding: "10px 0 2px" }}>🏠 Volta · +{fmtKm(roteiro.volta.km)} km · {fmtMin(roteiro.volta.min)} · chega {hhmm(roteiro.fim)}</div>}
+        {roteiro.volta && <div style={{ fontSize: 12, color: S.pl, fontWeight: 600, padding: "10px 0 2px" }}>Volta · +{fmtKm(roteiro.volta.km)} km · {fmtMin(roteiro.volta.min)} · chega {hhmm(roteiro.fim)}</div>}
         {/* v98: no fim do roteiro, abrir a rota completa no Google Maps */}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-          {trechos.map((t, i) => <a key={i} href={t.url} target="_blank" rel="noopener" style={{ flex: trechos.length === 1 ? 1 : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 16px", fontSize: 13.5, fontWeight: 800, borderRadius: 11, background: "#0578A6", color: "#fff", textDecoration: "none" }}><Navigation size={16} /> {trechos.length > 1 ? `Google Maps · ${rotTrecho(t)}` : "Abrir rota no Google Maps"}</a>)}
+          {trechos.map((t, i) => <a key={i} href={t.url} target="_blank" rel="noopener" style={{ flex: trechos.length === 1 ? 1 : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 16px", fontSize: 13.5, fontWeight: 800, borderRadius: 4, background: "#0578A6", color: "#fff", textDecoration: "none" }}><Navigation size={16} /> {trechos.length > 1 ? `Google Maps · ${rotTrecho(t)}` : "Abrir rota no Google Maps"}</a>)}
         </div>
       </div>
       {sugestoes && <div style={card}>
@@ -693,7 +693,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
         {sgMsg && <p style={{ margin: "0 0 8px", fontSize: 12.5, color: sgMsg.startsWith("✓") ? tom(S.acc) : tom(S.gold) }}>{sgMsg}</p>}
         {!sgBusca && <>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-            <button onClick={() => { setSgCid(v => !v); setSgVc(8); }} style={chip(sgCid)} aria-pressed={sgCid}>{sgCid ? `📍 Cidades do roteiro: ${sugestoes.areas.join(", ")}` : "📍 Todas as cidades"}</button>
+            <button onClick={() => { setSgCid(v => !v); setSgVc(8); }} style={chip(sgCid)} aria-pressed={sgCid}>{sgCid ? `Cidades do roteiro: ${sugestoes.areas.join(", ")}` : "Todas as cidades"}</button>
             <button onClick={() => { setSgMinha(v => !v); setSgVc(8); }} style={chip(sgMinha)} aria-pressed={sgMinha}>{sgMinha ? "Minha carteira" : "Toda a equipe"}</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr 1fr" : "repeat(3,minmax(0,1fr))", gap: 8, marginBottom: 10 }}>
@@ -701,34 +701,34 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
             <MultiSelect values={sgInd} onChange={v => { setSgInd(v); setSgVc(8); }} placeholder="Marca" allLabel="Todas" options={marcas} />
             <MultiSelect values={sgSit} onChange={v => { setSgSit(v); setSgVc(8); }} placeholder="Situação na marca" allLabel="Todas" options={["Compra", "Prospecção", "Não compra"]} />
           </div>
-          {sgInd.length > 0 && sgSit.includes("Não compra") && <p style={{ margin: "-4px 0 10px", fontSize: 11.5, color: S.ts }}>💡 Oportunidade: clientes que <b>ainda não compram</b> {sgInd.join(", ")}.</p>}
+          {sgInd.length > 0 && sgSit.includes("Não compra") && <p style={{ margin: "-4px 0 10px", fontSize: 11.5, color: S.ts }}>Oportunidade: clientes que <b>ainda não compram</b> {sgInd.join(", ")}.</p>}
         </>}
         {sugestoes.itens.length === 0 && <p style={{ fontSize: 12.5, color: S.ts, margin: "6px 0" }}>{sgBusca ? "Nenhum cliente encontrado." : "Nenhuma sugestão com esses filtros — tente \"Todas as cidades\" ou \"Toda a equipe\"."}</p>}
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {sugestoes.itens.slice(0, sgVc).map(x => { const r = x.rfv; return (<div key={x.id} style={{ display: "flex", alignItems: "center", gap: 10, border: `1px solid ${S.brd}`, borderRadius: 11, padding: "9px 11px", opacity: x.temGps ? 1 : .6 }}>
+          {sugestoes.itens.slice(0, sgVc).map(x => { const r = x.rfv; return (<div key={x.id} style={{ display: "flex", alignItems: "center", gap: 10, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "9px 11px", opacity: x.temGps ? 1 : .6 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                 <span onClick={() => onOpenFicha && onOpenFicha(x.o)} style={{ fontSize: 13, fontWeight: 700, color: S.txt, cursor: onOpenFicha ? "pointer" : "default" }}>{x.nome}</span>
                 {r?.rfv && <Pill t={r.rfv} cor={RFV_COR[r.rfv] || S.ts} />}
                 {x.ver && <Pill t={x.ver.v} cor={VER_COR[x.ver.v] || S.ts} />}
                 {x.pend && <Pill t={x.pend.length === 1 ? `Pendência: ${x.pend[0]}` : `${x.pend.length} pendências`} cor="#C8964E" />}
-                {alertasDe(x.id).map(a => <Pill key={a.tipo} t={`⚠ ${a.curto}`} cor={a.cor} />)}
+                {alertasDe(x.id).map(a => <Pill key={a.tipo} t={`${a.curto}`} cor={a.cor} />)}
                 {x.mot.slice(0, 2).map(([t, c]) => <Pill key={t} t={t} cor={c} />)}
               </div>
               <p style={{ margin: "3px 0 0", fontSize: 11.5, color: S.ts }}>{[x.bairro, x.cidade].filter(Boolean).join(" · ")}{x.dias != null ? ` · última visita ${quando(x.dias)}` : " · nunca visitado"}</p>
               <p className="mono" style={{ margin: "2px 0 0", fontSize: 11, color: x.km != null && x.km > 15 ? tom(S.gold) : S.td }}>{x.km == null ? "sem GPS (faça um check-in para capturar)" : `+${fmtKm(x.km)} km de desvio · +${fmtMin(x.min)} no dia`}</p>
             </div>
-            <button onClick={() => incluir(x)} disabled={lo || !x.temGps} aria-label={`Incluir ${x.nome}`} style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 11px", fontSize: 12.5, fontWeight: 700, borderRadius: 9, border: "none", background: x.temGps ? S.acc : S.cl, color: "#fff", cursor: x.temGps ? "pointer" : "default", flexShrink: 0 }}><Plus size={14} /> Incluir</button>
+            <button onClick={() => incluir(x)} disabled={lo || !x.temGps} aria-label={`Incluir ${x.nome}`} style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 11px", fontSize: 12.5, fontWeight: 700, borderRadius: 4, border: "none", background: x.temGps ? S.acc : S.cl, color: "#fff", cursor: x.temGps ? "pointer" : "default", flexShrink: 0 }}><Plus size={14} /> Incluir</button>
           </div>); })}
           {sugestoes.itens.length > sgVc && <button onClick={() => setSgVc(v => v + 8)} style={{ ...chip(false), alignSelf: "center", marginTop: 4 }}>Mostrar mais ({sugestoes.itens.length - sgVc})</button>}
         </div>
       </div>}
       <div style={card}>
         <p style={{ margin: "0 0 10px", fontSize: 14, fontWeight: 700, color: S.txt }}>Lançar na Agenda</p>
-        {plano.sujo && <p style={{ margin: "0 0 10px", fontSize: 12.5, color: tom(S.gold), background: S.gold + "14", border: `1px solid ${S.gold}44`, borderRadius: 9, padding: "7px 10px" }}>⚠ O roteiro mudou depois de lançado. Toque em <b>Atualizar na Agenda</b> para valer.</p>}
+        {plano.sujo && <p style={{ margin: "0 0 10px", fontSize: 12.5, color: tom(S.gold), background: S.gold + "14", border: `1px solid ${S.gold}44`, borderRadius: 4, padding: "7px 10px" }}>O roteiro mudou depois de lançado. Toque em <b>Atualizar na Agenda</b> para valer.</p>}
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <DateField value={dia} onChange={d => setDia(d || todayLocal())} today={todayLocal()} placeholder="Dia" style={{ minWidth: 200 }} />
-          <button onClick={agendar} disabled={lo || !token} style={{ display: "flex", alignItems: "center", gap: 7, padding: "10px 15px", fontSize: 13, fontWeight: 700, borderRadius: 10, border: "none", background: S.acc, color: "#fff", cursor: "pointer" }}><CalendarPlus size={16} /> {lo ? "Lançando…" : plano.agenda?.dia === dia ? `Atualizar na Agenda (${roteiro.paradas.length})` : `Agendar ${roteiro.paradas.length} visita(s)`}</button>
+          <button onClick={agendar} disabled={lo || !token} style={{ display: "flex", alignItems: "center", gap: 7, padding: "10px 15px", fontSize: 13, fontWeight: 700, borderRadius: 4, border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer" }}><CalendarPlus size={16} /> {lo ? "Lançando…" : plano.agenda?.dia === dia ? `Atualizar na Agenda (${roteiro.paradas.length})` : `Agendar ${roteiro.paradas.length} visita(s)`}</button>
         </div>
         <p style={{ fontSize: 11, color: S.td, margin: "8px 0 0" }}>Cria uma tarefa de VISITA por cliente, no seu nome, no horário previsto de chegada. Elas aparecem na Agenda e no e-mail de tarefas. Se já houver roteiro seu nesse dia, ele é substituído (as visitas já concluídas ficam).</p>
         {msg && <p style={{ fontSize: 12.5, color: msg.startsWith("✓") ? tom(S.acc) : tom(S.gold), margin: "8px 0 0" }}>{msg}</p>}
@@ -748,7 +748,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
     {confirma && <ConfirmaModal itens={confirma.itens} onIncluir={confirma.ok} onDeixar={() => setConfirma(null)} />}
     {localAberto && <LocalModal atual={null} locais={locais} onUsar={usarLocal} onRemover={removerLocal} onFechar={() => setLocalAberto(false)} />}
     {editar && plano && <div style={{ ...card, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", borderColor: S.pri + "88", background: S.pri + "10" }}>
-      <span style={{ flex: 1, minWidth: 200, fontSize: 13, color: S.t2 }}>✏️ <b>Editando o roteiro</b>{plano.agenda?.dia ? ` de ${ddmm(plano.agenda.dia)}` : ""} ({plano.ids.length} paradas). Marque ou desmarque clientes e toque em <b>Atualizar roteiro</b>.{plano.manual ? " A sua ordem é mantida; os novos entram no melhor ponto." : ""}</span>
+      <span style={{ flex: 1, minWidth: 200, fontSize: 13, color: S.t2 }}><b>Editando o roteiro</b>{plano.agenda?.dia ? ` de ${ddmm(plano.agenda.dia)}` : ""} ({plano.ids.length} paradas). Marque ou desmarque clientes e toque em <b>Atualizar roteiro</b>.{plano.manual ? " A sua ordem é mantida; os novos entram no melhor ponto." : ""}</span>
       <button onClick={() => setEditar(false)} style={chip(false)}>Voltar ao roteiro</button>
     </div>}
     {!editar && <div style={{ ...card, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -756,7 +756,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
       <span style={{ fontSize: 13, fontWeight: 700, color: S.txt, flex: mob ? "1 1 100%" : "none" }}>Roteiro já lançado?</span>
       <DateField value={diaAg} onChange={d => setDiaAg(d || amanha())} today={todayLocal()} placeholder="Dia" style={{ minWidth: 170 }} />
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", flex: mob ? "1 1 100%" : "none" }}><span style={{ fontSize: 11.5, color: S.ts }}>Partida:</span>{partidaChips}</div>
-      <button onClick={abrirAgenda} disabled={lo || !token} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 13px", fontSize: 12.5, fontWeight: 700, borderRadius: 9, border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}>{lo ? "Abrindo…" : "Abrir da Agenda para editar"}</button>
+      <button onClick={abrirAgenda} disabled={lo || !token} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 13px", fontSize: 12.5, fontWeight: 700, borderRadius: 4, border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}>{lo ? "Abrindo…" : "Abrir da Agenda para editar"}</button>
       {msg && !sel.size && <span style={{ fontSize: 12, color: tom(S.gold), flex: "1 1 100%" }}>{msg}</span>}
     </div>}
     <div style={{ fontSize: 14, fontWeight: 700, color: S.txt, margin: "2px 2px 8px" }}>Quem visitar</div>
@@ -764,14 +764,14 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
       onOpen={o => onOpenFicha && onOpenFicha(o)} onEdit={o => onEdit && onEdit(o)} onNovaEmpresa={() => onNovaEmpresa && onNovaEmpresa()} onCrmChange={onCrmChange} />
 
     {/* Barra presa ao fim da área de conteúdo (.jc-main); no celular fica acima do menu inferior e longe do botão "topo" */}
-    {sel.size > 0 && <div style={{ position: "sticky", bottom: mob ? 72 : 0, zIndex: 30, marginTop: 14, padding: mob ? "10px 12px" : "12px 16px", background: "var(--card-solid)", border: `1px solid ${S.pri}55`, borderRadius: 14, boxShadow: "0 -6px 22px rgba(0,0,0,.22)", marginRight: mob ? 52 : 0 }}>
+    {sel.size > 0 && <div style={{ position: "sticky", bottom: mob ? 72 : 0, zIndex: 30, marginTop: 14, padding: mob ? "10px 12px" : "12px 16px", background: "var(--card-solid)", border: `1px solid ${S.pri}55`, borderRadius: 4, boxShadow: "none", marginRight: mob ? 52 : 0 }}>
       {(() => {
         const partidaUI = <>
           {!mob && <span style={{ fontSize: 11.5, color: S.ts }}>Partida:</span>}
           {partidaChips}
         </>;
         const voltarUI = <label style={{ fontSize: 11.5, color: S.ts, display: "flex", alignItems: "center", gap: 5, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}><input type="checkbox" checked={voltar} onChange={e => setVoltar(e.target.checked)} /> Voltar ao fim</label>;
-        const botao = <button onClick={criar} disabled={lo || !selGps.length} style={{ flex: mob ? 1 : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 18px", fontSize: 13.5, fontWeight: 800, borderRadius: 11, border: "none", background: selGps.length ? "#0578A6" : S.cl, color: "#fff", cursor: "pointer", whiteSpace: "nowrap" }}><Route size={16} /> {lo ? "Calculando…" : `${editar ? "Atualizar roteiro" : "Criar roteiro"} (${selGps.length})`}</button>;
+        const botao = <button onClick={criar} disabled={lo || !selGps.length} style={{ flex: mob ? 1 : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 18px", fontSize: 13.5, fontWeight: 800, borderRadius: 4, border: "none", background: selGps.length ? "#0578A6" : S.cl, color: "#fff", cursor: "pointer", whiteSpace: "nowrap" }}><Route size={16} /> {lo ? "Calculando…" : `${editar ? "Atualizar roteiro" : "Criar roteiro"} (${selGps.length})`}</button>;
         return mob
           ? <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>{partidaUI}</div>

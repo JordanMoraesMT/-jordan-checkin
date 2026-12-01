@@ -28,7 +28,7 @@ export function EscritorioResumo({ token, uid, nome, de, ate, bump }) {
     </div>
     {ld && <p style={{ fontSize: 13, color: S.ts, margin: "0 0 10px" }}>Carregando…</p>}
     {erro && <p style={{ fontSize: 13, color: S.dng, margin: "0 0 10px" }}>Não consegui ler os atendimentos: {erro}</p>}
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: 12 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(130px,100%),1fr))", gap: 10, marginBottom: 12 }}>
       <Kpi k="Atendimentos" v={rem.length} />
       <Kpi k="Dias com atendimento" v={porDia.length} />
       <Kpi k="Ligações" v={porTipo.LIGACAO || 0} />
@@ -39,7 +39,7 @@ export function EscritorioResumo({ token, uid, nome, de, ate, bump }) {
     {!ld && !rem.length && <p style={{ color: S.ts, fontSize: 14, margin: 0 }}>Nenhum atendimento a distância no período.</p>}
     {rem.length > 0 && <>
       <button onClick={() => setAberto(v => !v)} aria-expanded={aberto} style={{ width: "100%", height: 42, fontSize: 13.5, fontWeight: 600, marginBottom: 8, textAlign: "left", padding: "0 12px" }}>{aberto ? "Esconder" : "Ver"} os {rem.length} atendimentos</button>
-      {aberto && <div style={{ border: `1px solid ${S.brd}`, borderRadius: 10, background: S.card }}>
+      {aberto && <div style={{ border: `1px solid ${S.brd}`, borderRadius: 4, background: S.card }}>
         {[...rem].reverse().map((a, i) => <div key={a.id} style={{ display: "grid", gridTemplateColumns: "92px minmax(0,1fr)", gap: "0 10px", padding: "10px 12px", borderTop: i ? `1px solid ${S.brd}` : "none" }}>
           <span className="num" style={{ fontSize: 12, color: S.ts, paddingTop: 2 }}>{diaCba(a.criado_em).slice(8, 10)}/{diaCba(a.criado_em).slice(5, 7)} {fT(isoZ(a.criado_em))}</span>
           <div style={{ minWidth: 0 }}>

@@ -65,7 +65,7 @@ function EquipeTab({sel,setSel,plocs,dayBases,user,visits,token,bump}){
         <DateField value={sel} onChange={setSel} today={todayLocal()} placeholder="Data" style={{width:170}}/>
       </div>
     </div>
-    {dayVisits.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12,marginBottom:16}}>
+    {dayVisits.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(150px,100%),1fr))",gap:12,marginBottom:16}}>
       <Kpi k="Visitas" v={dayVisits.length}/>
       <Kpi k="1º Check-in" v={firstCheckin}/>
       <Kpi k="Último Check-out" v={dayVisits.length?fT(dayVisits[dayVisits.length-1].checkoutTime):"-"}/>
@@ -73,9 +73,9 @@ function EquipeTab({sel,setSel,plocs,dayBases,user,visits,token,bump}){
       <Kpi k="Km estimado" v={km?km.toFixed(1):"-"} u={km?"km":""}/>
       <Kpi k="Com GPS" v={`${withGps}/${dayVisits.length}`}/>
     </div>}
-    {dayVisits.length>0&&<button onClick={()=>{const rows=[["Data","Check-in","Check-out","Cliente","Observação","GPS"]];dayVisits.forEach(v=>rows.push([fD(v.checkinTime),fT(v.checkinTime),v.checkoutTime?fT(v.checkoutTime):"-",v.orgName||"",(v.note||"").slice(0,120),getVCoord(v,plocs)?"Sim":"Nao"]));rows.push([],["Km estimado",km?km.toFixed(1):"-"],["Jornada",hrsMin(workH)],["Visitas",dayVisits.length]);csv(rows,`${first.toLowerCase()}-${sel}.csv`);}} style={{width:"100%",marginBottom:16,padding:10,fontSize:12.5,fontWeight:500,background:"transparent",border:`1px solid ${S.inpBdr}`,color:S.pl,borderRadius:8}}>Exportar relatório de {first}</button>}
+    {dayVisits.length>0&&<button onClick={()=>{const rows=[["Data","Check-in","Check-out","Cliente","Observação","GPS"]];dayVisits.forEach(v=>rows.push([fD(v.checkinTime),fT(v.checkinTime),v.checkoutTime?fT(v.checkoutTime):"-",v.orgName||"",(v.note||"").slice(0,120),getVCoord(v,plocs)?"Sim":"Nao"]));rows.push([],["Km estimado",km?km.toFixed(1):"-"],["Jornada",hrsMin(workH)],["Visitas",dayVisits.length]);csv(rows,`${first.toLowerCase()}-${sel}.csv`);}} style={{width:"100%",marginBottom:16,padding:10,fontSize:12.5,fontWeight:500,background:"transparent",border:`1px solid ${S.inpBdr}`,color:S.pl,borderRadius:4}}>Exportar relatório de {first}</button>}
     {!dayVisits.length&&<p style={{color:S.ts,fontSize:14,padding:"8px 0 16px",margin:0}}>Nenhuma visita em campo nesta data.</p>}
-    {dayVisits.length>0&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:14,padding:"18px 20px"}}>
+    {dayVisits.length>0&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"18px 20px"}}>
       <div style={{fontSize:14,fontWeight:600,color:S.txt,marginBottom:12}}>Rota do dia</div>
       <div style={{position:"relative",paddingLeft:4}}>
         <div style={{position:"absolute",left:15,top:18,bottom:18,width:2,background:S.brd}}/>
@@ -99,7 +99,7 @@ function EquipeTab({sel,setSel,plocs,dayBases,user,visits,token,bump}){
       </div>
       {ldR&&<p style={{fontSize:13,color:S.ts,margin:"0 0 10px"}}>Carregando…</p>}
       {erroR&&<p style={{fontSize:13,color:S.dng,margin:"0 0 10px"}}>Não consegui ler os atendimentos: {erroR}</p>}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,marginBottom:14}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(140px,100%),1fr))",gap:12,marginBottom:14}}>
         <Kpi k="Atendimentos" v={remDia.length}/>
         <Kpi k="Ligações" v={porTipo.LIGACAO||0}/>
         <Kpi k="WhatsApp" v={porTipo.WHATSAPP||0}/>
@@ -109,7 +109,7 @@ function EquipeTab({sel,setSel,plocs,dayBases,user,visits,token,bump}){
         <Kpi k="1º → último" v={remDia.length?`${fT(fD1iso(remDia[0].criado_em))}–${fT(fD1iso(remDia[remDia.length-1].criado_em))}`:"-"}/>
       </div>
       {!ldR&&!remDia.length&&<p style={{color:S.ts,fontSize:14,margin:0}}>Nenhum atendimento a distância registrado nesta data.</p>}
-      {remDia.length>0&&<div style={{border:`1px solid ${S.brd}`,borderRadius:10,background:S.card}}>
+      {remDia.length>0&&<div style={{border:`1px solid ${S.brd}`,borderRadius:4,background:S.card}}>
         {remDia.map((a,i)=><div key={a.id} style={{display:"grid",gridTemplateColumns:"52px minmax(0,1fr)",gap:"0 10px",padding:"10px 12px",borderTop:i?`1px solid ${S.brd}`:"none"}}>
           <span className="num" style={{fontSize:12,color:S.ts,paddingTop:2}}>{fT(fD1iso(a.criado_em))}</span>
           <div style={{minWidth:0}}>

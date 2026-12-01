@@ -27,14 +27,14 @@ const TCLG_CSS = `
 .tclg-wrap::before{content:"";flex-shrink:0;height:19px;}
 @keyframes tclg-rise{from{opacity:0;transform:translateY(18px) scale(.98);}to{opacity:1;transform:none;}}
 @keyframes tclg-drift{from{transform:translateY(0);}to{transform:translateY(-26px);}}
-.tclg-card{position:relative;z-index:2;width:392px;max-width:100%;flex-shrink:0;margin:auto 0;border-radius:22px;overflow:hidden;background:#fff;text-align:left;
+.tclg-card{position:relative;z-index:2;width:392px;max-width:100%;flex-shrink:0;margin:auto 0;border-radius:4px;overflow:hidden;background:#fff;text-align:left;
   box-shadow:0 44px 90px -34px rgba(2,40,58,.75),0 0 0 1px rgba(255,255,255,.08),0 2px 4px rgba(2,40,58,.2);animation:tclg-rise .6s cubic-bezier(.22,.9,.3,1) both;}
 .tclg-head{padding:32px 34px 18px;text-align:center;}
 .tclg-title{font-size:23px;font-weight:700;color:#0578A6;letter-spacing:.005em;margin-top:14px;line-height:1.3;}
 .tclg-sub{font-size:12px;color:#7C8893;margin-top:6px;line-height:1.25;}
 .tclg-body{padding:4px 34px 28px;}
-.tclg-label{display:block;font-size:10.5px;letter-spacing:.12em;color:#7C8893;font-weight:600;margin:0 0 7px;text-transform:none;line-height:1.3;}
-.tclg-field{display:flex;align-items:center;gap:11px;background:#F2F5F7;border:1px solid #E2E8EC;border-radius:11px;padding:13px 15px;margin-bottom:16px;transition:border-color .2s,box-shadow .2s,background .2s;}
+.tclg-label{display:block;font-size:11px;letter-spacing:.12em;color:#7C8893;font-weight:600;margin:0 0 7px;text-transform:none;line-height:1.3;}
+.tclg-field{display:flex;align-items:center;gap:11px;background:#F2F5F7;border:1px solid #E2E8EC;border-radius:4px;padding:13px 15px;margin-bottom:16px;transition:border-color .2s,box-shadow .2s,background .2s;}
 .tclg-field:focus-within{border-color:#0578A6;background:#fff;box-shadow:0 0 0 3px rgba(5,120,166,.14);}
 .tclg-field svg{flex-shrink:0;}
 .tclg-input{width:100%;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:#12303F;padding:0;margin:0;height:21px;line-height:21px;border-radius:0;box-shadow:none;}
@@ -42,7 +42,7 @@ const TCLG_CSS = `
 .tclg-field input:-webkit-autofill,.tclg-field input:-webkit-autofill:hover,.tclg-field input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #F2F5F7 inset;box-shadow:0 0 0 1000px #F2F5F7 inset;-webkit-text-fill-color:#12303F;caret-color:#12303F;transition:background-color 99999s ease-in-out 0s;}
 .tclg-field:focus-within input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset;box-shadow:0 0 0 1000px #fff inset;}
 .tclg-eye{cursor:pointer;flex-shrink:0;color:#9AA6B0;}
-.tclg-btn{width:100%;background:#0578A6;color:#fff;border:none;border-radius:11px;padding:14px;font-size:14.5px;font-weight:600;line-height:1.2;cursor:pointer;font-family:inherit;box-shadow:0 12px 28px -14px rgba(5,120,166,.8);transition:background .2s,box-shadow .2s,transform .12s;margin:0;}
+.tclg-btn{width:100%;background:#0578A6;color:#fff;border:none;border-radius:4px;padding:14px;font-size:14.5px;font-weight:600;line-height:1.2;cursor:pointer;font-family:inherit;box-shadow:0 12px 28px -14px rgba(5,120,166,.8);transition:background .2s,box-shadow .2s,transform .12s;margin:0;}
 .tclg-btn:hover{background:#036690;box-shadow:0 16px 34px -14px rgba(3,73,100,.7);}
 .tclg-btn:active{transform:translateY(1px);}
 .tclg-btn:disabled{opacity:.55;cursor:default;box-shadow:none;}
@@ -51,8 +51,8 @@ const TCLG_CSS = `
 .tclg-link:hover{color:#036690;}
 .tclg-or{display:flex;align-items:center;gap:12px;margin-top:18px;}
 .tclg-or .ln{flex:1;height:1px;background:#E7EDF0;}
-.tclg-or .tx{font-size:10px;letter-spacing:.14em;color:#9AA6B0;font-weight:600;line-height:1.3;}
-.tclg-2nd{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;padding:12px;border:1px solid #CDE8EF;border-radius:11px;font-size:13px;font-weight:600;line-height:1.2;color:#0578A6;background:#F4FAFC;cursor:pointer;font-family:inherit;width:100%;transition:background .2s;}
+.tclg-or .tx{font-size:11px;letter-spacing:.14em;color:#9AA6B0;font-weight:600;line-height:1.3;}
+.tclg-2nd{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;padding:12px;border:1px solid #CDE8EF;border-radius:4px;font-size:13px;font-weight:600;line-height:1.2;color:#0578A6;background:#F4FAFC;cursor:pointer;font-family:inherit;width:100%;transition:background .2s;}
 .tclg-2nd:hover{background:#EAF6FA;}
 .tclg-hint{font-size:12px;color:#7C8893;line-height:1.5;margin:0 0 14px;}
 .tclg-hint b{color:#12303F;}
@@ -64,7 +64,36 @@ const TCLG_CSS = `
 input.tclg-input:-webkit-autofill,input.tclg-input:-webkit-autofill:hover,input.tclg-input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #F2F5F7 inset;-webkit-text-fill-color:#12303F;caret-color:#12303F;transition:background-color 999999s;}
 .tclg-field:focus-within input.tclg-input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset;}
 @media (prefers-reduced-motion:reduce){.tclg-card,.tclg-orb1,.tclg-orb2{animation:none;}}
-@media (max-width:440px){.tclg-head{padding:26px 24px 14px;}.tclg-body{padding:4px 24px 24px;}.tclg-foot{font-size:10px;}}
+@media (max-width:440px){.tclg-head{padding:26px 24px 14px;}.tclg-body{padding:4px 24px 24px;}.tclg-foot{font-size:11px;}}
+/* v137 — igual à entrada do Dashboard v377: azul oficial chapado, logo original acima do formulário, sem degradê, brilho ou sombra */
+.tclg{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;background:#0578A6;background-image:none;}
+.tclg *{font-family:inherit!important}
+.tclg-grid,.tclg-orb1,.tclg-orb2{display:none;}
+.tclg-wrap::before{display:none}
+.tclg-logo{position:relative;z-index:2;display:block;width:220px;height:auto;margin:auto 0 20px;flex-shrink:0;}
+.tclg-card{margin:0 0 auto;width:380px;border-radius:4px;box-shadow:none;border:1px solid #C5DAE7;animation:none;}
+.tclg-head{padding:22px 28px 12px;text-align:left;}
+.tclg-title{margin-top:0;font-size:18px;font-weight:700;color:#0A2533;letter-spacing:-.01em;}
+.tclg-sub{font-size:12px;color:#4B6373;font-style:italic;}
+.tclg-body{padding:6px 28px 24px;}
+.tclg-label{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#4B6373;margin-bottom:5px;}
+.tclg-field{background:#FFFFFF;border:1px solid #9FBED0;border-radius:3px;padding:0 10px;height:36px;margin-bottom:14px;transition:border-color 120ms ease;}
+.tclg-field:focus-within{border-color:#0578A6;background:#FFFFFF;box-shadow:none;outline:2px solid #0578A6;outline-offset:1px;}
+.tclg-field input:-webkit-autofill,.tclg-field input:-webkit-autofill:hover,.tclg-field input:-webkit-autofill:focus,input.tclg-input:-webkit-autofill,input.tclg-input:-webkit-autofill:hover,input.tclg-input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #FFFFFF inset;box-shadow:0 0 0 1000px #FFFFFF inset;}
+.tclg-input{font-size:13px;color:#0A2533;min-height:0!important;height:100%!important;border:0!important;}
+.tclg-btn{height:36px;padding:0 12px;border-radius:3px;font-size:13px;font-weight:600;box-shadow:none;transition:background-color 120ms ease;}
+.tclg-btn:hover{background:#046288;box-shadow:none;}
+.tclg-btn:active{transform:none;}
+.tclg-2nd{height:36px;padding:0 12px;border-radius:3px;border:1px solid #9FBED0;background:#FFFFFF;color:#0A2533;font-size:12px;transition:background-color 120ms ease;}
+.tclg-2nd:hover{background:#D6E7F1;}
+.tclg-link{font-size:12px;font-weight:600;}
+.tclg-or .tx{font-size:11px;}
+.tclg-er{color:#B4321C;} .tclg-ok{color:#17695D;}
+.tclg-foot{font-family:inherit;font-size:11px!important;color:rgba(255,255,255,.78);margin:14px 0 0;}
+.tclg button:focus-visible,.tclg a:focus-visible{outline:2px solid #0578A6;outline-offset:2px;}
+@media (max-width:440px){.tclg-head{padding:18px 20px 10px;}.tclg-body{padding:6px 20px 20px;}.tclg-logo{width:190px;}}
+/* toque: campos e botões de 44 px, fonte 16 px nos campos (o iPhone não dá zoom) */
+@media (max-width:640px),(pointer:coarse){.tclg-field{height:46px}.tclg-input{font-size:16px!important}.tclg-btn,.tclg-2nd{height:44px;font-size:14px}.tclg-link{min-height:44px;padding:0 8px}.tclg-eye-alvo{width:44px;height:44px;margin-right:-10px}}
 `;
 const IcMail=()=>(<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8B97A2" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7 12 13l8.5-6"/></svg>);
 const IcLock=()=>(<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8B97A2" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>);
@@ -74,7 +103,7 @@ const IcEye=({off})=>(off
   : (<svg className="tclg-eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/></svg>));
 
 
-const LB=({t,children})=><div style={{marginBottom:6}}><p style={{fontSize:10,color:S.ts,margin:"0 0 2px",textTransform:"uppercase",letterSpacing:.5}}>{t}</p>{children}</div>;
+const LB=({t,children})=><div style={{marginBottom:6}}><p style={{fontSize:11,color:S.ts,margin:"0 0 2px",textTransform:"uppercase",letterSpacing:.5}}>{t}</p>{children}</div>;
 function Login({onLogin,aviso}){
   const SS=(k,d)=>{try{const v=sessionStorage.getItem(k);return v==null?d:v;}catch{return d;}};
   const[mode,setMode0]=useState(()=>SS("tc:lmode","login"));
@@ -96,19 +125,19 @@ function Login({onLogin,aviso}){
     <div className="tclg-orb1"/>
     <div className="tclg-orb2"/>
     <div className="tclg-wrap">
+    <img className="tclg-logo" src="/logo-jordan-completa.png" alt="Jordan — Representação Inteligente" width="220" height="122"/>
     <div className="tclg-card">
       <div className="tclg-head">
-        <JordanLogo color="#0578A6" height={72}/>
         <div className="tclg-title">TeamCheck</div>
         <div className="tclg-sub">Representação Inteligente · Jordan Representações</div>
       </div>
       <div className="tclg-body">
-        {aviso&&mode==="login"&&<div role="status" style={{margin:"0 0 14px",padding:"10px 12px",borderRadius:10,border:"1px solid #C8964E",background:"#FFF6E8",color:"#7A4F14",fontSize:12.5,fontWeight:600,lineHeight:1.45}}>{aviso}</div>}
+        {aviso&&mode==="login"&&<div role="status" style={{margin:"0 0 14px",padding:"10px 12px",borderRadius:4,border:"1px solid #C8964E",background:"#FFF6E8",color:"#7A4F14",fontSize:12.5,fontWeight:600,lineHeight:1.45}}>{aviso}</div>}
         {mode==="login"&&<>
           <label className="tclg-label">E-mail</label>
           <div className="tclg-field"><IcMail/><input ref={refEmail} className="tclg-input" type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" onKeyDown={e=>e.key==="Enter"&&doLogin()}/></div>
           <label className="tclg-label">Senha</label>
-          <div className="tclg-field"><IcLock/><input ref={refPw} className="tclg-input" type={showPw?"text":"password"} autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="Sua senha" onKeyDown={e=>e.key==="Enter"&&doLogin()}/><span onClick={()=>setShowPw(v=>!v)} style={{display:"inline-flex",color:showPw?"#0578A6":"#9AA6B0"}}><IcEye off={showPw}/></span></div>
+          <div className="tclg-field"><IcLock/><input ref={refPw} className="tclg-input" type={showPw?"text":"password"} autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="Sua senha" onKeyDown={e=>e.key==="Enter"&&doLogin()}/><span role="button" aria-label={showPw?"Esconder a senha":"Mostrar a senha"} className="tclg-eye-alvo" onClick={()=>setShowPw(v=>!v)} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",color:showPw?"#0578A6":"#9AA6B0"}}><IcEye off={showPw}/></span></div>
           <button className="tclg-btn" onClick={doLogin} disabled={lo}>{lo?"Entrando...":"Entrar"}</button>
           <div className="tclg-linkrow"><button className="tclg-link" onClick={()=>nav("forgot")}>Esqueci a senha</button></div>
           <div className="tclg-or"><span className="ln"/><span className="tx">OU</span><span className="ln"/></div>
@@ -143,21 +172,21 @@ function Login({onLogin,aviso}){
 
 // ─── Primitivos visuais padrão Dashboard (usados por todas as abas) ───
 // Cartão KPI: rótulo maiúsculo + número em IBM Plex Mono (fiel ao Dashboard/mockup)
-const Kpi=({k,v,u})=><div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:10,padding:"12px 14px"}}>
+const Kpi=({k,v,u})=><div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px"}}>
   <div style={{fontSize:12.5,color:S.t2,marginBottom:6}}>{k}</div>
   <div className="num" style={{fontSize:22,fontWeight:600,color:S.txt,lineHeight:1.1,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{v}{u&&<span style={{fontSize:13,color:S.td,fontWeight:400,marginLeft:4}}>{u}</span>}</div>
 </div>;
 // Controle segmentado (trilho alt + pílula ativa clara com sombra) — padrão do mockup
-const SegTabs=({items,value,onChange,size=13})=><div style={{display:"flex",gap:5,background:S.cl,border:`1px solid ${S.brd}`,borderRadius:11,padding:4}}>
-  {items.map(([id,l])=><button key={id} onClick={()=>onChange(id)} style={{flex:1,textAlign:"center",padding:"8px 6px",borderRadius:8,fontSize:size,fontWeight:value===id?600:500,background:value===id?"var(--card-solid)":"transparent",color:value===id?S.pl:S.ts,border:"none",boxShadow:value===id?"0 1px 2px rgba(3,73,100,.14)":"none",cursor:"pointer",whiteSpace:"nowrap"}}>{l}</button>)}
+const SegTabs=({items,value,onChange,size=13})=><div style={{display:"flex",gap:5,background:S.cl,border:`1px solid ${S.brd}`,borderRadius:4,padding:4}}>
+  {items.map(([id,l])=><button key={id} onClick={()=>onChange(id)} style={{flex:1,textAlign:"center",padding:"8px 6px",borderRadius:4,fontSize:size,fontWeight:value===id?600:500,background:value===id?"var(--card-solid)":"transparent",color:value===id?S.pl:S.ts,border:"none",boxShadow:"none",cursor:"pointer",whiteSpace:"nowrap"}}>{l}</button>)}
 </div>;
 // Chip pílula de filtro
-const Chip=({on,color=S.pl,children,onClick})=><button onClick={onClick} style={{padding:"6px 13px",borderRadius:20,fontSize:12,fontWeight:on?600:500,background:on?(color==="#fff"?S.pl:color):S.inp,color:on?"#fff":S.ts,border:on?"none":`1px solid ${S.inpBdr}`,cursor:"pointer",whiteSpace:"nowrap"}}>{children}</button>;
+const Chip=({on,color=S.pl,children,onClick})=><button onClick={onClick} style={{padding:"6px 13px",borderRadius:4,fontSize:12,fontWeight:on?600:500,background:on?(color==="#fff"?S.pl:color):S.inp,color:on?"#fff":S.ts,border:on?"none":`1px solid ${S.inpBdr}`,cursor:"pointer",whiteSpace:"nowrap"}}>{children}</button>;
 
 // ─── Seletores com busca por digitação (padrão Dashboard) ───
 // Normaliza opções: aceita ["A","B"] ou [["a","Rótulo A"],["b","Rótulo B"]]
 const normOpts=(opts)=>(opts||[]).map(o=>Array.isArray(o)?o:[o,o]);
-const panelBase={zIndex:9999,background:"var(--card-solid)",border:`1px solid ${S.brd}`,borderRadius:10,boxShadow:"0 16px 40px rgba(0,0,0,.4)",overflow:"hidden"};
+const panelBase={zIndex:9999,background:"var(--card-solid)",border:`1px solid ${S.brd}`,borderRadius:4,boxShadow:"var(--shadow-dropdown)",overflow:"hidden"};
 const srchBox={display:"flex",alignItems:"center",gap:8,padding:"8px 10px",borderBottom:`1px solid ${S.brd}`,background:S.cl};
 const srchInp={flex:1,border:"none",background:"transparent",fontSize:13,color:S.txt,outline:"none",padding:0};
 // Ancora o painel ao botão (posição fixa recalculada em scroll/resize) — evita sobreposição por contexto de empilhamento (backdrop-filter dos cards)
@@ -184,7 +213,7 @@ function SearchSelect({value,onChange,options,placeholder="Selecione",style}){
   const cur=opts.find(o=>o[0]===value);const label=cur?cur[1]:placeholder;const isPlaceholder=!cur||cur[0]==="";
   const filt=q.trim()?opts.filter(o=>contemBusca(o[1],q)):opts;
   return(<div style={{position:"relative",...style}}>
-    <button ref={btnRef} type="button" onClick={()=>{setOpen(o=>!o);setQ("");}} style={{width:"100%",display:"flex",alignItems:"center",gap:6,background:S.inp,border:`1px solid ${open?S.pri:S.inpBdr}`,borderRadius:10,padding:"8px 10px",fontSize:12.5,color:isPlaceholder?S.ts:S.txt,cursor:"pointer",textAlign:"left"}}>
+    <button ref={btnRef} type="button" onClick={()=>{setOpen(o=>!o);setQ("");}} style={{width:"100%",display:"flex",alignItems:"center",gap:6,background:S.inp,border:`1px solid ${open?S.pri:S.inpBdr}`,borderRadius:4,padding:"8px 10px",fontSize:12.5,color:isPlaceholder?S.ts:S.txt,cursor:"pointer",textAlign:"left"}}>
       <span style={{flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{label}</span>
       <ChevronDown size={15} color={S.td} style={{flexShrink:0,transform:open?"rotate(180deg)":"none",transition:"transform .15s"}}/>
     </button>
@@ -213,14 +242,14 @@ function MultiSelect({values,onChange,options,placeholder="Selecione",allLabel="
   const filt=q.trim()?opts.filter(o=>contemBusca(o[1],q)):opts;
   const label=sel.length===0?allLabel:sel.length===1?(opts.find(o=>o[0]===sel[0])?.[1]||sel[0]):`${sel.length} selecionados`;
   return(<div style={{position:"relative",...style}}>
-    <button ref={btnRef} type="button" onClick={()=>{setOpen(o=>!o);setQ("");}} style={{width:"100%",display:"flex",alignItems:"center",gap:6,background:sel.length?S.pri+"14":S.inp,border:`1px solid ${open?S.pri:sel.length?S.pri+"88":S.inpBdr}`,borderRadius:10,padding:"8px 10px",fontSize:12.5,color:sel.length?S.pl:S.ts,fontWeight:sel.length?600:400,cursor:"pointer",textAlign:"left"}}>
+    <button ref={btnRef} type="button" onClick={()=>{setOpen(o=>!o);setQ("");}} style={{width:"100%",display:"flex",alignItems:"center",gap:6,background:sel.length?S.pri+"14":S.inp,border:`1px solid ${open?S.pri:sel.length?S.pri+"88":S.inpBdr}`,borderRadius:4,padding:"8px 10px",fontSize:12.5,color:sel.length?S.pl:S.ts,fontWeight:sel.length?600:400,cursor:"pointer",textAlign:"left"}}>
       <span style={{flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{placeholder}: {label}</span>
       <ChevronDown size={15} color={sel.length?S.pri:S.td} style={{flexShrink:0,transform:open?"rotate(180deg)":"none",transition:"transform .15s"}}/>
     </button>
     {open&&rect&&createPortal(<div ref={panelRef} style={{position:"fixed",top:rect.bottom+4,left:rect.left,width:Math.max(rect.width,200),...panelBase}}>
       <div style={srchBox}><Search size={14} color={S.td}/><input autoFocus value={q} onChange={e=>setQ(e.target.value)} placeholder="Buscar..." style={srchInp}/>{sel.length>0&&<button type="button" onClick={()=>onChange([])} title="Limpar" style={{background:"transparent",border:"none",cursor:"pointer",padding:0,display:"flex"}}><X size={15} color={S.dng}/></button>}</div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"7px 12px",borderBottom:`1px solid ${S.cl}`}}>
-        <span style={{fontSize:10.5,color:S.td}}>{sel.length} de {opts.length}</span>
+        <span style={{fontSize:11,color:S.td}}>{sel.length} de {opts.length}</span>
         <div style={{display:"flex",gap:12}}>
           <button type="button" onClick={()=>onChange([...new Set([...sel,...filt.map(o=>o[0])])])} style={{background:"transparent",border:"none",padding:0,cursor:"pointer",fontSize:11,fontWeight:700,color:S.pl}}>Selecionar todos</button>
           {sel.length>0&&<button type="button" onClick={()=>{const vis=new Set(filt.map(o=>o[0]));onChange(sel.filter(v=>!vis.has(v)));}} style={{background:"transparent",border:"none",padding:0,cursor:"pointer",fontSize:11,fontWeight:700,color:S.dng}}>Desmarcar todos</button>}
@@ -229,7 +258,7 @@ function MultiSelect({values,onChange,options,placeholder="Selecione",allLabel="
       <div style={{maxHeight:280,overflowY:"auto"}}>
         {filt.length===0&&<p style={{margin:0,padding:"12px",fontSize:12.5,color:S.ts,textAlign:"center"}}>Nada encontrado</p>}
         {filt.map(([v,l])=>{const on=sel.includes(v);const dot=colorFor?colorFor(v):null;return(<button key={v} type="button" onClick={()=>toggle(v)} style={{display:"flex",alignItems:"center",gap:9,width:"100%",textAlign:"left",background:on?S.pri+"12":"transparent",border:"none",borderBottom:`1px solid ${S.cl}`,padding:"9px 12px",fontSize:12.5,color:S.txt,cursor:"pointer"}}>
-          <span style={{width:17,height:17,borderRadius:5,flexShrink:0,border:`1.5px solid ${on?S.pri:S.inpBdr}`,background:on?S.pri:"transparent",display:"flex",alignItems:"center",justifyContent:"center"}}>{on&&<Check size={12} color="#fff" strokeWidth={3}/>}</span>
+          <span style={{width:17,height:17,borderRadius:4,flexShrink:0,border:`1.5px solid ${on?S.pri:S.inpBdr}`,background:on?S.pri:"transparent",display:"flex",alignItems:"center",justifyContent:"center"}}>{on&&<Check size={12} color="#fff" strokeWidth={3}/>}</span>
           {dot&&<span style={{width:8,height:8,borderRadius:"50%",background:dot,flexShrink:0}}/>}
           <span style={{flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:on?600:400}}>{l}</span>
         </button>);})}
@@ -258,7 +287,7 @@ function CidadeField({value,onChange,uf,onUf}){
       <input ref={btnRef} value={value} onChange={e=>{onChange(e.target.value);setOpen(true);}} onFocus={()=>setOpen(true)} onKeyDown={e=>{if(e.key==="Enter"&&sug[0]){onChange(sug[0]);setOpen(false);e.preventDefault();}if(e.key==="Escape")setOpen(false);}} placeholder="Digite a cidade (ex.: cac)" autoComplete="off" aria-label="Cidade" style={{flex:1,minWidth:0}}/>
       <select value={uf} onChange={e=>onUf(e.target.value)} aria-label="UF" style={{width:66}}>{UFS.map(u=><option key={u}>{u}</option>)}</select>
     </div>
-    {!oficial&&!open&&<p style={{fontSize:10.5,color:S.gold,margin:"4px 0 0"}}>Não está na lista oficial de {uf} — confira a grafia ou escolha uma sugestão.</p>}
+    {!oficial&&!open&&<p style={{fontSize:11,color:S.gold,margin:"4px 0 0"}}>Não está na lista oficial de {uf} — confira a grafia ou escolha uma sugestão.</p>}
     {open&&rect&&sug.length>0&&!(sug.length===1&&sug[0]===value)&&createPortal(<div ref={panelRef} style={{position:"fixed",top:rect.bottom+4,left:rect.left,width:Math.max(rect.width,220),...panelBase}}>
       <div style={{maxHeight:220,overflowY:"auto"}}>{sug.map(m=><button key={m} type="button" onMouseDown={e=>{e.preventDefault();onChange(m);setOpen(false);}} style={{display:"block",width:"100%",textAlign:"left",background:m===value?S.pri+"18":"transparent",border:"none",borderBottom:`1px solid ${S.cl}`,padding:"9px 12px",fontSize:12.5,color:S.txt,cursor:"pointer"}}>{m}</button>)}</div>
     </div>,document.body)}
@@ -283,19 +312,19 @@ function MonthCalendar({value,onSelect,marks={},today,compact}){
   const fmt=d=>`${ym.y}-${String(ym.m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
   const prev=()=>setYm(p=>{const m=p.m-1;return m<0?{y:p.y-1,m:11}:{y:p.y,m};});
   const next=()=>setYm(p=>{const m=p.m+1;return m>11?{y:p.y+1,m:0}:{y:p.y,m};});
-  const navBtn={width:30,height:30,borderRadius:8,border:`1px solid ${S.inpBdr}`,background:S.inp,color:S.txt,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,padding:0};
+  const navBtn={width:30,height:30,borderRadius:4,border:`1px solid ${S.inpBdr}`,background:S.inp,color:S.txt,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,padding:0};
   const cell=compact?30:38;
   return(<div style={{userSelect:"none"}}>
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
-      <button type="button" onClick={prev} style={navBtn}>‹</button>
+      <button type="button" onClick={prev} style={navBtn} className="jc-cal-seta" aria-label="Mês anterior">‹</button>
       <div style={{fontSize:compact?13:14.5,fontWeight:700,color:S.pl,letterSpacing:.3}}>{MON[ym.m]} <span style={{color:S.ts,fontWeight:500}}>{ym.y}</span></div>
-      <button type="button" onClick={next} style={navBtn}>›</button>
+      <button type="button" onClick={next} style={navBtn} className="jc-cal-seta" aria-label="Próximo mês">›</button>
     </div>
     {/* v100: minmax(0,1fr) + padding 0 — o padding global dos botões (9px 12px) impedia as 7 colunas de caber e cortava o sábado */}
-    <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gap:compact?3:5}}>
-      {WD.map((w,i)=><div key={i} style={{textAlign:"center",fontSize:10,fontWeight:700,color:S.td,textTransform:"uppercase",letterSpacing:.5,padding:"2px 0"}}>{w}</div>)}
+    <div className="jc-cal-grade" style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gap:compact?3:5}}>
+      {WD.map((w,i)=><div key={i} style={{textAlign:"center",fontSize:11,fontWeight:700,color:S.td,textTransform:"uppercase",letterSpacing:.5,padding:"2px 0"}}>{w}</div>)}
       {cells.map((d,i)=>{if(d===null)return <div key={i}/>;const ds=fmt(d);const isSel=value===ds;const isToday=today===ds;const mk=marks[ds];
-        return(<button key={i} type="button" onClick={()=>onSelect&&onSelect(ds)} style={{position:"relative",height:cell,minWidth:0,padding:0,borderRadius:9,border:`1px solid ${isSel?S.pri:isToday?S.pri+"77":"transparent"}`,background:isSel?S.pri:isToday?S.pri+"14":"transparent",color:isSel?"#fff":S.txt,fontSize:compact?12:13,fontWeight:isSel||isToday?700:500,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",transition:"background .1s"}}>
+        return(<button key={i} type="button" onClick={()=>onSelect&&onSelect(ds)} style={{position:"relative",height:cell,minWidth:0,padding:0,borderRadius:4,border:`1px solid ${isSel?S.pri:isToday?S.pri+"77":"transparent"}`,background:isSel?S.pri:isToday?S.pri+"14":"transparent",color:isSel?"#fff":S.txt,fontSize:compact?12:13,fontWeight:isSel||isToday?700:500,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",transition:"background .1s"}}>
           {d}
           {mk&&<span style={{position:"absolute",bottom:4,left:"50%",transform:"translateX(-50%)",display:"flex",gap:2}}>
             <span style={{width:5,height:5,borderRadius:"50%",background:isSel?"#fff":(typeof mk==="string"?mk:S.gold)}}/>
@@ -310,16 +339,16 @@ function DateField({value,onChange,placeholder="Data",today,marks,style}){
   const[open,setOpen]=useState(false);
   const[btnRef,rect]=useAnchorRect(open);const panelRef=useRef(null);
   useOutside(open,()=>setOpen(false),btnRef,panelRef);
-  const W=Math.min(320,window.innerWidth-16);const left=rect?Math.max(8,Math.min(rect.left,window.innerWidth-W-8)):0;
+  const estreito=window.innerWidth<=400;const W=estreito?window.innerWidth:Math.min(320,window.innerWidth-16);const left=estreito?0:(rect?Math.max(8,Math.min(rect.left,window.innerWidth-W-8)):0);
   // v76: perto do rodapé (ex.: folha de check-out no celular) o calendário abre para CIMA — antes saía da tela
   const PH=400;const top=rect?(rect.bottom+6+PH>window.innerHeight&&rect.top-6-PH>=8?rect.top-6-PH:Math.max(8,Math.min(rect.bottom+6,window.innerHeight-PH-8))):0;
   return(<div style={{position:"relative",...style}}>
-    <button ref={btnRef} type="button" onClick={()=>setOpen(o=>!o)} style={{width:"100%",display:"flex",alignItems:"center",gap:8,background:S.inp,border:`1px solid ${open?S.pri:S.inpBdr}`,borderRadius:10,padding:"9px 11px",fontSize:13,color:value?S.txt:S.ts,cursor:"pointer",textAlign:"left"}}>
+    <button ref={btnRef} type="button" onClick={()=>setOpen(o=>!o)} style={{width:"100%",display:"flex",alignItems:"center",gap:8,background:S.inp,border:`1px solid ${open?S.pri:S.inpBdr}`,borderRadius:4,padding:"9px 11px",fontSize:13,color:value?S.txt:S.ts,cursor:"pointer",textAlign:"left"}}>
       <CalIcon size={15} color={S.td} style={{flexShrink:0}}/>
       <span style={{flex:1}}>{value?fmtBR(value):placeholder}</span>
       <ChevronDown size={14} color={S.td} style={{flexShrink:0,transform:open?"rotate(180deg)":"none"}}/>
     </button>
-    {open&&rect&&createPortal(<div ref={panelRef} style={{position:"fixed",top,left,zIndex:9999,background:"var(--card-solid)",border:`1px solid ${S.brd}`,borderRadius:14,boxShadow:"0 16px 40px rgba(0,0,0,.4)",padding:14,width:W,maxHeight:"calc(100vh - 16px)",overflowY:"auto"}}>
+    {open&&rect&&createPortal(<div ref={panelRef} style={{position:"fixed",top,left,zIndex:9999,background:"var(--card-solid)",border:`1px solid ${S.brd}`,borderRadius:4,boxShadow:"var(--shadow-dropdown)",padding:estreito?"12px 0":14,width:W,maxHeight:"calc(100dvh - 16px)",overflowY:"auto"}}>
       <MonthCalendar value={value} today={today} marks={marks} onSelect={d=>{onChange&&onChange(d);setOpen(false);}}/>
       <div style={{display:"flex",justifyContent:"space-between",marginTop:10,borderTop:`1px solid ${S.cl}`,paddingTop:10}}>
         <button type="button" onClick={()=>{onChange&&onChange("");setOpen(false);}} style={{background:"transparent",border:"none",color:S.dng,fontSize:12,fontWeight:600,cursor:"pointer",padding:0}}>Limpar</button>
@@ -359,37 +388,37 @@ function TarefaModal({ open, onClose, token, user, allOrgs, preOrg = null, onCre
     onCreated && onCreated(); onClose && onClose();
   };
   if (!open) return null;
-  return createPortal(<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9998, padding: 16 }} onMouseDown={e => { if (e.target === e.currentTarget) onClose && onClose(); }}>
-    <div style={{ background: "var(--card-solid)", borderRadius: 16, padding: "1.4rem", width: "100%", maxWidth: 440, maxHeight: "90vh", overflowY: "auto", border: `1px solid ${S.brd}` }}>
+  return createPortal(<div className="jc-ov" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9998, padding: 16 }} onMouseDown={e => { if (e.target === e.currentTarget) onClose && onClose(); }}>
+    <div className="jc-sheet" style={{ background: "var(--card-solid)", borderRadius: 4, padding: "1.4rem", width: "100%", maxWidth: 440, maxHeight: "90vh", overflowY: "auto", border: `1px solid ${S.brd}` }}>
       <p style={{ fontWeight: 700, fontSize: 16, margin: "0 0 10px" }}>+ Nova tarefa</p>
       {!org ? <>
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar cliente..." autoFocus style={{ width: "100%", marginBottom: 6, fontSize: 13 }} />
-        {results.map(o => <div key={o.id} onClick={() => setOrg(o)} style={{ padding: "8px", background: S.cl, borderRadius: 8, marginBottom: 4, cursor: "pointer", fontSize: 12.5 }}><b>{o.nickname || o.name}</b><span style={{ color: S.ts, marginLeft: 6, fontSize: 10 }}>{o.addr?.city_name || o.addr?.city || ""}</span></div>)}
+        {results.map(o => <div key={o.id} onClick={() => setOrg(o)} style={{ padding: "8px", background: S.cl, borderRadius: 4, marginBottom: 4, cursor: "pointer", fontSize: 12.5 }}><b>{o.nickname || o.name}</b><span style={{ color: S.ts, marginLeft: 6, fontSize: 11 }}>{o.addr?.city_name || o.addr?.city || ""}</span></div>)}
         <button onClick={onClose} style={{ width: "100%", marginTop: 8 }}>Cancelar</button>
       </> : <>
-        <div style={{ background: S.cl, borderRadius: 8, padding: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><div style={{ minWidth: 0 }}><p style={{ fontSize: 13, fontWeight: 600, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{org.nickname || org.name}</p><p style={{ fontSize: 10, color: S.ts, margin: 0 }}>{org.cnpj || ""} · {org.addr?.city_name || org.addr?.city || ""}</p></div>{!preOrg && <button onClick={() => setOrg(null)} style={{ fontSize: 11, color: S.pl, background: "transparent", border: "none", cursor: "pointer", flexShrink: 0 }}>trocar</button>}</div>
-        <LB t="TIPO"><div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 3 }}>{TYPES.map(t => <button key={t.id} onClick={() => setType(t.id)} style={{ padding: 5, fontSize: 9, borderRadius: 6, border: type === t.id ? `2px solid ${S.pri}` : `1px solid ${S.brd}`, background: type === t.id ? S.cl : S.bg, color: type === t.id ? S.pl : S.ts }}>{t.l}</button>)}</div></LB>
+        <div style={{ background: S.cl, borderRadius: 4, padding: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><div style={{ minWidth: 0 }}><p style={{ fontSize: 13, fontWeight: 600, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{org.nickname || org.name}</p><p style={{ fontSize: 11, color: S.ts, margin: 0 }}>{org.cnpj || ""} · {org.addr?.city_name || org.addr?.city || ""}</p></div>{!preOrg && <button onClick={() => setOrg(null)} style={{ fontSize: 11, color: S.pl, background: "transparent", border: "none", cursor: "pointer", flexShrink: 0 }}>trocar</button>}</div>
+        <LB t="TIPO"><div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 3 }}>{TYPES.map(t => <button key={t.id} onClick={() => setType(t.id)} style={{ padding: 5, fontSize: 11, borderRadius: 4, border: type === t.id ? `2px solid ${S.pri}` : `1px solid ${S.brd}`, background: type === t.id ? S.cl : S.bg, color: type === t.id ? S.pl : S.ts }}>{t.l}</button>)}</div></LB>
         <LB t="DESCRIÇÃO *"><textarea value={text} onChange={e => setText(e.target.value)} rows={2} placeholder="O que precisa ser feito?" style={{ width: "100%" }} /></LB>
         <LB t="PRAZO"><div style={{ display: "flex", gap: 6 }}><DateField value={date} onChange={setDate} today={todayLocal()} placeholder="Escolher data" style={{ flex: 1 }} /><input type="time" value={time} onChange={e => setTime(e.target.value)} style={{ width: 80 }} /></div></LB>
-        <LB t="RESPONSÁVEL(EIS)"><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{USERS.map(u => { const on = users.includes(String(u.id)); return <button key={u.id} type="button" onClick={() => setUsers(p => on ? p.filter(x => x !== String(u.id)) : [...p, String(u.id)])} style={{ padding: "6px 12px", borderRadius: 20, fontSize: 12, fontWeight: on ? 700 : 500, border: on ? "none" : `1px solid ${S.brd}`, background: on ? S.acc : S.bg, color: on ? "#fff" : S.ts, cursor: "pointer" }}>{u.n.split(" ")[0]}</button>; })}</div><p style={{ fontSize: 10.5, color: S.td, margin: "4px 0 0" }}>Marque um ou mais — cria a tarefa para cada responsável.</p></LB>
-        <div style={{ display: "flex", gap: 8, marginTop: 8 }}><button onClick={onClose} style={{ flex: 1 }}>Cancelar</button><button onClick={criar} disabled={lo || !text.trim() || !users.length} style={{ flex: 1, background: S.acc, border: "none", fontWeight: 600, color: "#fff" }}>{lo ? "..." : "Criar Tarefa"}</button></div>
-        {date && <p style={{ fontSize: 10.5, color: S.td, margin: "6px 0 0", textAlign: "center" }}>📅 Ao criar, o evento abre automaticamente no Google Agenda — é só confirmar "Salvar".</p>}
+        <LB t="RESPONSÁVEL(EIS)"><div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{USERS.map(u => { const on = users.includes(String(u.id)); return <button key={u.id} type="button" onClick={() => setUsers(p => on ? p.filter(x => x !== String(u.id)) : [...p, String(u.id)])} style={{ padding: "6px 12px", borderRadius: 4, fontSize: 12, fontWeight: on ? 700 : 500, border: on ? "none" : `1px solid ${S.brd}`, background: on ? S.acc : S.bg, color: on ? "#fff" : S.ts, cursor: "pointer" }}>{u.n.split(" ")[0]}</button>; })}</div><p style={{ fontSize: 11, color: S.td, margin: "4px 0 0" }}>Marque um ou mais — cria a tarefa para cada responsável.</p></LB>
+        <div style={{ display: "flex", gap: 8, marginTop: 8 }}><button onClick={onClose} style={{ flex: 1 }}>Cancelar</button><button onClick={criar} disabled={lo || !text.trim() || !users.length} style={{ flex: 1, background: S.sol.acc, border: "none", fontWeight: 600, color: "#fff" }}>{lo ? "..." : "Criar Tarefa"}</button></div>
+        {date && <p style={{ fontSize: 11, color: S.td, margin: "6px 0 0", textAlign: "center" }}>Ao criar, o evento abre automaticamente no Google Agenda — é só confirmar "Salvar".</p>}
       </>}
     </div>
   </div>, document.body);
 }
 export { TarefaModal };
 // Cores da Matriz RFV (mesmas classes da tela RFV do Dashboard)
-const RFVC={"Campeão":S.gold,"Leal":S.ok,"Em Crescimento":S.pri,"Em Risco":"#E76F51","Inativo":S.td};
+const RFVC={get "Campeão"(){return S.gold},get "Leal"(){return S.ok},get "Em Crescimento"(){return S.pri},"Em Risco":"#E76F51","Inativo":S.td};
 // Quadradinho de ação 32px com borda (padrão do mockup)
-const IQ={width:32,height:32,borderRadius:8,border:`1px solid ${S.inpBdr}`,background:S.inp,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0};
-const SRC_={"Em Dia":S.ok,"Momento de Recompra":S.gold,"Atrasado":S.dng};
+const IQ={width:32,height:32,borderRadius:4,border:`1px solid ${S.inpBdr}`,background:S.inp,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0};
+const SRC_={get "Em Dia"(){return S.ok},get "Momento de Recompra"(){return S.gold},get "Atrasado"(){return S.dng}};
 const OrgCard=memo(function OrgCardBase({org,active,onIn,onOut,onEdit,onPerson,onQuick,onOpen,onIris,ldId,plocs,lastVisit,lastOrder,nearRoad,rfvInfo,pend,prosp}){
   // v74: linha (não cartão) — nome, local, números em fonte fixa; ações numa fileira discreta
   const isA=active?.orgId===org.id;const a=org.addr||{};const loc=[a.district,[a.city_name||a.city,a.state].filter(Boolean).join("/")].filter(Boolean).join(" · ");
   const catColor=CC[org.cat]||S.ts;const dV=lastVisit?Math.floor((Date.now()-new Date(lastVisit.time))/86400000):null;
   const rotaUrl=()=>{const g=plocs&&plocs[org.id];const dest=g?`${g.lat},${g.lng}`:encodeURIComponent(`${org.nickname||org.name}, ${a.city_name||a.city||""}, ${a.state||"MT"}`);window.open(`https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`,"_blank","noopener");};
-  const IB={width:38,height:36,borderRadius:8,border:"none",background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,color:"var(--t3)"};
+  const IB={width:38,height:36,borderRadius:4,border:"none",background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,color:"var(--t3)"};
   return(<div id={"org-"+org.id} style={{borderBottom:`1px solid var(--hair)`,padding:isA?"12px 12px 10px":"12px 2px 8px",background:isA?S.cl:"transparent",borderRadius:isA?10:0,margin:isA?"4px 0":0}}>
     <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
       <div style={{flex:1,minWidth:0}}>
@@ -410,11 +439,11 @@ const OrgCard=memo(function OrgCardBase({org,active,onIn,onOut,onEdit,onPerson,o
           {org.distType==="sem_ref"&&<span>sem localização</span>}
         </div>
       </div>
-      {isA?<button onClick={()=>onOut(org)} disabled={ldId===org.id} style={{display:"flex",alignItems:"center",gap:6,flexShrink:0,background:S.dng,color:"#fff",border:"none",borderRadius:8,height:40,padding:"0 14px",fontSize:14,fontWeight:600,cursor:"pointer"}}><LogOut size={15} strokeWidth={2.1}/>{ldId===org.id?"...":"Check-out"}</button>
-      :<button onClick={()=>onIn(org)} disabled={!!active||ldId===org.id} style={{display:"flex",alignItems:"center",gap:6,flexShrink:0,background:"transparent",color:active?S.td:S.pl,border:`1px solid ${active?S.brd:S.pri}`,borderRadius:8,height:40,padding:"0 12px",fontSize:14,fontWeight:600,opacity:active?0.5:1,cursor:active?"default":"pointer"}}><LogIn size={15} strokeWidth={2}/>{ldId===org.id?"...":"Check-in"}</button>}
+      {isA?<button onClick={()=>onOut(org)} disabled={ldId===org.id} style={{display:"flex",alignItems:"center",gap:6,flexShrink:0,background:S.sol.dng,color:"#fff",border:"none",borderRadius:4,height:40,padding:"0 14px",fontSize:14,fontWeight:600,cursor:"pointer"}}><LogOut size={15} strokeWidth={2.1}/>{ldId===org.id?"...":"Check-out"}</button>
+      :<button onClick={()=>onIn(org)} disabled={!!active||ldId===org.id} style={{display:"flex",alignItems:"center",gap:6,flexShrink:0,background:"transparent",color:active?S.td:S.pl,border:`1px solid ${active?S.brd:S.pri}`,borderRadius:4,height:40,padding:"0 12px",fontSize:14,fontWeight:600,opacity:active?0.5:1,cursor:active?"default":"pointer"}}><LogIn size={15} strokeWidth={2}/>{ldId===org.id?"...":"Check-in"}</button>}
     </div>
-    <div style={{display:"flex",gap:2,margin:"4px 0 0 8px"}}>
-      {!isA&&<button onClick={()=>onQuick&&onQuick(org)} title="Atendimento a distância (ligação, WhatsApp, e-mail — sem check-in)" aria-label="Atendimento a distância" style={{...IB,width:"auto",padding:"0 10px",gap:6,fontSize:13,color:S.t2}}><Headset size={16} strokeWidth={1.8}/>A distância</button>}
+    <div style={{display:"flex",flexWrap:"wrap",gap:2,margin:"4px 0 0 8px"}}>
+      {!isA&&<button onClick={()=>onQuick&&onQuick(org)} title="Atendimento a distância (ligação, WhatsApp, e-mail — sem check-in)" aria-label="Atendimento a distância" style={{...IB,width:"auto",maxWidth:92,padding:"0 6px",gap:4,fontSize:13,lineHeight:1.15,textAlign:"left",whiteSpace:"normal",color:S.t2}}><Headset size={16} strokeWidth={1.8}/>A distância</button>}
       <button onClick={rotaUrl} title={plocs&&plocs[org.id]?"Navegar (GPS salvo)":"Navegar (busca pelo nome/cidade)"} aria-label="Rota" style={{...IB,color:plocs&&plocs[org.id]?S.acc:"var(--t3)"}}><Navigation size={16} strokeWidth={1.8}/></button>
       {org.cnpj&&<button onClick={()=>window.open(`https://dashboard.jordanmt.com/?cliente=${org.cnpj.replace(/[.\-\/]/g,"")}`,"_blank","noopener")} title="Ver no Dashboard" aria-label="Dashboard" style={IB}><BarChart3 size={16} strokeWidth={1.8}/></button>}
       {onIris&&String(org.cnpj||"").replace(/\D/g,"")&&<button onClick={()=>onIris(org)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={IB}><Sparkles size={16} strokeWidth={1.8}/></button>}
@@ -423,7 +452,7 @@ const OrgCard=memo(function OrgCardBase({org,active,onIn,onOut,onEdit,onPerson,o
     </div>
     {isA&&<p className="num" style={{fontSize:12,color:S.pl,margin:"6px 0 0 16px"}}>em visita desde {fT(active.checkinTime)}</p>}
   </div>);});
-function Banner({v,orgs,onClick}){const o=orgs.find(x=>x.id===v.orgId);const[el,setEl]=useState(0);useEffect(()=>{const fn=()=>setEl(mins(v.checkinTime,new Date()));fn();const iv=setInterval(fn,15000);return()=>clearInterval(iv);},[v.checkinTime]);return(<div onClick={onClick} style={{background:S.cl,border:`1px solid ${S.pri}`,borderRadius:12,padding:"10px 14px",marginBottom:12,cursor:"pointer"}}><div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}><div style={{display:"flex",alignItems:"center",gap:8}}><div style={{width:8,height:8,borderRadius:"50%",background:S.ok}}/><p style={{fontSize:13,fontWeight:500,color:S.pl,margin:0}}>{o?.name||o?.nickname||v.orgName}</p></div><span style={{fontSize:11,color:S.acc}}>Ir ao cliente →</span></div><p style={{fontSize:12,color:S.ts,margin:"3px 0 0 16px"}}>{fT(v.checkinTime)} — {hrsMin(el)}</p></div>);}
+function Banner({v,orgs,onClick}){const o=orgs.find(x=>x.id===v.orgId);const[el,setEl]=useState(0);useEffect(()=>{const fn=()=>setEl(mins(v.checkinTime,new Date()));fn();const iv=setInterval(fn,15000);return()=>clearInterval(iv);},[v.checkinTime]);return(<div onClick={onClick} style={{background:S.cl,border:`1px solid ${S.pri}`,borderRadius:4,padding:"10px 14px",marginBottom:12,cursor:"pointer"}}><div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}><div style={{display:"flex",alignItems:"center",gap:8}}><div style={{width:8,height:8,borderRadius:"50%",background:S.sol.ok}}/><p style={{fontSize:13,fontWeight:500,color:S.pl,margin:0}}>{o?.name||o?.nickname||v.orgName}</p></div><span style={{fontSize:11,color:S.acc}}>Ir ao cliente →</span></div><p style={{fontSize:12,color:S.ts,margin:"3px 0 0 16px"}}>{fT(v.checkinTime)} — {hrsMin(el)}</p></div>);}
 // Pendência: sugestões rápidas (o texto é livre)
 const PEND_SUGEST=["Enviar expositor","Levar amostras","Material de PDV","Cobrar retorno do pedido","Conferir gôndola","Treinar equipe"];
 function NoteModal({org,onSave,onCancel,pendencias,remoto=false,carregandoPend=false,token,marcasCompra=[],marcasProsp=[]}){
@@ -454,16 +483,16 @@ function NoteModal({org,onSave,onCancel,pendencias,remoto=false,carregandoPend=f
   const ok=!!n.trim()&&proxOk&&!pendVazia&&!prospVazia;
   const Obrig=({t="Preenchimento obrigatório"})=><p style={{fontSize:11.5,color:S.dng,margin:"4px 0 0"}}>{t}</p>;
   const Lbl=({c,children,cor})=><p style={{fontSize:13,fontWeight:600,color:cor||S.t2,margin:"0 0 8px"}}>{children}{c&&<span style={{fontWeight:400,color:S.ts}}> · {c}</span>}</p>;
-  const sel=(on)=>({height:44,borderRadius:8,fontSize:14,border:`1px solid ${on?S.txt:S.inpBdr}`,background:on?S.txt:"transparent",color:on?S.bg:S.txt,fontWeight:on?600:400});
-  const SimNao=({v,set,lSim="Sim",lNao="Não"})=><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",border:`1px solid ${S.inpBdr}`,borderRadius:8,overflow:"hidden"}}>
+  const sel=(on)=>({height:44,borderRadius:4,fontSize:14,border:`1px solid ${on?S.txt:S.inpBdr}`,background:on?S.txt:"transparent",color:on?S.bg:S.txt,fontWeight:on?600:400});
+  const SimNao=({v,set,lSim="Sim",lNao="Não"})=><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",border:`1px solid ${S.inpBdr}`,borderRadius:4,overflow:"hidden"}}>
     <button type="button" aria-pressed={v===true} onClick={()=>set(true)} style={{height:44,border:"none",borderRadius:0,fontSize:14,background:v===true?S.txt:"transparent",color:v===true?S.bg:S.t2,fontWeight:v===true?600:400}}>{lSim}</button>
     <button type="button" aria-pressed={v===false} onClick={()=>set(false)} style={{height:44,border:"none",borderLeft:`1px solid ${S.inpBdr}`,borderRadius:0,fontSize:14,background:v===false?S.txt:"transparent",color:v===false?S.bg:S.t2,fontWeight:v===false?600:400}}>{lNao}</button>
   </div>;
   const enviar=()=>{if(!ok)return;const pendNovas=[...novas,...(querPend===true&&novaTxt.trim()&&!novas.includes(novaTxt.trim())?[novaTxt.trim()]:[])];
     if(semCtt&&cttOk){const dig=cW.replace(/\D/g,"");crmFire(token,"/api/crm/contatos",{org_id:org.id,cnpj:(org.cnpj||"").replace(/\D/g,"")||null,nome:cN.trim(),cargo:cCargo||null,telefone:dig||null,whatsapp:dig||null,email:cE.trim()||null});}
     onSave(n,tp,querProx?{nextType:nt,nextDate:nd,nextTime:nh,nextDesc:ndsc}:null,sale?{brand,value:parseFloat(saleVal)||0}:null,{resolvidas:pend.filter(x=>res[x.id]),novas:pendNovas,prosp:querProsp===true?prosp:[]});};
-  return createPortal(<div onClick={e=>{if(e.target===e.currentTarget)onCancel();}} style={{position:"fixed",inset:0,background:"rgba(4,10,18,0.66)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:60}}>
-  <div role="dialog" aria-modal="true" aria-label={remoto?"Atendimento a distância":"Encerrar visita"} style={{background:S.cardSolid,borderRadius:"16px 16px 0 0",padding:"8px 16px 20px",width:"100%",maxWidth:520,maxHeight:"94vh",overflowY:"auto",display:"flex",flexDirection:"column",gap:18}}>
+  return createPortal(<div className="jc-ov" onClick={e=>{if(e.target===e.currentTarget)onCancel();}} style={{position:"fixed",inset:0,background:"rgba(4,10,18,0.66)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:60}}>
+  <div className="jc-sheet" role="dialog" aria-modal="true" aria-label={remoto?"Atendimento a distância":"Encerrar visita"} style={{background:S.cardSolid,borderRadius:"4px 4px 0 0",padding:"8px 16px 20px",width:"100%",maxWidth:520,maxHeight:"94vh",overflowY:"auto",display:"flex",flexDirection:"column",gap:18}}>
   <div style={{width:36,height:4,borderRadius:2,background:S.inpBdr,alignSelf:"center"}}/>
   <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12}}>
     <div style={{minWidth:0}}>
@@ -485,7 +514,7 @@ function NoteModal({org,onSave,onCancel,pendencias,remoto=false,carregandoPend=f
     {querProsp===true&&<div style={{marginTop:10}}>
       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>{marcasCadastro().map(m=>{const compra=compraSet.has(chaveMarca(m));const on=prosp.includes(m);const ja=prospSet.has(chaveMarca(m));
         return <button key={m} type="button" disabled={compra} aria-pressed={on} onClick={()=>setProsp(p=>p.includes(m)?p.filter(x=>x!==m):[...p,m])} title={compra?"O cliente já compra esta marca":ja?"Já está em prospecção — marcar de novo atualiza a data":""}
-          style={{height:36,padding:"0 12px",borderRadius:18,fontSize:13,border:`1px solid ${on?S.txt:S.inpBdr}`,background:on?S.txt:"transparent",color:compra?S.td:on?S.bg:S.t2,fontWeight:on?600:400,opacity:compra?.5:1,cursor:compra?"default":"pointer"}}>{m}{compra?" · compra":ja?" · já em prospecção":""}</button>;})}</div>
+          style={{height:36,padding:"0 12px",borderRadius:4,fontSize:13,border:`1px solid ${on?S.txt:S.inpBdr}`,background:on?S.txt:"transparent",color:compra?S.td:on?S.bg:S.t2,fontWeight:on?600:400,opacity:compra?.5:1,cursor:compra?"default":"pointer"}}>{m}{compra?" · compra":ja?" · já em prospecção":""}</button>;})}</div>
       {prospVazia&&<Obrig t="Escolha a(s) marca(s) prospectada(s)"/>}
     </div>}
   </div>
@@ -512,10 +541,10 @@ function NoteModal({org,onSave,onCancel,pendencias,remoto=false,carregandoPend=f
   <div><Lbl>{remoto?"Deixar algo para o próximo atendimento?":"Deixar algo para a próxima visita?"}</Lbl>
     <SimNao v={querPend} set={v=>{setQuerPend(v);if(!v){setNovas([]);setNovaTxt("");}}}/>
     {querPend===true&&<div style={{marginTop:10,display:"flex",flexDirection:"column",gap:8}}>
-      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{PEND_SUGEST.map(t=><button key={t} type="button" onClick={()=>addNova(t)} style={{height:36,padding:"0 12px",borderRadius:18,fontSize:13,border:`1px solid ${S.inpBdr}`,background:"transparent",color:S.t2}}>{t}</button>)}</div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{PEND_SUGEST.map(t=><button key={t} type="button" onClick={()=>addNova(t)} style={{height:36,padding:"0 12px",borderRadius:4,fontSize:13,border:`1px solid ${S.inpBdr}`,background:"transparent",color:S.t2}}>{t}</button>)}</div>
       <div style={{display:"flex",gap:6}}><input value={novaTxt} onChange={e=>setNovaTxt(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNova();}}} placeholder="Ou escreva aqui" aria-label="Pendência" style={{flex:1,minWidth:0,height:44,boxSizing:"border-box",fontSize:15,border:`1px solid ${pendVazia?S.dng:S.inpBdr}`}}/><button type="button" onClick={()=>addNova()} disabled={!novaTxt.trim()} style={{height:44,padding:"0 14px",fontSize:14,fontWeight:600}}>Adicionar</button></div>
       {pendVazia&&<Obrig t={'Escolha uma sugestão ou escreva a pendência — ou marque "Não"'}/>}
-      {novas.map(t=><div key={t} style={{display:"flex",alignItems:"center",gap:6,padding:"8px 10px",background:S.cl,borderRadius:8}}><span style={{flex:1,fontSize:14,color:S.txt}}>{t}</span><button type="button" onClick={()=>setNovas(p=>p.filter(x=>x!==t))} aria-label={"Tirar "+t} style={{border:"none",background:"transparent",color:S.ts,padding:4,display:"flex"}}><X size={15}/></button></div>)}
+      {novas.map(t=><div key={t} style={{display:"flex",alignItems:"center",gap:6,padding:"8px 10px",background:S.cl,borderRadius:4}}><span style={{flex:1,fontSize:14,color:S.txt}}>{t}</span><button type="button" onClick={()=>setNovas(p=>p.filter(x=>x!==t))} aria-label={"Tirar "+t} style={{border:"none",background:"transparent",color:S.ts,padding:4,display:"flex"}}><X size={15}/></button></div>)}
     </div>}
   </div>
   <div style={{borderTop:`1px solid ${S.brd}`,paddingTop:16}}>
@@ -550,9 +579,9 @@ function NewClientModal({token,user,users,allOrgs,onSave,onCancel}){
   const[pCargo,setPCargo]=useState("");
   const existGrp=useMemo(()=>[...new Set((allOrgs||[]).map(o=>fixMojibake(o.grupo?.replace("Grupo: ","")||"")).filter(Boolean))].sort(),[allOrgs]);
   const finish=(wp)=>{const od=orgData||strip({id:orgId,name:orgName||name,legalName:legal,cnpj,address:{city,state,district},category:{id:catId,name:CAT_IDS.find(c=>c.id===catId)?.n},sector:{id:parseInt(sectorId),name:SECTORS.find(s=>s.id===parseInt(sectorId))?.n}});if(wp&&pName.trim()){setLo(true);crmFire(token,"/api/crm/contatos",{org_id:orgId,cnpj:(cnpj||"").replace(/\D/g,"")||null,nome:pName,cargo:pCargo||null,telefone:pPhone||null,whatsapp:pWhats||null,email:pEmail||null});setLo(false);setOrgData(od);setStep(3);}else{setOrgData(od);setStep(3);}};
-  return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div style={{background:S.cardSolid,borderRadius:16,padding:"1.25rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
+  return(<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div className="jc-sheet" style={{background:S.cardSolid,borderRadius:4,padding:"1.25rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
   {step===1?<><p style={{fontWeight:600,fontSize:16,margin:"0 0 2px"}}>Novo Cliente — Empresa</p><p style={{fontSize:11,color:S.ts,margin:"0 0 10px"}}>Etapa 1 de 3</p>
-  <LB t="CNPJ"><div style={{display:"flex",gap:6}}><input value={cnpj} onChange={e=>setCnpj(e.target.value)} placeholder="00.000.000/0000-00" style={{flex:1}} onKeyDown={e=>e.key==="Enter"&&buscarCNPJ()}/><button onClick={buscarCNPJ} disabled={fetching} style={{padding:"8px 12px",background:S.acc,border:"none",fontWeight:600,fontSize:11}}>{fetching?"...":"Buscar"}</button></div></LB>
+  <LB t="CNPJ"><div style={{display:"flex",gap:6}}><input value={cnpj} onChange={e=>setCnpj(e.target.value)} placeholder="00.000.000/0000-00" style={{flex:1}} onKeyDown={e=>e.key==="Enter"&&buscarCNPJ()}/><button onClick={buscarCNPJ} disabled={fetching} style={{padding:"8px 12px",background:S.sol.acc,border:"none",fontWeight:600,fontSize:11}}>{fetching?"...":"Buscar"}</button></div></LB>
   {fetching&&<p style={{fontSize:11,color:S.acc,margin:"-4px 0 4px"}}>Consultando Receita Federal...</p>}
   <LB t="NOME FANTASIA"><input value={name} onChange={e=>setName(e.target.value)} placeholder="Preencha o nome fantasia" style={{width:"100%"}}/></LB>
   <LB t="RAZÃO SOCIAL"><input value={legal} onChange={e=>setLegal(e.target.value)} style={{width:"100%"}}/></LB>
@@ -561,32 +590,32 @@ function NewClientModal({token,user,users,allOrgs,onSave,onCancel}){
   <LB t="BAIRRO"><input value={district} onChange={e=>setDistrict(e.target.value)} style={{width:"100%"}}/></LB>
   <LB t="CIDADE / UF"><CidadeField value={city} onChange={setCity} uf={state||"MT"} onUf={setState}/></LB>
   <LB t="TELEFONE"><input value={phone} onChange={e=>setPhone(e.target.value)} style={{width:"100%"}}/></LB>
-  <LB t="CATEGORIA"><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{CAT_IDS.filter(c=>!CAT_MOTOR.includes(c.n)).map(c=><button key={c.id} type="button" onClick={()=>setCatId(c.id)} style={{padding:"4px 10px",fontSize:10,border:catId===c.id?`2px solid ${CC[c.n]||S.pri}`:`1px solid ${S.brd}`,background:catId===c.id?`${CC[c.n]||S.pri}22`:"transparent",color:catId===c.id?CC[c.n]||S.pri:S.ts,borderRadius:6,fontWeight:catId===c.id?600:400}}>{c.n}</button>)}</div>
-    <p style={{fontSize:9.5,color:S.td,margin:"4px 0 0",lineHeight:1.45}}>Ativo · Inativo · Perdido ficam por conta do <b>Motor de Status</b> — assim que o cliente comprar, ele vira Ativo sozinho.</p></LB>
-  <LB t="CANAL"><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{CANAIS.map(c=><button key={c} type="button" onClick={()=>setCanal(c)} style={{padding:"4px 10px",fontSize:10,border:canal===c?`2px solid ${S.acc}`:`1px solid ${S.brd}`,background:canal===c?S.acc+"22":"transparent",color:canal===c?S.acc:S.ts,borderRadius:6,fontWeight:canal===c?600:400}}>{c}</button>)}</div></LB>
+  <LB t="CATEGORIA"><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{CAT_IDS.filter(c=>!CAT_MOTOR.includes(c.n)).map(c=><button key={c.id} type="button" onClick={()=>setCatId(c.id)} style={{padding:"4px 10px",fontSize:11,border:catId===c.id?`2px solid ${CC[c.n]||S.pri}`:`1px solid ${S.brd}`,background:catId===c.id?`${CC[c.n]||S.pri}22`:"transparent",color:catId===c.id?CC[c.n]||S.pri:S.ts,borderRadius:4,fontWeight:catId===c.id?600:400}}>{c.n}</button>)}</div>
+    <p style={{fontSize:11,color:S.td,margin:"4px 0 0",lineHeight:1.45}}>Ativo · Inativo · Perdido ficam por conta do <b>Motor de Status</b> — assim que o cliente comprar, ele vira Ativo sozinho.</p></LB>
+  <LB t="CANAL"><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{CANAIS.map(c=><button key={c} type="button" onClick={()=>setCanal(c)} style={{padding:"4px 10px",fontSize:11,border:canal===c?`2px solid ${S.acc}`:`1px solid ${S.brd}`,background:canal===c?S.acc+"22":"transparent",color:canal===c?S.acc:S.ts,borderRadius:4,fontWeight:canal===c?600:400}}>{c}</button>)}</div></LB>
   <LB t="RESPONSÁVEL"><select value={ownerId} onChange={e=>setOwnerId(e.target.value)} style={{width:"100%",fontSize:12,border:ownerId?undefined:`1px solid ${S.gold}`}}><option value="">Sem responsável</option>{(users||[]).map(u=><option key={u.id} value={u.id}>{u.n}</option>)}</select>
-    {!ownerId&&<p style={{fontSize:9.5,color:S.gold,margin:"3px 0 0"}}>⚠️ Sem responsável, o cliente não aparece nos filtros de equipe nem no Relatório.</p>}</LB>
+    {!ownerId&&<p style={{fontSize:11,color:S.gold,margin:"3px 0 0"}}>Sem responsável, o cliente não aparece nos filtros de equipe nem no Relatório.</p>}</LB>
   <LB t="ORIGEM"><select value={originId} onChange={e=>setOriginId(e.target.value)} style={{width:"100%",fontSize:11}}><option value="">Origem</option>{ORIGINS.map(o=><option key={o.id} value={o.id}>{o.n}</option>)}</select></LB>
-  <LB t="SETOR / GRUPO"><div style={{display:"flex",gap:6}}><select value={sectorId} onChange={e=>setSectorId(e.target.value)} style={{flex:1,fontSize:11}}><option value="">Setor</option>{SECTORS.map(s=><option key={s.id} value={s.id}>{s.n}</option>)}</select><select value={grupo} onChange={e=>setGrupo(e.target.value)} style={{flex:1,fontSize:11}}><option value="">Grupo</option><option value="__new__">➕ Novo</option>{existGrp.map(g=><option key={g} value={g}>{g}</option>)}</select></div>{grupo==="__new__"&&<input value={newGrupo} onChange={e=>setNewGrupo(e.target.value)} placeholder="Nome do grupo" style={{width:"100%",marginTop:4,fontSize:11}}/>}</LB>
+  <LB t="SETOR / GRUPO"><div style={{display:"flex",gap:6}}><select value={sectorId} onChange={e=>setSectorId(e.target.value)} style={{flex:1,fontSize:11}}><option value="">Setor</option>{SECTORS.map(s=><option key={s.id} value={s.id}>{s.n}</option>)}</select><select value={grupo} onChange={e=>setGrupo(e.target.value)} style={{flex:1,fontSize:11}}><option value="">Grupo</option><option value="__new__">Novo</option>{existGrp.map(g=><option key={g} value={g}>{g}</option>)}</select></div>{grupo==="__new__"&&<input value={newGrupo} onChange={e=>setNewGrupo(e.target.value)} placeholder="Nome do grupo" style={{width:"100%",marginTop:4,fontSize:11}}/>}</LB>
   {er&&<p style={{fontSize:12,color:S.dng,margin:"0 0 6px"}}>{er}</p>}
-  <div style={{display:"flex",gap:8,marginTop:4}}><button onClick={onCancel} style={{flex:1}}>Cancelar</button><button onClick={createOrg} disabled={lo||(!name.trim()&&!legal.trim())} style={{flex:1,background:S.pri,border:"none",fontWeight:600}}>{lo?"Salvando...":"Próximo →"}</button></div>
+  <div style={{display:"flex",gap:8,marginTop:4}}><button onClick={onCancel} style={{flex:1}}>Cancelar</button><button onClick={createOrg} disabled={lo||(!name.trim()&&!legal.trim())} style={{flex:1,background:S.sol.pri,border:"none",fontWeight:600}}>{lo?"Salvando...":"Próximo →"}</button></div>
   </>:step===2?<><p style={{fontWeight:600,fontSize:16,margin:"0 0 2px"}}>Contato — {orgName}</p><p style={{fontSize:11,color:S.ts,margin:"0 0 10px"}}>Etapa 2 de 3 (opcional)</p>
   <LB t="NOME"><input value={pName} onChange={e=>setPName(e.target.value)} placeholder="Nome do responsavel" style={{width:"100%"}}/></LB>
   <LB t="CARGO"><select value={pCargo} onChange={e=>setPCargo(e.target.value)} style={{width:"100%",fontSize:12}}><option value="">Selecione...</option>{cargosDe(sectorId?(SECTORS.find(x=>x.id===parseInt(sectorId))?.n||""):"").map(c=><option key={c} value={c}>{c}</option>)}</select></LB>
   <LB t="E-MAIL"><input value={pEmail} onChange={e=>setPEmail(e.target.value)} type="email" style={{width:"100%"}}/></LB>
   <LB t="TELEFONE"><input value={pPhone} onChange={e=>setPPhone(e.target.value)} style={{width:"100%"}}/></LB>
   <LB t="WHATSAPP"><input value={pWhats} onChange={e=>setPWhats(e.target.value)} style={{width:"100%"}}/></LB>
-  <div style={{display:"flex",gap:8,marginTop:4}}><button onClick={()=>finish(false)} style={{flex:1,color:S.ts}}>Pular →</button><button onClick={()=>finish(true)} disabled={lo||!pName.trim()} style={{flex:1,background:S.acc,border:"none",fontWeight:600}}>{lo?"...":"Próximo →"}</button></div>
-  </>:<><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:S.ok}}>✅ Cliente cadastrado!</p>
-  <div style={{background:S.cl,borderRadius:10,padding:12,margin:"8px 0 12px"}}>
+  <div style={{display:"flex",gap:8,marginTop:4}}><button onClick={()=>finish(false)} style={{flex:1,color:S.ts}}>Pular →</button><button onClick={()=>finish(true)} disabled={lo||!pName.trim()} style={{flex:1,background:S.sol.acc,border:"none",fontWeight:600}}>{lo?"...":"Próximo →"}</button></div>
+  </>:<><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:S.ok}}>Cliente cadastrado!</p>
+  <div style={{background:S.cl,borderRadius:4,padding:12,margin:"8px 0 12px"}}>
     <p style={{fontSize:14,fontWeight:600,margin:"0 0 2px"}}>{orgData?.name||orgName}</p>
     {orgData?.cnpj&&<p style={{fontSize:11,color:S.ts,margin:"0 0 2px"}}>{orgData.cnpj}</p>}
     <p style={{fontSize:11,color:S.ts,margin:0}}>{orgData?.cat||""} · {orgData?.addr?.city_name||orgData?.addr?.city||city}</p>
   </div>
   <p style={{fontSize:12,color:S.gold,fontWeight:500,margin:"0 0 8px"}}>Abrir atendimento?</p>
   <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:12}}>
-    {TYPES.map(t=><button key={t.id} onClick={()=>{const note=prompt(`${t.l} com ${orgData?.name||orgName}:`);if(note?.trim()){crmFire(token,"/api/crm/atividades",{org_id:orgId,cnpj:(orgData?.cnpj||"").replace(/\D/g,"")||null,org_nome:orgData?.name||orgName,tipo:t.id,texto:note});alert("Registrado!");onSave(orgData);}}} style={{padding:10,textAlign:"left",fontSize:12,background:S.bg,border:`1px solid ${S.brd}`,borderRadius:8}}>
-      {t.id==="VISITA"?"📍":t.id==="WHATSAPP"?"💬":t.id==="LIGACAO"?"📞":t.id==="EMAIL"?"📧":t.id==="REUNIAO"?"🤝":"📄"} {t.l}
+    {TYPES.map(t=><button key={t.id} onClick={()=>{const note=prompt(`${t.l} com ${orgData?.name||orgName}:`);if(note?.trim()){crmFire(token,"/api/crm/atividades",{org_id:orgId,cnpj:(orgData?.cnpj||"").replace(/\D/g,"")||null,org_nome:orgData?.name||orgName,tipo:t.id,texto:note});alert("Registrado!");onSave(orgData);}}} style={{padding:10,textAlign:"left",fontSize:12,background:S.bg,border:`1px solid ${S.brd}`,borderRadius:4}}>
+      {t.l}
     </button>)}
   </div>
   <button onClick={()=>onSave(orgData)} style={{width:"100%",padding:12,fontWeight:500}}>← Voltar ao app</button></>}
@@ -610,32 +639,32 @@ function PeopleModal({org,token,onClose}){
     else{await fetch(`${DASH}/api/crm/contatos`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({org_id:org.id,cnpj:(org.cnpj||"").replace(/\D/g,"")||null,...payload})});setMsg("Adicionado!");}
     await reload();clear();}catch(x){setMsg("Erro: "+(x.message||x));}setSaving(false);};
   const del=async(pe)=>{if(!confirm(`Excluir ${pe.nome}?`))return;setSaving(true);try{await fetch(`${DASH}/api/crm/contatos?id=${pe.id}`,{method:"DELETE",headers:{"X-Session":token}});await reload();setMsg("Excluído!");}catch(x){setMsg("Erro: "+(x.message||x));}setSaving(false);};
-  return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div style={{background:S.cardSolid,borderRadius:16,padding:"1.25rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
-    <p style={{fontWeight:600,fontSize:16,margin:"0 0 2px"}}>👤 Contatos</p>
+  return(<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div className="jc-sheet" style={{background:S.cardSolid,borderRadius:4,padding:"1.25rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
+    <p style={{fontWeight:600,fontSize:16,margin:"0 0 2px"}}>Contatos</p>
     <p style={{fontSize:12,color:S.ts,margin:"0 0 12px"}}>{org.name}</p>
     {lo&&<p style={{color:S.ts,textAlign:"center",padding:"1rem 0"}}>Carregando...</p>}
     {!lo&&people.length===0&&mode==="list"&&<p style={{fontSize:12,color:S.ts,padding:"1rem 0",textAlign:"center"}}>Nenhum contato cadastrado</p>}
-    {mode==="list"&&people.map(pe=><div key={pe.id} style={{background:S.cl,borderRadius:8,padding:10,marginBottom:6}}>
+    {mode==="list"&&people.map(pe=><div key={pe.id} style={{background:S.cl,borderRadius:4,padding:10,marginBottom:6}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
         <div style={{flex:1}}>
           <p style={{fontSize:13,fontWeight:600,margin:"0 0 2px"}}>{pe.nome}</p>
-          {pe.cargo&&<p style={{fontSize:10,color:S.acc,margin:"0 0 3px"}}>{pe.cargo}</p>}
+          {pe.cargo&&<p style={{fontSize:11,color:S.acc,margin:"0 0 3px"}}>{pe.cargo}</p>}
           <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
-            {pe.email&&<span style={{fontSize:10,color:S.ts}}>📧 {pe.email}</span>}
-            {pe.telefone&&<span style={{fontSize:10,color:S.ts}}>📱 {pe.telefone}</span>}
-            {pe.whatsapp&&<a href={`https://wa.me/55${pe.whatsapp.replace(/\D/g,"")}`} target="_blank" rel="noopener" style={{fontSize:10,color:S.ok,textDecoration:"none"}}>💬 {pe.whatsapp}</a>}
+            {pe.email&&<span style={{fontSize:11,color:S.ts}}>{pe.email}</span>}
+            {pe.telefone&&<span style={{fontSize:11,color:S.ts}}>{pe.telefone}</span>}
+            {pe.whatsapp&&<a href={`https://wa.me/55${pe.whatsapp.replace(/\D/g,"")}`} target="_blank" rel="noopener" style={{fontSize:11,color:S.ok,textDecoration:"none"}}>{pe.whatsapp}</a>}
           </div>
         </div>
         <div style={{display:"flex",gap:4,flexShrink:0}}>
-          <button onClick={()=>openEdit(pe)} style={{fontSize:10,padding:"4px 8px",color:S.pri,background:S.pri+"15",border:`1px solid ${S.pri}33`,borderRadius:6}}>✏️</button>
-          <button onClick={()=>del(pe)} disabled={saving} style={{fontSize:10,padding:"4px 8px",color:S.dng,background:S.dng+"15",border:`1px solid ${S.dng}33`,borderRadius:6}}>🗑️</button>
+          <button onClick={()=>openEdit(pe)} style={{fontSize:11,padding:"4px 8px",color:S.pri,background:S.pri+"15",border:`1px solid ${S.pri}33`,borderRadius:4}}>Editar</button>
+          <button onClick={()=>del(pe)} disabled={saving} style={{fontSize:11,padding:"4px 8px",color:S.dng,background:S.dng+"15",border:`1px solid ${S.dng}33`,borderRadius:4}}>Excluir</button>
         </div>
       </div>
     </div>)}
     {msg&&<p style={{fontSize:11,color:msg.startsWith("Erro")?S.dng:S.ok,margin:"4px 0"}}>{msg}</p>}
-    {mode==="list"&&<button onClick={openAdd} style={{width:"100%",padding:10,fontSize:12,background:S.acc,border:"none",fontWeight:600,marginTop:4}}>+ Adicionar Contato</button>}
-    {(mode==="add"||mode==="edit")&&<div style={{background:S.cl,borderRadius:8,padding:10,marginTop:6}}>
-      <p style={{fontSize:12,fontWeight:600,margin:"0 0 6px",color:mode==="edit"?S.pri:S.acc}}>{mode==="edit"?"✏️ Editar Contato":"+ Novo Contato"}</p>
+    {mode==="list"&&<button onClick={openAdd} style={{width:"100%",padding:10,fontSize:12,background:S.sol.acc,border:"none",fontWeight:600,marginTop:4}}>+ Adicionar Contato</button>}
+    {(mode==="add"||mode==="edit")&&<div style={{background:S.cl,borderRadius:4,padding:10,marginTop:6}}>
+      <p style={{fontSize:12,fontWeight:600,margin:"0 0 6px",color:mode==="edit"?S.pri:S.acc}}>{mode==="edit"?"Editar Contato":"+ Novo Contato"}</p>
       <LB t="NOME *"><input value={n} onChange={x=>setN(x.target.value)} style={{width:"100%",border:`1px solid ${n.trim()?S.brd:S.dng}`}}/></LB>
       <LB t="CARGO"><select value={cargo} onChange={x=>setCargo(x.target.value)} style={{width:"100%",fontSize:12}}><option value="">Selecione...</option>{cargosDe(org?.sector).map(c=><option key={c} value={c}>{c}</option>)}</select></LB>
       <LB t="E-MAIL *"><input value={e} onChange={x=>setE(x.target.value)} type="email" style={{width:"100%",border:`1px solid ${e.trim()?S.brd:S.dng}`}} placeholder="Obrigatório"/></LB>
@@ -677,38 +706,38 @@ function EditModal({org,token,users,allOrgs,onSave,onClose}){const[name,setName]
     const st_={...org,canal,name:name.trim()||org.name,nickname:name.trim()||org.nickname,legalName:legal.trim()||org.legalName,cat:catNome||org.cat,catId:catId?parseInt(catId):(org.catId||null),excluido:/exclu/i.test(catNome||"")?1:0,sector:segNome||org.sector,owner:ownerNome||org.owner,grupo:gFinal?`Grupo: ${gFinal}`:(org.grupo||""),addr:{...(org.addr||{}),street:endeco.trim()||org.addr?.street||"",district:bairro.trim()||org.addr?.district||"",zip:cep.replace(/\D/g,"")||org.addr?.zip||""},products:selProds.map(id=>PRODS.find(p=>p.id===id)?.n).filter(Boolean).join(", ")};
     onSave(st_);setMsg("Salvo!");
   }catch(e){setMsg("Erro: "+(e.message||e));}setLo(false);};
-  return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div style={{background:S.cardSolid,borderRadius:16,padding:"1.25rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}><p style={{fontWeight:600,fontSize:16,margin:0}}>Editar Cliente</p>{org.cnpj&&<button onClick={refresh} disabled={fetching} style={{padding:"4px 10px",fontSize:11,background:S.acc+"22",border:`1px solid ${S.acc}`,color:S.acc}}>{fetching?"...":"🔄 RF"}</button>}</div>
+  return(<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div className="jc-sheet" style={{background:S.cardSolid,borderRadius:4,padding:"1.25rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}><p style={{fontWeight:600,fontSize:16,margin:0}}>Editar Cliente</p>{org.cnpj&&<button onClick={refresh} disabled={fetching} style={{padding:"4px 10px",fontSize:11,background:S.acc+"22",border:`1px solid ${S.acc}`,color:S.acc}}>{fetching?"...":"RF"}</button>}</div>
   {org.cnpj&&<p style={{fontSize:11,color:S.td,margin:"0 0 8px"}}>CNPJ: {org.cnpj}</p>}
   <LB t="NOME FANTASIA"><input value={name} onChange={e=>setName(e.target.value)} style={{width:"100%"}}/></LB>
-  <LB t="RAZÃO SOCIAL"><input value={legal} onChange={e=>setLegal(e.target.value)} placeholder="Toque em 🔄 RF para buscar na Receita" style={{width:"100%"}}/></LB>
+  <LB t="RAZÃO SOCIAL"><input value={legal} onChange={e=>setLegal(e.target.value)} placeholder="Toque em RF para buscar na Receita" style={{width:"100%"}}/></LB>
   <LB t="ENDEREÇO"><input value={endeco} onChange={e=>setEndeco(e.target.value)} placeholder="Rua, número" style={{width:"100%"}}/></LB>
   <div style={{display:"grid",gridTemplateColumns:"1fr 130px",gap:8}}>
     <LB t="BAIRRO"><input value={bairro} onChange={e=>setBairro(e.target.value)} style={{width:"100%"}}/></LB>
     <LB t="CEP"><input value={cep} onChange={e=>setCep(e.target.value)} inputMode="numeric" placeholder="00000-000" style={{width:"100%"}}/></LB>
   </div>
   <LB t="CATEGORIA"><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{CAT_IDS.map(c=>{const doMotor=CAT_MOTOR.includes(c.n);const trava=doMotor&&!libMotor;const sel=catId===String(c.id);
-    return <button key={c.id} type="button" disabled={trava} title={trava?"Definido automaticamente pelo Motor de Status (última compra)":""} onClick={()=>setCatId(String(c.id))} style={{padding:"4px 10px",fontSize:10,border:sel?`2px solid ${CC[c.n]||S.pri}`:`1px solid ${S.brd}`,background:sel?`${CC[c.n]||S.pri}22`:"transparent",color:sel?CC[c.n]||S.pri:(trava?S.td:S.ts),borderRadius:6,fontWeight:sel?600:400,cursor:trava?"not-allowed":"pointer",opacity:trava&&!sel?.55:1}}>{doMotor?"🔒 ":""}{c.n}{sel?" ✓":""}</button>;})}</div>
-    <p style={{fontSize:9.5,color:S.td,margin:"4px 0 0",lineHeight:1.45}}>🔒 <b>Ativo · Inativo · Perdido</b> são definidos pelo <b>Motor de Status</b> pela última compra (sem comprar há +120 dias → Inativo; +365 dias → Perdido; comprou → volta a Ativo). Marque à mão só <b>Prospecção</b>, <b>Prospectar</b>, <b>Somente Visita</b> ou <b>Excluído</b> (fechou, trocou de CNPJ…). O canal fica no campo abaixo.{!libMotor&&<> <button type="button" onClick={()=>setLibMotor(true)} style={{background:"none",border:"none",padding:0,color:S.gold,fontWeight:700,fontSize:9.5,cursor:"pointer",textDecoration:"underline"}}>Liberar mesmo assim</button></>}</p>
-    {libMotor&&<p style={{fontSize:9.5,color:S.gold,margin:"3px 0 0"}}>⚠️ Liberado. Se a régua discordar, o motor volta a trocar na próxima rodada.</p>}</LB>
-  <LB t="CANAL"><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{CANAIS.map(c=><button key={c} type="button" onClick={()=>setCanal(c)} style={{padding:"4px 10px",fontSize:10,border:canal===c?`2px solid ${S.acc}`:`1px solid ${S.brd}`,background:canal===c?S.acc+"22":"transparent",color:canal===c?S.acc:S.ts,borderRadius:6,fontWeight:canal===c?600:400}}>{c}{canal===c?" ✓":""}</button>)}</div>
-    <p style={{fontSize:9.5,color:S.td,margin:"4px 0 0"}}>Como o cliente compra. É independente da categoria — dá para ser <b>Ativo</b> e <b>Online - B2B</b> ao mesmo tempo.</p></LB>
+    return <button key={c.id} type="button" disabled={trava} title={trava?"Definido automaticamente pelo Motor de Status (última compra)":""} onClick={()=>setCatId(String(c.id))} style={{padding:"4px 10px",fontSize:11,border:sel?`2px solid ${CC[c.n]||S.pri}`:`1px solid ${S.brd}`,background:sel?`${CC[c.n]||S.pri}22`:"transparent",color:sel?CC[c.n]||S.pri:(trava?S.td:S.ts),borderRadius:4,fontWeight:sel?600:400,cursor:trava?"not-allowed":"pointer",opacity:trava&&!sel?.55:1}}>{doMotor?"":""}{c.n}{sel?" ✓":""}</button>;})}</div>
+    <p style={{fontSize:11,color:S.td,margin:"4px 0 0",lineHeight:1.45}}><b>Ativo · Inativo · Perdido</b> são definidos pelo <b>Motor de Status</b> pela última compra (sem comprar há +120 dias → Inativo; +365 dias → Perdido; comprou → volta a Ativo). Marque à mão só <b>Prospecção</b>, <b>Prospectar</b>, <b>Somente Visita</b> ou <b>Excluído</b> (fechou, trocou de CNPJ…). O canal fica no campo abaixo.{!libMotor&&<> <button type="button" onClick={()=>setLibMotor(true)} style={{background:"none",border:"none",padding:0,color:S.gold,fontWeight:700,fontSize:11,cursor:"pointer",textDecoration:"underline"}}>Liberar mesmo assim</button></>}</p>
+    {libMotor&&<p style={{fontSize:11,color:S.gold,margin:"3px 0 0"}}>Liberado. Se a régua discordar, o motor volta a trocar na próxima rodada.</p>}</LB>
+  <LB t="CANAL"><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{CANAIS.map(c=><button key={c} type="button" onClick={()=>setCanal(c)} style={{padding:"4px 10px",fontSize:11,border:canal===c?`2px solid ${S.acc}`:`1px solid ${S.brd}`,background:canal===c?S.acc+"22":"transparent",color:canal===c?S.acc:S.ts,borderRadius:4,fontWeight:canal===c?600:400}}>{c}{canal===c?" ✓":""}</button>)}</div>
+    <p style={{fontSize:11,color:S.td,margin:"4px 0 0"}}>Como o cliente compra. É independente da categoria — dá para ser <b>Ativo</b> e <b>Online - B2B</b> ao mesmo tempo.</p></LB>
   <LB t="RESPONSÁVEL"><select value={ownerId} onChange={e=>setOwnerId(e.target.value)} style={{width:"100%",fontSize:12,border:(!ownerId&&!org.owner)?`1px solid ${S.gold}`:undefined}}><option value="">{org.owner?`Manter: ${org.owner}`:"Sem responsável"}</option>{(users||[]).map(u=><option key={u.id} value={u.id}>{u.n}</option>)}</select>
-    {!ownerId&&!org.owner&&<p style={{fontSize:9.5,color:S.gold,margin:"3px 0 0"}}>⚠️ Este cliente está sem responsável. Escolha um.</p>}</LB>
+    {!ownerId&&!org.owner&&<p style={{fontSize:11,color:S.gold,margin:"3px 0 0"}}>Este cliente está sem responsável. Escolha um.</p>}</LB>
   <LB t="SETOR"><select value={sectorId} onChange={e=>setSectorId(e.target.value)} style={{width:"100%",fontSize:12}}><option value="">Atual: {org.sector||"-"}</option>{SECTORS.map(s=><option key={s.id} value={s.id}>{s.n}</option>)}</select></LB>
   <LB t="GRUPO"><div style={{position:"relative"}}>
     <input value={grupoSearch} onChange={e=>{const v=e.target.value;setGrupoSearch(v);setGrupoOpen(true);const match=existGrp.find(g=>g.toLowerCase()===v.toLowerCase());if(match){setGrupo(match);setNewGrupo("");}else if(v.trim()){setGrupo("__new__");setNewGrupo(v);}else{setGrupo("");setNewGrupo("");}}} onFocus={()=>setGrupoOpen(true)} onBlur={()=>setTimeout(()=>setGrupoOpen(false),200)} placeholder="Buscar ou digitar novo grupo..." style={{width:"100%",fontSize:12}}/>
-    {grupoOpen&&<div style={{position:"absolute",top:"100%",left:0,right:0,background:"var(--inp)",border:`1px solid ${S.brd}`,borderRadius:6,maxHeight:200,overflowY:"auto",zIndex:100,marginTop:2,boxShadow:"0 4px 12px rgba(0,0,0,0.3)"}}>
-      {grupoSearch.trim()&&!existGrp.some(g=>g.toLowerCase()===grupoSearch.toLowerCase())&&<div onMouseDown={()=>{setGrupo("__new__");setNewGrupo(grupoSearch);setGrupoOpen(false);}} style={{padding:"8px 10px",fontSize:12,color:S.acc,cursor:"pointer",borderBottom:`1px solid #eee`,fontWeight:600}}>➕ Criar novo grupo: "{grupoSearch}"</div>}
+    {grupoOpen&&<div style={{position:"absolute",top:"100%",left:0,right:0,background:"var(--inp)",border:`1px solid ${S.brd}`,borderRadius:4,maxHeight:200,overflowY:"auto",zIndex:100,marginTop:2,boxShadow:"var(--shadow-dropdown)"}}>
+      {grupoSearch.trim()&&!existGrp.some(g=>g.toLowerCase()===grupoSearch.toLowerCase())&&<div onMouseDown={()=>{setGrupo("__new__");setNewGrupo(grupoSearch);setGrupoOpen(false);}} style={{padding:"8px 10px",fontSize:12,color:S.acc,cursor:"pointer",borderBottom:`1px solid #eee`,fontWeight:600}}>Criar novo grupo: "{grupoSearch}"</div>}
       <div onMouseDown={()=>{setGrupo("");setGrupoSearch("");setNewGrupo("");setGrupoOpen(false);}} style={{padding:"8px 10px",fontSize:12,color:"#666",cursor:"pointer",borderBottom:`1px solid #eee`}}>Sem grupo</div>
       {existGrp.filter(g=>!grupoSearch||contemBusca(g,grupoSearch)).map(g=><div key={g} onMouseDown={()=>{setGrupo(g);setGrupoSearch(g);setNewGrupo("");setGrupoOpen(false);}} style={{padding:"8px 10px",fontSize:12,color:"#000",cursor:"pointer",background:grupo===g?"#e0f0ff":"#fff"}} onMouseEnter={e=>e.target.style.background="#f0f8ff"} onMouseLeave={e=>e.target.style.background=grupo===g?"#e0f0ff":"#fff"}>{g}</div>)}
       {existGrp.filter(g=>!grupoSearch||contemBusca(g,grupoSearch)).length===0&&!grupoSearch.trim()&&<div style={{padding:"8px 10px",fontSize:11,color:"#888"}}>Nenhum grupo cadastrado</div>}
     </div>}
-    {grupo==="__new__"&&grupoSearch.trim()&&<p style={{fontSize:10,color:S.acc,margin:"2px 0 0"}}>➕ Criar novo grupo: "{grupoSearch}"</p>}
-    {grupo&&grupo!=="__new__"&&<p style={{fontSize:10,color:S.ok,margin:"2px 0 0"}}>✓ Selecionado: {grupo}</p>}
+    {grupo==="__new__"&&grupoSearch.trim()&&<p style={{fontSize:11,color:S.acc,margin:"2px 0 0"}}>Criar novo grupo: "{grupoSearch}"</p>}
+    {grupo&&grupo!=="__new__"&&<p style={{fontSize:11,color:S.ok,margin:"2px 0 0"}}>✓ Selecionado: {grupo}</p>}
   </div></LB>
-  <LB t="PRODUTOS / MARCAS"><p style={{fontSize:9.5,color:S.td,margin:"0 0 4px"}}>✓ marcadas = marcas que o cliente compra (atualizado pelo motor a partir das vendas)</p><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{PRODS.map(p=><button key={p.id} onClick={()=>toggleProd(p.id)} style={{padding:"4px 8px",fontSize:10,border:selProds.includes(p.id)?`2px solid ${S.ok}`:`1px solid ${S.brd}`,background:selProds.includes(p.id)?S.ok+"22":"transparent",color:selProds.includes(p.id)?S.ok:S.ts,borderRadius:6,fontWeight:selProds.includes(p.id)?600:400}}>{p.n}</button>)}</div></LB>
+  <LB t="PRODUTOS / MARCAS"><p style={{fontSize:11,color:S.td,margin:"0 0 4px"}}>✓ marcadas = marcas que o cliente compra (atualizado pelo motor a partir das vendas)</p><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{PRODS.map(p=><button key={p.id} onClick={()=>toggleProd(p.id)} style={{padding:"4px 8px",fontSize:11,border:selProds.includes(p.id)?`2px solid ${S.ok}`:`1px solid ${S.brd}`,background:selProds.includes(p.id)?S.ok+"22":"transparent",color:selProds.includes(p.id)?S.ok:S.ts,borderRadius:4,fontWeight:selProds.includes(p.id)?600:400}}>{p.n}</button>)}</div></LB>
   {msg&&<p style={{fontSize:12,color:msg.startsWith("Erro")?S.dng:S.ok,margin:"0 0 6px"}}>{msg}</p>}
-  <div style={{display:"flex",gap:8,marginTop:4}}><button onClick={onClose} style={{flex:1}}>Cancelar</button><button onClick={save} disabled={lo} style={{flex:1,background:S.pri,border:"none",fontWeight:600}}>{lo?"...":"Salvar"}</button></div></div></div>);}
+  <div style={{display:"flex",gap:8,marginTop:4}}><button onClick={onClose} style={{flex:1}}>Cancelar</button><button onClick={save} disabled={lo} style={{flex:1,background:S.sol.pri,border:"none",fontWeight:600}}>{lo?"...":"Salvar"}</button></div></div></div>);}
 function HotelGeoInput({name,onNameChange,lat,lng,onCoordsChange,label}){
   const[gpsLo,setGpsLo]=useState(false);const[coordText,setCoordText]=useState(lat&&lng?`${lat},${lng}`:"");
   const parseCoords=(txt)=>{const clean=txt.replace(/\s/g,"");const m=clean.match(/^(-?\d+\.?\d*),(-?\d+\.?\d*)$/);if(m)onCoordsChange(parseFloat(m[1]),parseFloat(m[2]));};
@@ -718,14 +747,14 @@ function HotelGeoInput({name,onNameChange,lat,lng,onCoordsChange,label}){
   return(<div style={{display:"flex",flexDirection:"column",gap:4}}>
     <input value={name} onChange={e=>onNameChange(e.target.value)} placeholder={label||"Nome do hotel / cidade"} style={{width:"100%",fontSize:12}}/>
     <div style={{display:"flex",gap:4}}>
-      <button onClick={searchMaps} style={{flex:1,padding:6,fontSize:10,background:S.pri+"22",border:`1px solid ${S.pri}`,color:S.pri}}>🔍 Buscar no Maps</button>
-      <button onClick={captureGPS} disabled={gpsLo} style={{flex:1,padding:6,fontSize:10,background:hasCoords?S.ok+"22":S.gold+"22",border:`1px solid ${hasCoords?S.ok:S.gold}`,color:hasCoords?S.ok:S.gold}}>{gpsLo?"📍 GPS...":(hasCoords?"✅ GPS capturado":"📍 Meu GPS")}</button>
+      <button onClick={searchMaps} style={{flex:1,padding:6,fontSize:11,background:S.pri+"22",border:`1px solid ${S.pri}`,color:S.pri}}>Buscar no Maps</button>
+      <button onClick={captureGPS} disabled={gpsLo} style={{flex:1,padding:6,fontSize:11,background:hasCoords?S.ok+"22":S.gold+"22",border:`1px solid ${hasCoords?S.ok:S.gold}`,color:hasCoords?S.ok:S.gold}}>{gpsLo?"GPS...":(hasCoords?"GPS capturado":"Meu GPS")}</button>
     </div>
     <div style={{display:"flex",gap:4,alignItems:"center"}}>
-      <input value={coordText} onChange={e=>{setCoordText(e.target.value);parseCoords(e.target.value);}} placeholder="Colar coordenadas: -11.8642,-55.5095" style={{flex:1,fontSize:10,fontFamily:"monospace",padding:"6px 8px"}}/>
-      {hasCoords&&<span style={{fontSize:9,color:S.ok,flexShrink:0}}>✅</span>}
+      <input value={coordText} onChange={e=>{setCoordText(e.target.value);parseCoords(e.target.value);}} placeholder="Colar coordenadas: -11.8642,-55.5095" style={{flex:1,fontSize:11,fontFamily:"monospace",padding:"6px 8px"}}/>
+      {hasCoords&&<span style={{fontSize:11,fontWeight:600,color:S.ok,flexShrink:0}}>GPS</span>}
     </div>
-    {hasCoords&&<p style={{fontSize:9,color:S.ok,margin:0}}>📍 {lat.toFixed(5)}, {lng.toFixed(5)}</p>}
+    {hasCoords&&<p style={{fontSize:11,color:S.ok,margin:0}}>{lat.toFixed(5)}, {lng.toFixed(5)}</p>}
   </div>);}
 function JourneyModal({user,onSave,onCancel}){const home=HOMES[user?.id];const[orig,setOrig]=useState("home");const[dest,setDest]=useState("home");const[lo,setLo]=useState(false);const[origName,setOrigName]=useState("");const[destName,setDestName]=useState("");
   const[origLat,setOrigLat]=useState(null);const[origLng,setOrigLng]=useState(null);
@@ -738,31 +767,31 @@ function JourneyModal({user,onSave,onCancel}){const home=HOMES[user?.id];const[o
     else if(destLat&&destLng){endBase={type:"hotel",lat:destLat,lng:destLng,label:destName||"Hotel"};}
     else{endBase={type:"hotel",lat:null,lng:null,label:destName||"Hotel (GPS ao fechar)"};}
     onSave({start:startBase,end:endBase});setLo(false);};
-  return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div style={{background:S.cardSolid,borderRadius:16,padding:"1.5rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
+  return(<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div className="jc-sheet" style={{background:S.cardSolid,borderRadius:4,padding:"1.5rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
     <p style={{fontWeight:600,fontSize:16,margin:"0 0 12px"}}>Jornada de Trabalho</p>
     <p style={{fontSize:12,color:S.acc,fontWeight:600,margin:"0 0 6px"}}>DE ONDE ESTÁ SAINDO?</p>
-    {["home","hotel"].map(t=><label key={"o"+t} style={{display:"flex",alignItems:"center",gap:10,padding:10,border:`${orig===t?2:1}px solid ${orig===t?S.pri:S.brd}`,borderRadius:10,marginBottom:6,cursor:"pointer",background:orig===t?S.cl:S.bg}}><input type="radio" checked={orig===t} onChange={()=>setOrig(t)}/><span style={{fontSize:13,fontWeight:500}}>{t==="home"?"🏠 Casa":"🏨 Hotel / Airbnb"}</span></label>)}
+    {["home","hotel"].map(t=><label key={"o"+t} style={{display:"flex",alignItems:"center",gap:10,padding:10,border:`${orig===t?2:1}px solid ${orig===t?S.pri:S.brd}`,borderRadius:4,marginBottom:6,cursor:"pointer",background:orig===t?S.cl:S.bg}}><input type="radio" checked={orig===t} onChange={()=>setOrig(t)}/><span style={{fontSize:13,fontWeight:500}}>{t==="home"?"Casa":"Hotel / Airbnb"}</span></label>)}
     {orig==="hotel"&&<div style={{marginBottom:8}}><HotelGeoInput name={origName} onNameChange={setOrigName} lat={origLat} lng={origLng} onCoordsChange={(la,ln)=>{setOrigLat(la);setOrigLng(ln);}} label="Hotel de origem"/></div>}
     <div style={{borderTop:`1px solid ${S.brd}`,margin:"10px 0",paddingTop:10}}>
     <p style={{fontSize:12,color:S.gold,fontWeight:600,margin:"0 0 6px"}}>PARA ONDE VAI NO FINAL DO DIA?</p>
-    {["home","hotel"].map(t=><label key={"d"+t} style={{display:"flex",alignItems:"center",gap:10,padding:10,border:`${dest===t?2:1}px solid ${dest===t?S.gold:S.brd}`,borderRadius:10,marginBottom:6,cursor:"pointer",background:dest===t?S.cl:S.bg}}><input type="radio" checked={dest===t} onChange={()=>setDest(t)}/><span style={{fontSize:13,fontWeight:500}}>{t==="home"?"🏠 Voltar para casa":"🏨 Hotel / Airbnb"}</span></label>)}
+    {["home","hotel"].map(t=><label key={"d"+t} style={{display:"flex",alignItems:"center",gap:10,padding:10,border:`${dest===t?2:1}px solid ${dest===t?S.gold:S.brd}`,borderRadius:4,marginBottom:6,cursor:"pointer",background:dest===t?S.cl:S.bg}}><input type="radio" checked={dest===t} onChange={()=>setDest(t)}/><span style={{fontSize:13,fontWeight:500}}>{t==="home"?"Voltar para casa":"Hotel / Airbnb"}</span></label>)}
     {dest==="hotel"&&<div style={{marginBottom:8}}><HotelGeoInput name={destName} onNameChange={setDestName} lat={destLat} lng={destLng} onCoordsChange={(la,ln)=>{setDestLat(la);setDestLng(ln);}} label="Hotel de destino"/></div>}
     </div>
-    <div style={{display:"flex",gap:8,marginTop:8}}><button onClick={onCancel} style={{flex:1}}>Depois</button><button onClick={go} disabled={lo} style={{flex:1,background:S.pri,border:"none",fontWeight:600}}>{lo?"📍 GPS...":"Iniciar Jornada"}</button></div>
+    <div style={{display:"flex",gap:8,marginTop:8}}><button onClick={onCancel} style={{flex:1}}>Depois</button><button onClick={go} disabled={lo} style={{flex:1,background:S.sol.pri,border:"none",fontWeight:600}}>{lo?"GPS...":"Iniciar Jornada"}</button></div>
   </div></div>);}
 function DayEndModal({user,onSave,onCancel}){const home=HOMES[user?.id];const[tp,setTp]=useState("home");const[hn,setHn]=useState("");
   const[htLat,setHtLat]=useState(null);const[htLng,setHtLng]=useState(null);
   const go=()=>{if(tp==="home"&&home){onSave({type:"home",...home});return;}
     if(!htLat||!htLng){alert("Defina a localização do hotel (GPS, busca ou coordenadas).");return;}
     onSave({type:"hotel",lat:htLat,lng:htLng,label:hn||"Hotel/Airbnb"});};
-  return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div style={{background:S.cardSolid,borderRadius:16,padding:"1.5rem",width:"100%",maxWidth:400}}>
+  return(<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div className="jc-sheet" style={{background:S.cardSolid,borderRadius:4,padding:"1.5rem",width:"100%",maxWidth:400}}>
     <p style={{fontWeight:600,fontSize:16,margin:"0 0 4px"}}>Fechar roteiro do dia</p>
     <p style={{fontSize:12,color:S.ts,margin:"0 0 12px"}}>Para onde esta indo agora?</p>
-    {["home","hotel"].map(t=><label key={t} style={{display:"flex",alignItems:"center",gap:10,padding:12,border:`${tp===t?2:1}px solid ${tp===t?S.pri:S.brd}`,borderRadius:10,marginBottom:8,cursor:"pointer",background:tp===t?S.cl:S.bg}}><input type="radio" checked={tp===t} onChange={()=>setTp(t)}/><span style={{fontWeight:500}}>{t==="home"?"🏠 Voltando para casa":"🏨 Hotel / Airbnb"}</span></label>)}
+    {["home","hotel"].map(t=><label key={t} style={{display:"flex",alignItems:"center",gap:10,padding:12,border:`${tp===t?2:1}px solid ${tp===t?S.pri:S.brd}`,borderRadius:4,marginBottom:8,cursor:"pointer",background:tp===t?S.cl:S.bg}}><input type="radio" checked={tp===t} onChange={()=>setTp(t)}/><span style={{fontWeight:500}}>{t==="home"?"Voltando para casa":"Hotel / Airbnb"}</span></label>)}
     {tp==="hotel"&&<div style={{marginBottom:8}}><HotelGeoInput name={hn} onNameChange={setHn} lat={htLat} lng={htLng} onCoordsChange={(la,ln)=>{setHtLat(la);setHtLng(ln);}} label="Local de repouso"/></div>}
-    <div style={{display:"flex",gap:8,marginTop:8}}><button onClick={onCancel} style={{flex:1}}>Cancelar</button><button onClick={go} disabled={tp==="hotel"&&(!htLat||!htLng)} style={{flex:1,background:S.acc,border:"none",fontWeight:600}}>Fechar Roteiro</button></div>
+    <div style={{display:"flex",gap:8,marginTop:8}}><button onClick={onCancel} style={{flex:1}}>Cancelar</button><button onClick={go} disabled={tp==="hotel"&&(!htLat||!htLng)} style={{flex:1,background:S.sol.acc,border:"none",fontWeight:600}}>Fechar Roteiro</button></div>
   </div></div>);}
-function DivergentModal({org,dist,onAction,onCancel}){return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div style={{background:S.cardSolid,borderRadius:16,padding:"1.25rem",width:"100%",maxWidth:400}}><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:S.gold}}>Local divergente</p><p style={{fontSize:13,color:S.ts,margin:"0 0 4px"}}>{org.name}</p><p style={{fontSize:12,color:S.gold,margin:"0 0 16px"}}>Voce esta a {dist}m do cadastrado</p><div style={{display:"flex",flexDirection:"column",gap:6,marginBottom:12}}><button onClick={()=>onAction("checkin")} style={{padding:12,textAlign:"left",fontWeight:500}}>📍 Visita presencial</button>{TYPES.filter(t=>t.id!=="VISITA").map(t=><button key={t.id} onClick={()=>onAction("remote",t.id)} style={{padding:12,textAlign:"left"}}>{t.l} (sem check-in)</button>)}<button onClick={()=>onAction("schedule")} style={{padding:12,textAlign:"left",color:S.acc}}>📅 Agendar futuro</button></div><button onClick={onCancel} style={{width:"100%",color:S.dng}}>Cancelar</button></div></div>);}
+function DivergentModal({org,dist,onAction,onCancel}){return(<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div className="jc-sheet" style={{background:S.cardSolid,borderRadius:4,padding:"1.25rem",width:"100%",maxWidth:400}}><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:S.gold}}>Local divergente</p><p style={{fontSize:13,color:S.ts,margin:"0 0 4px"}}>{org.name}</p><p style={{fontSize:12,color:S.gold,margin:"0 0 16px"}}>Voce esta a {dist}m do cadastrado</p><div style={{display:"flex",flexDirection:"column",gap:6,marginBottom:12}}><button onClick={()=>onAction("checkin")} style={{padding:12,textAlign:"left",fontWeight:500}}>Visita presencial</button>{TYPES.filter(t=>t.id!=="VISITA").map(t=><button key={t.id} onClick={()=>onAction("remote",t.id)} style={{padding:12,textAlign:"left"}}>{t.l} (sem check-in)</button>)}<button onClick={()=>onAction("schedule")} style={{padding:12,textAlign:"left",color:S.acc}}>Agendar futuro</button></div><button onClick={onCancel} style={{width:"100%",color:S.dng}}>Cancelar</button></div></div>);}
 function BaseEditInline({day,dayBases,userId,plocs,lastVisitCoord,onSave,onCancel,dayKey}){
   const home=HOMES[userId];const k=dayKey||day;const cur=dayBases[k]?.start||HOMES[userId];const curEnd=dayBases[k]?.end||cur;
   const[origType,setOrigType]=useState(cur?.type||"home");const[destType,setDestType]=useState(curEnd?.type||"home");
@@ -775,19 +804,19 @@ function BaseEditInline({day,dayBases,userId,plocs,lastVisitCoord,onSave,onCance
     const start=origType==="home"&&home?{type:"home",...home}:{type:"hotel",lat:origLat||home?.lat,lng:origLng||home?.lng,label:origName||"Hotel"};
     const end=destType==="home"&&home?{type:"home",...home}:{type:"hotel",lat:destLat||home?.lat,lng:destLng||home?.lng,label:destName||"Hotel"};
     onSave(day,start,end);};
-  return(<div style={{background:S.cl,border:`1px solid ${S.acc}`,borderRadius:12,padding:"12px 14px",marginBottom:12}}>
+  return(<div style={{background:S.cl,border:`1px solid ${S.acc}`,borderRadius:4,padding:"12px 14px",marginBottom:12}}>
     <p style={{fontWeight:500,fontSize:13,margin:"0 0 8px"}}>Corrigir {fD(day+"T12:00")}</p>
-    <LB t="ORIGEM"><div style={{display:"flex",gap:6,marginBottom:4}}><button onClick={()=>setOrigType("home")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${origType==="home"?S.pri:S.brd}`,background:origType==="home"?S.pri+"22":"transparent",color:origType==="home"?S.pri:S.ts}}>🏠 Casa</button><button onClick={()=>setOrigType("hotel")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${origType==="hotel"?S.gold:S.brd}`,background:origType==="hotel"?S.gold+"22":"transparent",color:origType==="hotel"?S.gold:S.ts}}>🏨 Hotel</button></div>
+    <LB t="ORIGEM"><div style={{display:"flex",gap:6,marginBottom:4}}><button onClick={()=>setOrigType("home")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${origType==="home"?S.pri:S.brd}`,background:origType==="home"?S.pri+"22":"transparent",color:origType==="home"?S.pri:S.ts}}>Casa</button><button onClick={()=>setOrigType("hotel")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${origType==="hotel"?S.gold:S.brd}`,background:origType==="hotel"?S.gold+"22":"transparent",color:origType==="hotel"?S.gold:S.ts}}>Hotel</button></div>
       {origType==="hotel"&&<HotelGeoInput name={origName} onNameChange={setOrigName} lat={origLat} lng={origLng} onCoordsChange={(la,ln)=>{setOrigLat(la);setOrigLng(ln);}} label="Hotel de origem"/>}
     </LB>
-    <LB t="DESTINO"><div style={{display:"flex",gap:6,marginBottom:4}}><button onClick={()=>setDestType("home")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${destType==="home"?S.pri:S.brd}`,background:destType==="home"?S.pri+"22":"transparent",color:destType==="home"?S.pri:S.ts}}>🏠 Casa</button><button onClick={()=>setDestType("hotel")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${destType==="hotel"?S.gold:S.brd}`,background:destType==="hotel"?S.gold+"22":"transparent",color:destType==="hotel"?S.gold:S.ts}}>🏨 Hotel</button></div>
+    <LB t="DESTINO"><div style={{display:"flex",gap:6,marginBottom:4}}><button onClick={()=>setDestType("home")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${destType==="home"?S.pri:S.brd}`,background:destType==="home"?S.pri+"22":"transparent",color:destType==="home"?S.pri:S.ts}}>Casa</button><button onClick={()=>setDestType("hotel")} style={{flex:1,padding:6,fontSize:11,border:`1px solid ${destType==="hotel"?S.gold:S.brd}`,background:destType==="hotel"?S.gold+"22":"transparent",color:destType==="hotel"?S.gold:S.ts}}>Hotel</button></div>
       {destType==="hotel"&&<HotelGeoInput name={destName} onNameChange={setDestName} lat={destLat} lng={destLng} onCoordsChange={(la,ln)=>{setDestLat(la);setDestLng(ln);}} label="Hotel de destino"/>}
     </LB>
     {kmEst!=null&&<p style={{fontSize:11,color:S.acc,margin:"0 0 8px"}}>Km estimado último PDV → {destType==="hotel"?destName||"Hotel":"Casa"}: {kmEst.toFixed(1)} km</p>}
-    <div style={{display:"flex",gap:8}}><button onClick={onCancel} style={{flex:1,fontSize:11}}>Cancelar</button><button onClick={save} style={{flex:1,fontSize:11,background:S.acc,border:"none",fontWeight:600}}>Salvar</button></div>
+    <div style={{display:"flex",gap:8}}><button onClick={onCancel} style={{flex:1,fontSize:11}}>Cancelar</button><button onClick={save} style={{flex:1,fontSize:11,background:S.sol.acc,border:"none",fontWeight:600}}>Salvar</button></div>
   </div>);}
 function ProgressBar({active,msg}){if(!active)return null;return(<div style={{width:"100%",marginBottom:8}}>
-  <div style={{height:4,background:S.brd,borderRadius:2,overflow:"hidden"}}><div style={{height:"100%",background:S.pri,borderRadius:2,animation:"progFill 2s ease-in-out infinite",width:"60%"}}/>
+  <div style={{height:4,background:S.brd,borderRadius:2,overflow:"hidden"}}><div style={{height:"100%",background:S.sol.pri,borderRadius:2,animation:"progFill 2s ease-in-out infinite",width:"60%"}}/>
   </div><p style={{fontSize:11,color:S.acc,margin:"4px 0 0",textAlign:"center"}}>{msg}</p>
   <style>{`@keyframes progFill{0%{width:5%;margin-left:0}50%{width:60%;margin-left:20%}100%{width:5%;margin-left:95%}}`}</style>
 </div>);}
@@ -806,47 +835,47 @@ function SearchOrAddModal({token,allOrgs,onFound,onNewClient,onCancel}){
   const pCanSave=pName.trim()&&pEmail.trim()&&pWhats.trim();
   const addPerson=async()=>{if(!pCanSave||!selected?.id)return;setPLo(true);try{await fetch(`${DASH}/api/crm/contatos`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({org_id:selected.id,cnpj:(selected.cnpj||"").replace(/\D/g,"")||null,nome:pName,cargo:pCargo||null,telefone:pPhone||null,whatsapp:pWhats||null,email:pEmail||null})});await loadPeople(selected.id);setAddP(false);setPName("");setPCargo("");setPEmail("");setPPhone("");setPWhats("");}catch(e){alert("Erro: "+(e.message||e));}setPLo(false);};
   const catColor=CC[selected?.cat]||S.ts;const isExcluido=selected?.cat==="Excluido";
-  return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div style={{background:S.cardSolid,borderRadius:16,padding:"1.5rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
+  return(<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:16}}><div className="jc-sheet" style={{background:S.cardSolid,borderRadius:4,padding:"1.5rem",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"}}>
     {step==="search"&&<><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px"}}>Buscar / Cadastrar Cliente</p>
       <p style={{fontSize:12,color:S.ts,margin:"0 0 12px"}}>CNPJ, nome fantasia ou razão social</p>
       <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Ex: Compacta, Tropical, Bom Jesus..." style={{width:"100%",marginBottom:8,fontSize:14}} onKeyDown={e=>e.key==="Enter"&&search()} autoFocus/>
       {err&&<p style={{fontSize:12,color:S.dng,margin:"0 0 6px"}}>{err}</p>}
-      <div style={{display:"flex",gap:8}}><button onClick={onCancel} style={{flex:1}}>Cancelar</button><button onClick={search} disabled={lo||!q.trim()} style={{flex:1,background:S.pri,border:"none",fontWeight:600}}>{lo?"🔍...":"Buscar"}</button></div></>}
+      <div style={{display:"flex",gap:8}}><button onClick={onCancel} style={{flex:1}}>Cancelar</button><button onClick={search} disabled={lo||!q.trim()} style={{flex:1,background:S.sol.pri,border:"none",fontWeight:600}}>{lo?"...":"Buscar"}</button></div></>}
     {step==="list"&&<><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px"}}>{results.length} cliente(s) encontrado(s)</p>
       <p style={{fontSize:12,color:S.ts,margin:"0 0 8px"}}>"{q}"</p>
-      <div style={{maxHeight:"55vh",overflowY:"auto",marginBottom:8}}>{results.map(o=><div key={o.id} onClick={()=>selectClient(o)} style={{background:S.cl,borderRadius:8,padding:"10px 12px",marginBottom:4,cursor:"pointer",border:`1px solid ${S.brd}`}}>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><p style={{fontSize:13,fontWeight:500,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1}}>{o.name||o.nickname}</p><span style={{fontSize:9,color:"#fff",background:CC[o.cat]||S.ts,padding:"2px 6px",borderRadius:4,flexShrink:0}}>{o.cat}</span></div>
-        {o.legalName&&o.legalName!==o.name&&<p style={{fontSize:10,color:S.ts,margin:"2px 0 0"}}>{o.legalName}</p>}
-        <p style={{fontSize:10,color:S.td,margin:"1px 0 0"}}>{o.cnpj||""}{o.addr?.city_name||o.addr?.city?` · ${o.addr.city_name||o.addr.city}`:""}{o.owner?` · ${o.owner}`:""}</p>
+      <div style={{maxHeight:"55vh",overflowY:"auto",marginBottom:8}}>{results.map(o=><div key={o.id} onClick={()=>selectClient(o)} style={{background:S.cl,borderRadius:4,padding:"10px 12px",marginBottom:4,cursor:"pointer",border:`1px solid ${S.brd}`}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><p style={{fontSize:13,fontWeight:500,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1}}>{o.name||o.nickname}</p><span style={{fontSize:11,color:"#fff",background:CC[o.cat]||S.ts,padding:"2px 6px",borderRadius:4,flexShrink:0}}>{o.cat}</span></div>
+        {o.legalName&&o.legalName!==o.name&&<p style={{fontSize:11,color:S.ts,margin:"2px 0 0"}}>{o.legalName}</p>}
+        <p style={{fontSize:11,color:S.td,margin:"1px 0 0"}}>{o.cnpj||""}{o.addr?.city_name||o.addr?.city?` · ${o.addr.city_name||o.addr.city}`:""}{o.owner?` · ${o.owner}`:""}</p>
       </div>)}</div>
       <div style={{display:"flex",gap:8}}><button onClick={()=>{setStep("search");setResults([]);}} style={{flex:1}}>← Voltar</button><button onClick={onCancel} style={{flex:1}}>Fechar</button></div></>}
     {step==="found"&&selected&&!showPeople&&<>
-      <p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:isExcluido?S.gold:S.ok}}>{isExcluido?"📋 Cadastro encontrado":"✅ Cliente selecionado"}</p>
-      <div style={{background:S.cl,borderRadius:10,padding:12,margin:"8px 0 12px"}}><p style={{fontSize:14,fontWeight:600,margin:"0 0 2px"}}>{selected.name||selected.nickname}</p>{selected.legalName&&selected.legalName!==selected.name&&<p style={{fontSize:11,color:S.ts,margin:"0 0 2px"}}>{selected.legalName}</p>}{selected.cnpj&&<p style={{fontSize:11,color:S.ts,margin:"0 0 2px"}}>{selected.cnpj}</p>}<div style={{display:"flex",gap:4,alignItems:"center",marginTop:4}}><span style={{fontSize:10,color:"#fff",background:catColor,padding:"2px 8px",borderRadius:4,fontWeight:500}}>{selected.cat||"?"}</span><span style={{fontSize:11,color:S.ts}}>{selected.addr?.city_name||selected.addr?.city||""}</span></div>{selected.owner&&<p style={{fontSize:10,color:S.ts,margin:"4px 0 0"}}>Responsável: {selected.owner}</p>}</div>
+      <p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:isExcluido?S.gold:S.ok}}>{isExcluido?"Cadastro encontrado":"Cliente selecionado"}</p>
+      <div style={{background:S.cl,borderRadius:4,padding:12,margin:"8px 0 12px"}}><p style={{fontSize:14,fontWeight:600,margin:"0 0 2px"}}>{selected.name||selected.nickname}</p>{selected.legalName&&selected.legalName!==selected.name&&<p style={{fontSize:11,color:S.ts,margin:"0 0 2px"}}>{selected.legalName}</p>}{selected.cnpj&&<p style={{fontSize:11,color:S.ts,margin:"0 0 2px"}}>{selected.cnpj}</p>}<div style={{display:"flex",gap:4,alignItems:"center",marginTop:4}}><span style={{fontSize:11,color:"#fff",background:catColor,padding:"2px 8px",borderRadius:4,fontWeight:500}}>{selected.cat||"?"}</span><span style={{fontSize:11,color:S.ts}}>{selected.addr?.city_name||selected.addr?.city||""}</span></div>{selected.owner&&<p style={{fontSize:11,color:S.ts,margin:"4px 0 0"}}>Responsável: {selected.owner}</p>}</div>
       <p style={{fontSize:12,color:S.gold,fontWeight:500,margin:"0 0 8px"}}>Tipo de atendimento:</p>
-      <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:12}}>{TYPES.map(t=><button key={t.id} onClick={()=>{const note=prompt(`${t.l} com ${selected.name}:`);if(note?.trim()){crmFire(token,"/api/crm/atividades",{org_id:selected.id,cnpj:(selected.cnpj||"").replace(/\D/g,"")||null,org_nome:selected.name,tipo:t.id,texto:note});alert("Registrado!");onCancel();}}} style={{padding:10,textAlign:"left",fontSize:12,background:S.bg,border:`1px solid ${S.brd}`,borderRadius:8}}>{t.id==="VISITA"?"📍":t.id==="WHATSAPP"?"💬":t.id==="LIGACAO"?"📞":t.id==="EMAIL"?"📧":t.id==="REUNIAO"?"🤝":"📄"} {t.l}</button>)}</div>
-      <button onClick={()=>loadPeople(selected.id)} style={{width:"100%",marginBottom:8,padding:10,fontSize:12,background:S.pri+"22",border:`1px solid ${S.pri}`,color:S.pri,fontWeight:500}}>{pLo?"...":"👤 Ver / Adicionar Contatos"}</button>
-      <div style={{display:"flex",gap:8}}><button onClick={()=>{setStep("list");setSelected(null);setShowPeople(false);}} style={{flex:1}}>← Voltar</button>{!isExcluido&&<button onClick={()=>{onFound(selected);onCancel();}} style={{flex:1,background:S.acc,border:"none",fontWeight:600}}>Ir ao cliente</button>}{isExcluido&&<button onClick={onCancel} style={{flex:1}}>Fechar</button>}</div></>}
-    {step==="found"&&showPeople&&<><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}><p style={{fontWeight:600,fontSize:14,margin:0}}>👤 Contatos</p><button onClick={()=>setShowPeople(false)} style={{fontSize:10,padding:"4px 10px"}}>← Voltar</button></div>
+      <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:12}}>{TYPES.map(t=><button key={t.id} onClick={()=>{const note=prompt(`${t.l} com ${selected.name}:`);if(note?.trim()){crmFire(token,"/api/crm/atividades",{org_id:selected.id,cnpj:(selected.cnpj||"").replace(/\D/g,"")||null,org_nome:selected.name,tipo:t.id,texto:note});alert("Registrado!");onCancel();}}} style={{padding:10,textAlign:"left",fontSize:12,background:S.bg,border:`1px solid ${S.brd}`,borderRadius:4}}>{t.l}</button>)}</div>
+      <button onClick={()=>loadPeople(selected.id)} style={{width:"100%",marginBottom:8,padding:10,fontSize:12,background:S.pri+"22",border:`1px solid ${S.pri}`,color:S.pri,fontWeight:500}}>{pLo?"...":"Ver / Adicionar Contatos"}</button>
+      <div style={{display:"flex",gap:8}}><button onClick={()=>{setStep("list");setSelected(null);setShowPeople(false);}} style={{flex:1}}>← Voltar</button>{!isExcluido&&<button onClick={()=>{onFound(selected);onCancel();}} style={{flex:1,background:S.sol.acc,border:"none",fontWeight:600}}>Ir ao cliente</button>}{isExcluido&&<button onClick={onCancel} style={{flex:1}}>Fechar</button>}</div></>}
+    {step==="found"&&showPeople&&<><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}><p style={{fontWeight:600,fontSize:14,margin:0}}>Contatos</p><button onClick={()=>setShowPeople(false)} style={{fontSize:11,padding:"4px 10px"}}>← Voltar</button></div>
       {people.length===0&&!pLo&&<p style={{fontSize:12,color:S.ts,textAlign:"center",padding:"1rem 0"}}>Nenhum contato</p>}
-      {people.map(p=><div key={p.id} style={{background:S.cl,borderRadius:8,padding:10,marginBottom:6}}><p style={{fontSize:13,fontWeight:600,margin:"0 0 2px"}}>{p.name}</p>{p.role&&<p style={{fontSize:10,color:S.acc,margin:"0 0 2px"}}>{p.role}</p>}<div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{p.contact?.email&&<span style={{fontSize:10,color:S.ts}}>📧 {p.contact.email}</span>}{p.contact?.mobile&&<span style={{fontSize:10,color:S.ts}}>📱 {p.contact.mobile}</span>}{p.contact?.whatsapp&&<a href={`https://wa.me/55${p.contact.whatsapp.replace(/\D/g,"")}`} target="_blank" rel="noopener" style={{fontSize:10,color:S.ok,textDecoration:"none"}}>💬 {p.contact.whatsapp}</a>}</div></div>)}
-      {!addP&&<button onClick={()=>setAddP(true)} style={{width:"100%",padding:10,fontSize:12,background:S.acc,border:"none",fontWeight:600,marginTop:4}}>+ Adicionar Contato</button>}
-      {addP&&<div style={{background:S.cl,borderRadius:8,padding:10,marginTop:6}}><input value={pName} onChange={e=>setPName(e.target.value)} placeholder="Nome *" style={{width:"100%",marginBottom:4,fontSize:12,border:`1px solid ${pName.trim()?S.brd:S.dng}`}}/><select value={pCargo} onChange={e=>setPCargo(e.target.value)} style={{width:"100%",marginBottom:4,fontSize:12}}><option value="">Cargo...</option>{cargosDe(selected?.sector).map(c=><option key={c} value={c}>{c}</option>)}</select><input value={pEmail} onChange={e=>setPEmail(e.target.value)} placeholder="E-mail *" type="email" style={{width:"100%",marginBottom:4,fontSize:12,border:`1px solid ${pEmail.trim()?S.brd:S.dng}`}}/><input value={pPhone} onChange={e=>setPPhone(e.target.value)} placeholder="Telefone" style={{width:"100%",marginBottom:4,fontSize:12}}/><input value={pWhats} onChange={e=>setPWhats(e.target.value)} placeholder="WhatsApp *" style={{width:"100%",marginBottom:6,fontSize:12,border:`1px solid ${pWhats.trim()?S.brd:S.dng}`}}/><div style={{display:"flex",gap:6}}><button onClick={()=>setAddP(false)} style={{flex:1,fontSize:11}}>Cancelar</button><button onClick={addPerson} disabled={pLo||!pCanSave} style={{flex:1,fontSize:11,background:pCanSave?S.acc:S.cl,border:"none",fontWeight:600}}>{pLo?"...":"Salvar"}</button></div></div>}</>}
-    {(step==="notfound"||step==="notfound_rf")&&<><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:S.gold}}>Cliente não encontrado</p><p style={{fontSize:12,color:S.ts,margin:"0 0 8px"}}>{q} não encontrado no cadastro</p>{step==="notfound_rf"&&selected?.rfData&&<div style={{background:S.cl,borderRadius:10,padding:10,margin:"0 0 8px"}}><p style={{fontSize:11,color:S.acc,margin:"0 0 2px"}}>Receita Federal:</p><p style={{fontSize:12,fontWeight:500,margin:"0 0 1px"}}>{selected.rfData.nome_fantasia||"-"}</p><p style={{fontSize:11,color:S.ts,margin:0}}>{selected.rfData.razao_social||""}</p><p style={{fontSize:10,color:S.ts,margin:0}}>{selected.rfData.municipio||""}/{selected.rfData.uf||""}</p></div>}<div style={{display:"flex",gap:8}}><button onClick={()=>{setStep("search");setSelected(null);}} style={{flex:1}}>Voltar</button><button onClick={()=>{onNewClient(q.replace(/[.\-\/]/g,""),selected?.rfData||null);onCancel();}} style={{flex:1,background:S.acc,border:"none",fontWeight:600}}>Cadastrar Novo</button></div></>}
+      {people.map(p=><div key={p.id} style={{background:S.cl,borderRadius:4,padding:10,marginBottom:6}}><p style={{fontSize:13,fontWeight:600,margin:"0 0 2px"}}>{p.name}</p>{p.role&&<p style={{fontSize:11,color:S.acc,margin:"0 0 2px"}}>{p.role}</p>}<div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{p.contact?.email&&<span style={{fontSize:11,color:S.ts}}>{p.contact.email}</span>}{p.contact?.mobile&&<span style={{fontSize:11,color:S.ts}}>{p.contact.mobile}</span>}{p.contact?.whatsapp&&<a href={`https://wa.me/55${p.contact.whatsapp.replace(/\D/g,"")}`} target="_blank" rel="noopener" style={{fontSize:11,color:S.ok,textDecoration:"none"}}>{p.contact.whatsapp}</a>}</div></div>)}
+      {!addP&&<button onClick={()=>setAddP(true)} style={{width:"100%",padding:10,fontSize:12,background:S.sol.acc,border:"none",fontWeight:600,marginTop:4}}>+ Adicionar Contato</button>}
+      {addP&&<div style={{background:S.cl,borderRadius:4,padding:10,marginTop:6}}><input value={pName} onChange={e=>setPName(e.target.value)} placeholder="Nome *" style={{width:"100%",marginBottom:4,fontSize:12,border:`1px solid ${pName.trim()?S.brd:S.dng}`}}/><select value={pCargo} onChange={e=>setPCargo(e.target.value)} style={{width:"100%",marginBottom:4,fontSize:12}}><option value="">Cargo...</option>{cargosDe(selected?.sector).map(c=><option key={c} value={c}>{c}</option>)}</select><input value={pEmail} onChange={e=>setPEmail(e.target.value)} placeholder="E-mail *" type="email" style={{width:"100%",marginBottom:4,fontSize:12,border:`1px solid ${pEmail.trim()?S.brd:S.dng}`}}/><input value={pPhone} onChange={e=>setPPhone(e.target.value)} placeholder="Telefone" style={{width:"100%",marginBottom:4,fontSize:12}}/><input value={pWhats} onChange={e=>setPWhats(e.target.value)} placeholder="WhatsApp *" style={{width:"100%",marginBottom:6,fontSize:12,border:`1px solid ${pWhats.trim()?S.brd:S.dng}`}}/><div style={{display:"flex",gap:6}}><button onClick={()=>setAddP(false)} style={{flex:1,fontSize:11}}>Cancelar</button><button onClick={addPerson} disabled={pLo||!pCanSave} style={{flex:1,fontSize:11,background:pCanSave?S.acc:S.cl,border:"none",fontWeight:600}}>{pLo?"...":"Salvar"}</button></div></div>}</>}
+    {(step==="notfound"||step==="notfound_rf")&&<><p style={{fontWeight:600,fontSize:16,margin:"0 0 4px",color:S.gold}}>Cliente não encontrado</p><p style={{fontSize:12,color:S.ts,margin:"0 0 8px"}}>{q} não encontrado no cadastro</p>{step==="notfound_rf"&&selected?.rfData&&<div style={{background:S.cl,borderRadius:4,padding:10,margin:"0 0 8px"}}><p style={{fontSize:11,color:S.acc,margin:"0 0 2px"}}>Receita Federal:</p><p style={{fontSize:12,fontWeight:500,margin:"0 0 1px"}}>{selected.rfData.nome_fantasia||"-"}</p><p style={{fontSize:11,color:S.ts,margin:0}}>{selected.rfData.razao_social||""}</p><p style={{fontSize:11,color:S.ts,margin:0}}>{selected.rfData.municipio||""}/{selected.rfData.uf||""}</p></div>}<div style={{display:"flex",gap:8}}><button onClick={()=>{setStep("search");setSelected(null);}} style={{flex:1}}>Voltar</button><button onClick={()=>{onNewClient(q.replace(/[.\-\/]/g,""),selected?.rfData||null);onCancel();}} style={{flex:1,background:S.sol.acc,border:"none",fontWeight:600}}>Cadastrar Novo</button></div></>}
   </div></div>);}
 
 // v69: alerta de pendências ao abrir a visita
 function PendenciasAlerta({dados,onClose}){
-  return(<div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:60,padding:16}}>
-      <div onClick={e=>e.stopPropagation()} style={{background:S.cardSolid,borderRadius:16,padding:"1.25rem",width:"100%",maxWidth:440,border:`1px solid ${S.gold}66`,maxHeight:"85vh",overflowY:"auto"}}>
-        <p style={{fontWeight:800,fontSize:16,margin:"0 0 2px",color:S.txt}}>📌 Pendências neste cliente</p>
+  return(<div className="jc-ov" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:60,padding:16}}>
+      <div className="jc-sheet" onClick={e=>e.stopPropagation()} style={{background:S.cardSolid,borderRadius:4,padding:"1.25rem",width:"100%",maxWidth:440,border:`1px solid ${S.gold}66`,maxHeight:"85vh",overflowY:"auto"}}>
+        <p style={{fontWeight:800,fontSize:16,margin:"0 0 2px",color:S.txt}}>Pendências neste cliente</p>
         <p style={{fontSize:12,color:S.ts,margin:"0 0 12px"}}>{dados.org} — antes de começar o atendimento:</p>
-        {dados.itens.map(x=><div key={x.id} style={{padding:"9px 11px",background:S.gold+"14",border:`1px solid ${S.gold}44`,borderRadius:10,marginBottom:7}}>
+        {dados.itens.map(x=><div key={x.id} style={{padding:"9px 11px",background:S.gold+"14",border:`1px solid ${S.gold}44`,borderRadius:4,marginBottom:7}}>
           <p style={{fontSize:13.5,fontWeight:700,color:S.txt,margin:0}}>{x.txt}</p>
           <p style={{fontSize:11,color:S.ts,margin:"3px 0 0"}}>{x.proxima?"Para esta visita":`Tarefa${x.due_em?` · prazo ${fD1(x.due_em)}`:""}`} · registrada por {x.user_nome||"—"} em {fD1(x.criado_em)}</p>
         </div>)}
         <p style={{fontSize:11,color:S.ts,margin:"8px 0 12px"}}>No check-out você marca o que foi resolvido.</p>
-        <button onClick={onClose} style={{width:"100%",padding:"11px",fontSize:14,fontWeight:700,background:S.pri,border:"none",color:"#fff",borderRadius:10}}>Entendi</button>
+        <button onClick={onClose} style={{width:"100%",padding:"11px",fontSize:14,fontWeight:700,background:S.sol.pri,border:"none",color:"#fff",borderRadius:4}}>Entendi</button>
       </div></div>);
 }
 export { LB, Login, OrgCard, Banner, NoteModal, PendenciasAlerta, NewClientModal, CARGOS, PeopleModal, PRODS, EditModal, HotelGeoInput, JourneyModal, DayEndModal, DivergentModal, BaseEditInline, ProgressBar, SearchOrAddModal };
@@ -857,17 +886,17 @@ export function ColunasMenu({ cols, ocultas, setOcultas, nomeW, setNomeW, quebra
   const [aberto, setAberto] = useState(false); const bt = useRef(null), pn = useRef(null); const [r, setR] = useState(null);
   useEffect(() => { if (!aberto) return; const f = e => { if (pn.current?.contains(e.target) || bt.current?.contains(e.target)) return; setAberto(false); }; document.addEventListener("mousedown", f); document.addEventListener("touchstart", f); return () => { document.removeEventListener("mousedown", f); document.removeEventListener("touchstart", f); }; }, [aberto]);
   const abrir = () => { const b = bt.current?.getBoundingClientRect(); setR(b); setAberto(v => !v); };
-  const W = 250; const chip = on => ({ flex: 1, padding: "6px 4px", fontSize: 12, borderRadius: 7, border: `1px solid ${on ? S.pri : S.inpBdr}`, background: on ? S.pri + "1c" : S.inp, color: on ? S.pl : S.ts, fontWeight: on ? 700 : 500, cursor: "pointer" });
+  const W = 250; const chip = on => ({ flex: 1, padding: "6px 4px", fontSize: 12, borderRadius: 4, border: `1px solid ${on ? S.pri : S.inpBdr}`, background: on ? S.pri + "1c" : S.inp, color: on ? S.pl : S.ts, fontWeight: on ? 700 : 500, cursor: "pointer" });
   return (<>
-    <button ref={bt} onClick={abrir} aria-expanded={aberto} title={`Ocultar colunas e largura do ${nomeRot}`} style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 11px", fontSize: 12, fontWeight: 600, borderRadius: 10, border: `1px solid ${ocultas.length ? S.pri : S.inpBdr}`, background: ocultas.length ? S.pri + "18" : "transparent", color: ocultas.length ? S.pl : S.t2, cursor: "pointer", whiteSpace: "nowrap" }}><SlidersHorizontal size={14} /> Colunas{ocultas.length ? ` · ${ocultas.length} oculta${ocultas.length > 1 ? "s" : ""}` : ""}</button>
-    {aberto && r && createPortal(<div ref={pn} style={{ position: "fixed", top: Math.min(r.bottom + 6, window.innerHeight - 440), left: Math.max(8, Math.min(r.right - W, window.innerWidth - W - 8)), width: W, zIndex: 9999, background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 12, boxShadow: "0 16px 40px rgba(0,0,0,.4)", padding: 12, maxHeight: "calc(100vh - 16px)", overflowY: "auto" }}>
+    <button ref={bt} onClick={abrir} aria-expanded={aberto} title={`Ocultar colunas e largura do ${nomeRot}`} style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 11px", fontSize: 12, fontWeight: 600, borderRadius: 4, border: `1px solid ${ocultas.length ? S.pri : S.inpBdr}`, background: ocultas.length ? S.pri + "18" : "transparent", color: ocultas.length ? S.pl : S.t2, cursor: "pointer", whiteSpace: "nowrap" }}><SlidersHorizontal size={14} /> Colunas{ocultas.length ? ` · ${ocultas.length} oculta${ocultas.length > 1 ? "s" : ""}` : ""}</button>
+    {aberto && r && createPortal(<div ref={pn} style={{ position: "fixed", top: Math.min(r.bottom + 6, window.innerHeight - 440), left: Math.max(8, Math.min(r.right - W, window.innerWidth - W - 8)), width: W, zIndex: 9999, background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, boxShadow: "var(--shadow-dropdown)", padding: 12, maxHeight: "calc(100vh - 16px)", overflowY: "auto" }}>
       <p style={{ margin: "0 0 6px", fontSize: 11.5, fontWeight: 700, color: S.ts }}>Largura do {nomeRot}</p>
       <div style={{ display: "flex", gap: 5, marginBottom: 6 }}>{NOME_W.map(([l, w]) => <button key={l} onClick={() => setNomeW(w)} style={chip(nomeW === w)}>{l}</button>)}</div>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: S.t2, padding: "4px 0 10px", cursor: "pointer" }}><input type="checkbox" checked={quebra} onChange={e => setQuebra(e.target.checked)} style={{ width: 15, height: 15 }} /> {nomeRot === "nome" ? "Nome" : nomeRot[0].toUpperCase() + nomeRot.slice(1)} inteiro (quebra em linhas)</label>
       <p style={{ margin: "0 0 4px", fontSize: 11.5, fontWeight: 700, color: S.ts, borderTop: `1px solid ${S.brd}`, paddingTop: 10 }}>Colunas visíveis</p>
       {cols.map(([k, l]) => <label key={k} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: S.txt, padding: "5px 0", cursor: "pointer" }}><input type="checkbox" checked={!ocultas.includes(k)} onChange={() => setOcultas(o => o.includes(k) ? o.filter(x => x !== k) : [...o, k])} style={{ width: 15, height: 15 }} />{l}</label>)}
-      <button onClick={onRestaurar} style={{ marginTop: 8, width: "100%", padding: "7px", fontSize: 12, borderRadius: 8, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.ts, cursor: "pointer" }}>Restaurar padrão</button>
-      <p style={{ margin: "8px 0 0", fontSize: 10.5, color: S.td }}>Dica: arraste a borda direita de qualquer cabeçalho para ajustar a largura daquela coluna; duplo clique na borda volta ao automático.{nLarg ? ` (${nLarg} coluna(s) com largura ajustada)` : ""}</p>
+      <button onClick={onRestaurar} style={{ marginTop: 8, width: "100%", padding: "7px", fontSize: 12, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.ts, cursor: "pointer" }}>Restaurar padrão</button>
+      <p style={{ margin: "8px 0 0", fontSize: 11, color: S.td }}>Dica: arraste a borda direita de qualquer cabeçalho para ajustar a largura daquela coluna; duplo clique na borda volta ao automático.{nLarg ? ` (${nLarg} coluna(s) com largura ajustada)` : ""}</p>
     </div>, document.body)}
   </>);
 }
@@ -882,8 +911,8 @@ export function ColFiltro({ rot, opcoes, vals, set }) {
   const lk = { background: "transparent", border: "none", padding: 0, fontSize: 12, fontWeight: 600, cursor: "pointer" };
   return (<>
     <button ref={bt} onClick={e => { e.stopPropagation(); setR(bt.current.getBoundingClientRect()); setAb(a => !a); setQ(""); }} title={on ? `Filtro: ${vals.join(", ")}` : `Filtrar ${rot}`} aria-label={`Filtrar ${rot}`} aria-expanded={ab}
-      style={{ marginLeft: 5, padding: "2px 3px", border: "none", background: on ? S.pri : "transparent", borderRadius: 5, cursor: "pointer", verticalAlign: "middle", display: "inline-flex", position: "relative", zIndex: 3 }}><ListFilter size={13} color={on ? "#fff" : S.td} /></button>
-    {ab && r && createPortal(<div ref={pn} onClick={e => e.stopPropagation()} role="dialog" aria-label={`Filtro ${rot}`} style={{ position: "fixed", top: Math.min(r.bottom + 6, window.innerHeight - 400), left: Math.max(8, Math.min(r.left - 12, window.innerWidth - W - 8)), width: W, zIndex: 9999, background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 12, boxShadow: "0 16px 40px rgba(0,0,0,.4)", padding: 10, fontWeight: 400, textAlign: "left", whiteSpace: "normal" }}>
+      style={{ marginLeft: 5, padding: "2px 3px", border: "none", background: on ? S.pri : "transparent", borderRadius: 4, cursor: "pointer", verticalAlign: "middle", display: "inline-flex", position: "relative", zIndex: 3 }}><ListFilter size={13} color={on ? "#fff" : S.td} /></button>
+    {ab && r && createPortal(<div ref={pn} onClick={e => e.stopPropagation()} role="dialog" aria-label={`Filtro ${rot}`} style={{ position: "fixed", top: Math.min(r.bottom + 6, window.innerHeight - 400), left: Math.max(8, Math.min(r.left - 12, window.innerWidth - W - 8)), width: W, zIndex: 9999, background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, boxShadow: "var(--shadow-dropdown)", padding: 10, fontWeight: 400, textAlign: "left", whiteSpace: "normal" }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}><b style={{ flex: 1, fontSize: 12.5, color: S.txt }}>{rot}</b>{on && <span style={{ fontSize: 11, color: S.pl }}>{vals.length} marcado(s)</span>}</div>
       {opcoes.length > 8 && <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar…" style={{ width: "100%", boxSizing: "border-box", height: 32, fontSize: 12.5, marginBottom: 6 }} />}
       <div style={{ display: "flex", gap: 12, marginBottom: 6 }}>

@@ -12,8 +12,8 @@ export const AGENTE = "Agente IA (WhatsApp)";
 // CT carregados pelo histórico de vendas (o agente atualiza todo dia 1º)
 export const CARGA = "carga-historico";
 export const PARA_TRANSMITIR = "PV TRANSFORMAR";
-const icone = e => e.user_nome === AGENTE ? "🤖" : e.origem === CARGA ? "📊" : null;
-const quem = e => e.user_nome === AGENTE ? "🤖 colocada pelo Agente IA (WhatsApp)" : e.origem === CARGA ? "📊 carga automática (vendas 12 meses)" : `colocada por ${e.user_nome || "—"}`;
+const icone = e => e.user_nome === AGENTE ? "IA" : e.origem === CARGA ? "auto" : null;
+const quem = e => e.user_nome === AGENTE ? "colocada pelo Agente IA (WhatsApp)" : e.origem === CARGA ? "carga automática (vendas 12 meses)" : `colocada por ${e.user_nome || "—"}`;
 async function etq(token, path, body) {
   const r = await fetch(API + path, { method: body ? "POST" : "GET", cache: "no-store", headers: { "X-Session": token, "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const d = await r.json().catch(() => ({}));
@@ -31,7 +31,7 @@ export const quandoCba = iso => { if (!iso) return ""; const d = new Date(String
 
 export function EtqChip({ e, small }) {
   const cor = e.cor || corEtiqueta(e.etiqueta);
-  return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: small ? "1px 7px" : "2px 8px", borderRadius: 999, fontSize: small ? 10.5 : 11.5, fontWeight: 700, color: cor, background: cor + "22", border: `1px solid ${cor}66`, whiteSpace: "nowrap" }}>{icone(e)}{e.etiqueta}</span>;
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: small ? "1px 7px" : "2px 8px", borderRadius: 4, fontSize: small ? 10.5 : 11.5, fontWeight: 700, color: cor, background: cor + "22", border: `1px solid ${cor}66`, whiteSpace: "nowrap" }}>{icone(e) && <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase", opacity: .8 }}>{icone(e)}</span>}{e.etiqueta}</span>;
 }
 // chips clicáveis: tocar mostra quem colocou, quando e a obs
 export function EtqChips({ lista, small }) {
@@ -60,8 +60,8 @@ export function EtqModal({ token, contato, ativas, onFechar, onMudou }) {
     catch (e) { setErr("Não foi possível gravar: " + e.message); }
     setLo("");
   };
-  return createPortal(<div onMouseDown={e => { if (e.target === e.currentTarget && !lo) onFechar(); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
-    <div role="dialog" aria-label={`Etiquetas de ${contato.nome}`} style={{ width: "100%", maxWidth: 420, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 16, padding: 16, boxShadow: "0 18px 50px rgba(0,0,0,.45)" }}>
+  return createPortal(<div className="jc-ov" onMouseDown={e => { if (e.target === e.currentTarget && !lo) onFechar(); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+    <div className="jc-sheet" role="dialog" aria-label={`Etiquetas de ${contato.nome}`} style={{ width: "100%", maxWidth: 420, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
         <Tag size={18} color={S.pl} style={{ marginTop: 2 }} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: S.txt }}>Etiquetas · {contato.nome}</span>
         <button onClick={onFechar} disabled={!!lo} aria-label="Fechar" style={{ padding: 6, border: "none", display: "flex", background: "transparent" }}><X size={17} color={S.ts} /></button>
@@ -70,16 +70,16 @@ export function EtqModal({ token, contato, ativas, onFechar, onMudou }) {
       {!cat.length && <p style={{ fontSize: 12.5, color: S.ts }}>Nenhuma etiqueta ativa no catálogo (Configurações › Cadastros › Etiquetas).</p>}
       <div style={{ display: "grid", gap: 6 }}>
         {cat.map(c => { const m = on(c.nome); const e = atuais.find(x => x.etiqueta === c.nome);
-          return <label key={c.nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, border: `1px solid ${m ? c.cor + "88" : S.inpBdr}`, background: m ? c.cor + "18" : "transparent", cursor: lo ? "wait" : "pointer" }}>
+          return <label key={c.nome} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 4, border: `1px solid ${m ? c.cor + "88" : S.inpBdr}`, background: m ? c.cor + "18" : "transparent", cursor: lo ? "wait" : "pointer" }}>
             <input type="checkbox" checked={m} disabled={!!lo} onChange={() => tog(c.nome)} style={{ width: 17, height: 17, accentColor: c.cor }} />
-            <span style={{ width: 10, height: 10, borderRadius: 5, background: c.cor, flexShrink: 0 }} />
+            <span style={{ width: 10, height: 10, borderRadius: 4, background: c.cor, flexShrink: 0 }} />
             <span style={{ flex: 1, fontSize: 13.5, fontWeight: m ? 700 : 500, color: S.txt }}>{c.nome}</span>
-            {lo === c.nome ? <span style={{ fontSize: 11, color: S.ts }}>gravando…</span> : e ? <span style={{ fontSize: 10.5, color: S.ts, textAlign: "right" }}>{e.user_nome === AGENTE ? "🤖 Agente" : e.origem === CARGA ? "📊 Carga" : (e.user_nome || "").split(" ")[0]}<br />{quandoCba(e.criado_em).slice(0, 10)}</span> : null}
+            {lo === c.nome ? <span style={{ fontSize: 11, color: S.ts }}>gravando…</span> : e ? <span style={{ fontSize: 11, color: S.ts, textAlign: "right" }}>{e.user_nome === AGENTE ? "Agente" : e.origem === CARGA ? "Carga" : (e.user_nome || "").split(" ")[0]}<br />{quandoCba(e.criado_em).slice(0, 10)}</span> : null}
           </label>; })}
       </div>
       {err && <p role="alert" style={{ margin: "10px 0 0", fontSize: 12.5, color: S.dng }}>{err}</p>}
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
-        <button onClick={onFechar} disabled={!!lo} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 700, borderRadius: 10, border: "none", background: S.pri, color: "#fff", cursor: "pointer" }}>Pronto</button>
+        <button onClick={onFechar} disabled={!!lo} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 700, borderRadius: 4, border: "none", background: S.sol.pri, color: "#fff", cursor: "pointer" }}>Pronto</button>
       </div>
     </div>
   </div>, document.body);

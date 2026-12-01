@@ -171,12 +171,12 @@ export function CartaoSugestao({ sug, onCheckin, onCheckout, onDispensar, ldId }
   if (!sug) return null;
   const cidade = o => o?.addr?.city_name || o?.addr?.city || o?.city || "";
   const nome = o => o?.nickname || o?.name || "Cliente";
-  const btn = (cor, cheio) => ({ padding: "9px 14px", fontSize: 13, fontWeight: 700, borderRadius: 10, cursor: "pointer", border: `1px solid ${cor}`, background: cheio ? cor : "transparent", color: cheio ? "#fff" : cor, minHeight: 40 });
-  const caixa = { position: "sticky", top: 0, zIndex: 30, background: "var(--card-solid, #162236)", border: `1.5px solid ${S.ok}`, borderRadius: 14, padding: "12px 14px", marginBottom: 10, boxShadow: "0 6px 18px rgba(0,0,0,.25)" };
+  const btn = (cor, cheio) => ({ padding: "9px 14px", fontSize: 13, fontWeight: 700, borderRadius: 4, cursor: "pointer", border: `1px solid ${cor}`, background: cheio ? cor : "transparent", color: cheio ? "#fff" : cor, minHeight: 40 });
+  const caixa = { position: "sticky", top: 0, zIndex: 30, background: "var(--card-solid, #162236)", border: `1.5px solid ${S.ok}`, borderRadius: 4, padding: "12px 14px", marginBottom: 10, boxShadow: "var(--shadow-dropdown)" };
   if (sug.tipo === "out") {
     return (
       <div role="status" aria-live="polite" data-sugestao="checkout" style={{ ...caixa, borderColor: S.gold }}>
-        <p style={{ margin: "0 0 4px", fontSize: 14, color: S.txt }}>📍 Você saiu do <b>{nome(sug.org)}</b>{cidade(sug.org) ? ` (${cidade(sug.org)})` : ""}. Fazer check-out?</p>
+        <p style={{ margin: "0 0 4px", fontSize: 14, color: S.txt }}>Você saiu do <b>{nome(sug.org)}</b>{cidade(sug.org) ? ` (${cidade(sug.org)})` : ""}. Fazer check-out?</p>
         <p style={{ margin: "0 0 10px", fontSize: 12, color: S.ts }}>Está a {fmtDist(sug.dist)} do cliente.</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={() => onCheckout(sug.org)} style={btn(S.gold, true)}>Fazer check-out</button>
@@ -189,7 +189,7 @@ export function CartaoSugestao({ sug, onCheckin, onCheckout, onDispensar, ldId }
   return (
     <div role="status" aria-live="polite" data-sugestao="checkin" style={caixa}>
       <p style={{ margin: "0 0 8px", fontSize: 14, color: S.txt }}>
-        📍 {um ? <>Você chegou no <b>{nome(sug.itens[0].org)}</b>{cidade(sug.itens[0].org) ? ` (${cidade(sug.itens[0].org)})` : ""}, a {fmtDist(sug.itens[0].dist)}. Fazer check-in?</> : <>Você está perto de {sug.itens.length} clientes. Em qual vai fazer check-in?</>}
+        {um ? <>Você chegou no <b>{nome(sug.itens[0].org)}</b>{cidade(sug.itens[0].org) ? ` (${cidade(sug.itens[0].org)})` : ""}, a {fmtDist(sug.itens[0].dist)}. Fazer check-in?</> : <>Você está perto de {sug.itens.length} clientes. Em qual vai fazer check-in?</>}
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {sug.itens.map(i => (
@@ -206,10 +206,10 @@ export function CartaoSugestao({ sug, onCheckin, onCheckout, onDispensar, ldId }
 // interruptor de Configurações (salvo por usuário neste aparelho)
 export function InterruptorSugestao({ user, valor, onChange }) {
   return (
-    <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
+    <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", minHeight: 44 }}>
       <input type="checkbox" role="switch" checked={valor} aria-checked={valor} onChange={e => { sS(chaveSugCheckin(user), e.target.checked); onChange(e.target.checked); }} style={{ width: 20, height: 20, accentColor: S.ok }} />
       <span>
-        <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: S.txt }}>📍 Sugerir check-in ao chegar no cliente</span>
+        <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: S.txt }}>Sugerir check-in ao chegar no cliente</span>
         <span style={{ display: "block", fontSize: 11.5, color: S.td, marginTop: 2 }}>Com o app aberto, seg–sáb das 7h às 19h. Só sugere: você confirma. O trajeto não é gravado.</span>
       </span>
     </label>

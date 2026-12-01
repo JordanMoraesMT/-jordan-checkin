@@ -1,16 +1,17 @@
 // TeamCheck — Gestão de catálogos (admin): usuários, segmentos, status de clientes, indústrias
 import { useState, useEffect, useMemo } from "react";
 import { S, cfgApi, API } from "../lib";
+import { Pencil, Trash2, Power, RotateCcw } from "lucide-react";
 
 const TIPOS = [
-  { id: "usuario",   l: "Usuários",   emo: "👤", temEmail: true,  temCor: false },
-  { id: "segmento",  l: "Segmentos",  emo: "🏷️", temEmail: false, temCor: false },
-  { id: "status",    l: "Status de clientes", emo: "🔖", temEmail: false, temCor: true },
-  { id: "industria", l: "Indústrias", emo: "🏭", temEmail: false, temCor: true },
-  { id: "cargo",     l: "Cargos",     emo: "💼", temEmail: false, temCor: false },
-  { id: "canal",     l: "Canais",     emo: "🛒", temEmail: false, temCor: false },
-  { id: "cargo_industria", l: "Cargos da indústria", emo: "🏭", temEmail: false, temCor: false },
-  { id: "etiqueta",  l: "Etiquetas",  emo: "🔖", temEmail: false, temCor: true }, // v118: etiquetas das pessoas (as mesmas do agente de WhatsApp)
+  { id: "usuario",   l: "Usuários",   emo: "", temEmail: true,  temCor: false },
+  { id: "segmento",  l: "Segmentos",  emo: "", temEmail: false, temCor: false },
+  { id: "status",    l: "Status de clientes", emo: "", temEmail: false, temCor: true },
+  { id: "industria", l: "Indústrias", emo: "", temEmail: false, temCor: true },
+  { id: "cargo",     l: "Cargos",     emo: "", temEmail: false, temCor: false },
+  { id: "canal",     l: "Canais",     emo: "", temEmail: false, temCor: false },
+  { id: "cargo_industria", l: "Cargos da indústria", emo: "", temEmail: false, temCor: false },
+  { id: "etiqueta",  l: "Etiquetas",  emo: "", temEmail: false, temCor: true }, // v118: etiquetas das pessoas (as mesmas do agente de WhatsApp)
 ];
 const PALETA = ["#0AAEE8","#12C265","#8B5CF6","#06B6D4","#FFB020","#FF4D8D","#FB4B3A","#06C281","#2A9D8F","#C8964E","#9B5DE5","#8899AB"];
 
@@ -119,15 +120,15 @@ function ConfigCatalogos({ token }) {
           </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={carregar} disabled={lo} style={{ width: 38, height: 38, borderRadius: 9, border: `1px solid ${S.inpBdr}`, background: S.inp, fontSize: 14, padding: 0 }}>{lo ? "…" : "🔄"}</button>
-          <button onClick={abrirNovo} style={{ display: "flex", alignItems: "center", gap: 7, background: "var(--chrome)", color: "#fff", border: "none", borderRadius: 8, padding: "9px 16px", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>+ Adicionar</button>
+          <button onClick={carregar} disabled={lo} style={{ width: 38, height: 38, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, fontSize: 14, padding: 0 }}>{lo ? "…" : ""}</button>
+          <button onClick={abrirNovo} style={{ display: "flex", alignItems: "center", gap: 7, background: "var(--chrome)", color: "#fff", border: "none", borderRadius: 4, padding: "9px 16px", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>+ Adicionar</button>
         </div>
       </div>
 
       {/* Abas dos tipos (segmentado padrão) */}
-      <div style={{ display: "flex", gap: 5, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: 11, padding: 4, marginBottom: 16, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 5, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: 4, padding: 4, marginBottom: 16, flexWrap: "wrap" }}>
         {TIPOS.map(t => (
-          <button key={t.id} onClick={() => { setTab(t.id); setNovo(false); }} style={{ flex: "1 1 120px", textAlign: "center", padding: "9px 6px", borderRadius: 8, fontSize: 13, fontWeight: tab === t.id ? 600 : 500, background: tab === t.id ? "var(--card-solid)" : "transparent", color: tab === t.id ? S.pl : S.ts, boxShadow: tab === t.id ? "0 1px 2px rgba(3,73,100,.14)" : "none", border: "none", cursor: "pointer" }}>
+          <button key={t.id} onClick={() => { setTab(t.id); setNovo(false); }} style={{ flex: "1 1 120px", textAlign: "center", padding: "9px 6px", borderRadius: 4, fontSize: 13, fontWeight: tab === t.id ? 600 : 500, background: tab === t.id ? "var(--card-solid)" : "transparent", color: tab === t.id ? S.pl : S.ts, boxShadow: "none", border: "none", cursor: "pointer" }}>
             {t.emo} {t.l}
           </button>
         ))}
@@ -135,7 +136,7 @@ function ConfigCatalogos({ token }) {
 
       {/* Formulário novo/editar */}
       {novo && (
-        <div style={{ background: S.card, border: `1px solid ${S.pri}55`, borderRadius: 14, padding: "16px 18px", marginBottom: 16 }}>
+        <div style={{ background: S.card, border: `1px solid ${S.pri}55`, borderRadius: 4, padding: "16px 18px", marginBottom: 16 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: S.txt, marginBottom: 12 }}>{edit ? "Editar" : "Novo"} — {meta.l.replace(/s$/, "")}</div>
           <div style={{ display: "grid", gridTemplateColumns: meta.temEmail ? "1fr 1fr" : "1fr", gap: 12 }}>
             <div>
@@ -160,14 +161,14 @@ function ConfigCatalogos({ token }) {
               <label style={{ fontSize: 11, color: S.ts, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".05em" }}>Cor</label>
               <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
                 {PALETA.map(c => (
-                  <button key={c} onClick={() => setForm(f => ({ ...f, cor: c }))} style={{ width: 30, height: 30, borderRadius: 8, background: c, border: form.cor === c ? "3px solid var(--t1)" : `1px solid ${S.brd}`, cursor: "pointer", padding: 0 }} />
+                  <button key={c} onClick={() => setForm(f => ({ ...f, cor: c }))} style={{ width: 30, height: 30, borderRadius: 4, background: c, border: form.cor === c ? "3px solid var(--t1)" : `1px solid ${S.brd}`, cursor: "pointer", padding: 0 }} />
                 ))}
               </div>
             </div>
           )}
           <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-            <button onClick={() => { setNovo(false); setEdit(null); }} style={{ flex: 1, padding: 10, borderRadius: 8, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.t2, fontSize: 13 }}>Cancelar</button>
-            <button onClick={salvar} style={{ flex: 2, padding: 10, borderRadius: 8, border: "none", background: S.acc, color: "#fff", fontSize: 13, fontWeight: 600 }}>{edit ? "Salvar alterações" : "Adicionar"}</button>
+            <button onClick={() => { setNovo(false); setEdit(null); }} style={{ flex: 1, padding: 10, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.t2, fontSize: 13 }}>Cancelar</button>
+            <button onClick={salvar} style={{ flex: 2, padding: 10, borderRadius: 4, border: "none", background: S.sol.acc, color: "#fff", fontSize: 13, fontWeight: 600 }}>{edit ? "Salvar alterações" : "Adicionar"}</button>
           </div>
         </div>
       )}
@@ -179,22 +180,22 @@ function ConfigCatalogos({ token }) {
         {doTipo.map(it => {
           let ex = {}; try { ex = it.extra ? JSON.parse(it.extra) : {}; } catch {}
           return (
-            <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 12, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 12, padding: "12px 16px", opacity: it.ativo ? 1 : 0.5 }}>
+            <div key={it.id} style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 16px", opacity: it.ativo ? 1 : 0.5 }}>
               {meta.temCor && <span style={{ width: 14, height: 14, borderRadius: 4, background: it.cor || S.td, flexShrink: 0 }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: S.txt, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   {it.nome}
-                  {ex.admin ? <span style={{ fontSize: 9, padding: "2px 6px", borderRadius: 5, background: S.gold + "33", color: S.gold, fontWeight: 700 }}>ADMIN</span> : null}
-                  {!it.ativo && <span style={{ fontSize: 9, padding: "2px 6px", borderRadius: 5, background: S.td + "33", color: S.td, fontWeight: 700 }}>INATIVO</span>}
+                  {ex.admin ? <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 4, background: S.gold + "33", color: S.gold, fontWeight: 700 }}>ADMIN</span> : null}
+                  {!it.ativo && <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 4, background: "#8BA3B5" + "33", color: S.td, fontWeight: 700 }}>INATIVO</span>}
                 </div>
                 <div style={{ fontSize: 11.5, color: S.td, marginTop: 2 }}>
                   {ex.email ? ex.email + " · " : ""}{it.agendor_id ? `ID origem #${it.agendor_id}` : "cadastro próprio"}
                 </div>
               </div>
-              {meta.temEmail && <button onClick={() => convidar(it)} disabled={convLo === it.id} title="Enviar convite de acesso por e-mail" style={{ height: 32, borderRadius: 8, border: `1px solid ${S.acc}55`, background: S.inp, color: S.acc, cursor: "pointer", fontSize: 12, fontWeight: 600, padding: "0 10px" }}>{convLo === it.id ? "..." : "✉️ Convidar"}</button>}
-              <button onClick={() => abrirEdit(it)} title="Editar" style={{ width: 32, height: 32, borderRadius: 8, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", fontSize: 13, padding: 0 }}>✏️</button>
-              <button onClick={() => alternarAtivo(it)} title={it.ativo ? "Desativar" : "Reativar"} style={{ width: 32, height: 32, borderRadius: 8, border: `1px solid ${it.ativo ? S.dng : S.acc}55`, background: S.inp, color: it.ativo ? S.dng : S.acc, cursor: "pointer", fontSize: 14, padding: 0 }}>{it.ativo ? "⏻" : "↻"}</button>
-              <button onClick={() => { setDelIt(it); setDelTxt(""); setDelAcesso(false); }} title="Excluir de vez" style={{ width: 32, height: 32, borderRadius: 8, border: `1px solid ${S.dng}55`, background: S.dng + "12", color: S.dng, cursor: "pointer", fontSize: 13, padding: 0 }}>🗑️</button>
+              {meta.temEmail && <button onClick={() => convidar(it)} disabled={convLo === it.id} title="Enviar convite de acesso por e-mail" style={{ height: 32, borderRadius: 4, border: `1px solid ${S.acc}55`, background: S.inp, color: S.acc, cursor: "pointer", fontSize: 12, fontWeight: 600, padding: "0 10px" }}>{convLo === it.id ? "..." : "Convidar"}</button>}
+              <button onClick={() => abrirEdit(it)} title="Editar" style={{ width: 32, height: 32, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", fontSize: 13, padding: 0 }}><Pencil size={15} strokeWidth={1.8}/></button>
+              <button onClick={() => alternarAtivo(it)} title={it.ativo ? "Desativar" : "Reativar"} style={{ width: 32, height: 32, borderRadius: 4, border: `1px solid ${it.ativo ? S.dng : S.acc}55`, background: S.inp, color: it.ativo ? S.dng : S.acc, cursor: "pointer", fontSize: 14, padding: 0 }}>{it.ativo ? <Power size={15} strokeWidth={1.8}/> : <RotateCcw size={15} strokeWidth={1.8}/>}</button>
+              <button onClick={() => { setDelIt(it); setDelTxt(""); setDelAcesso(false); }} title="Excluir de vez" style={{ width: 32, height: 32, borderRadius: 4, border: `1px solid ${S.dng}55`, background: S.dng + "12", color: S.dng, cursor: "pointer", fontSize: 13, padding: 0 }}><Trash2 size={15} strokeWidth={1.8}/></button>
             </div>
           );
         })}
@@ -202,15 +203,15 @@ function ConfigCatalogos({ token }) {
 
       {delIt && (() => { let ex = {}; try { ex = delIt.extra ? JSON.parse(delIt.extra) : {}; } catch {}
         return (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60, padding: 16 }}>
-          <div style={{ background: S.cardSolid, borderRadius: 16, padding: 22, width: "100%", maxWidth: 440, border: `1px solid ${S.dng}55` }}>
+        <div className="jc-ov" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60, padding: 16 }}>
+          <div className="jc-sheet" style={{ background: S.cardSolid, borderRadius: 4, padding: 22, width: "100%", maxWidth: 440, border: `1px solid ${S.dng}55` }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: S.dng, marginBottom: 6 }}>Excluir de vez?</div>
             <p style={{ fontSize: 13, color: S.txt, margin: "0 0 8px", lineHeight: 1.5 }}>
               Você vai apagar <b>{delIt.nome}</b> de <b>{meta.l}</b>. Isso <b>não tem volta</b>.
             </p>
             <p style={{ fontSize: 11.5, color: S.ts, margin: "0 0 12px", lineHeight: 1.5 }}>
               Se o item ainda estiver em uso por algum cliente, contato ou venda, a exclusão será recusada —
-              nesse caso use <b>⏻ Desativar</b>, que esconde das listas e preserva o histórico.
+              nesse caso use <b>Desativar</b>, que esconde das listas e preserva o histórico.
             </p>
             {meta.temEmail && ex.email && (
               <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, fontSize: 12.5, color: S.t2, cursor: "pointer" }}>
@@ -229,9 +230,9 @@ function ConfigCatalogos({ token }) {
 
       <p style={{ fontSize: 11, color: S.td, marginTop: 16, lineHeight: 1.6 }}>
         Estes cadastros vivem no banco do TeamCheck (D1) e são a base de catálogos do CRM.
-        <b> ⏻ Desativar</b> preserva o histórico (nada é apagado) e some das listas; <b>🗑️ Excluir</b> apaga de vez,
+        <b> Desativar</b> preserva o histórico (nada é apagado) e some das listas; <b>Excluir</b> apaga de vez,
         e só funciona se ninguém mais estiver usando o item. Itens com "ID origem #" vieram da importação inicial.
-        Em Usuários, o botão ✉️ Convidar cria o acesso de login e envia um e-mail com código para o próprio usuário definir a senha (vale por 48 horas). Empresas com segmento <b>Indústria</b> usam a lista <b>Cargos da indústria</b> — os cargos de PDV não aparecem para elas.
+        Em Usuários, o botão Convidar cria o acesso de login e envia um e-mail com código para o próprio usuário definir a senha (vale por 48 horas). Empresas com segmento <b>Indústria</b> usam a lista <b>Cargos da indústria</b> — os cargos de PDV não aparecem para elas.
       </p>
     </div>
   );

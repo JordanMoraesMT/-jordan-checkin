@@ -3,7 +3,7 @@
 // Vendedor vê a própria carteira SEM nenhum valor: só situação da visita e se vale investir uma nova visita.
 import { useState, useEffect, useMemo } from "react";
 import { ChevronDown, ChevronUp, Download, SlidersHorizontal, Search, X } from "lucide-react";
-import { S, USERS, API, DASH, todayLocal, csv, CC, CATS, CANAIS, sL, sS, marcaFora } from "../lib";
+import { S, parCor, USERS, API, DASH, todayLocal, csv, CC, CATS, CANAIS, sL, sS, marcaFora } from "../lib";
 import { SearchSelect, MultiSelect, DateField, Kpi, ColunasMenu, ColFiltro } from "../components";
 import { analisar, PREMISSAS_PADRAO, CONTAS, ROTULO_CONTA, tramTaxasInfo } from "../analiseVisitas.js";
 import { carregarBase, carregarPremissas, salvarPremissas, premissasPadrao } from "../analiseDados.js";
@@ -17,19 +17,19 @@ const dBR = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "�
 const dCurta = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "";
 const k14 = x => String(x || "").replace(/\D/g, "").padStart(14, "0");
 const mesMenos = (ym, n) => { const [y, m] = ym.split("-").map(Number); const t = y * 12 + (m - 1) - n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };
-const SIT = [["Em dia", S.ok], ["Visita atrasada", S.gold], ["Sem visita", S.dng]];
-const VER = [["Rentável visitar", S.ok], ["Aguardar", S.gold], ["Atender a distância", "#E28A5B"], ["Prospecção", "var(--t3)"]];
-const DIAG = [["Adequado", S.ok], ["Excesso de visitas", "#B5718E"], ["Visitas acima do retorno", S.gold], ["Retomar frequência", "#E28A5B"], ["Priorizar visita", S.dng], ["Prospectar / avaliar", "var(--t3)"]];
-const SAU = [["Saudável", S.ok], ["Atenção", S.gold], ["Não se paga", S.dng], ["Sem visita", "var(--t3)"]];
+const SIT = [parCor("Em dia", "ok"), parCor("Visita atrasada", "gold"), parCor("Sem visita", "dng")];
+const VER = [parCor("Rentável visitar", "ok"), parCor("Aguardar", "gold"), ["Atender a distância", "#E28A5B"], ["Prospecção", "var(--t3)"]];
+const DIAG = [parCor("Adequado", "ok"), ["Excesso de visitas", "#B5718E"], parCor("Visitas acima do retorno", "gold"), ["Retomar frequência", "#E28A5B"], parCor("Priorizar visita", "dng"), ["Prospectar / avaliar", "var(--t3)"]];
+const SAU = [parCor("Saudável", "ok"), parCor("Atenção", "gold"), parCor("Não se paga", "dng"), ["Sem visita", "var(--t3)"]];
 const corDe = (lista, v) => (lista.find(x => x[0] === v) || [null, S.ts])[1];
 // v114: faixas dos filtros de coluna (mesmo modelo da tela Empresas)
 const FAIXAS_D = ["Até 30 dias", "31 a 60 dias", "61 a 90 dias", "91 a 180 dias", "Mais de 180 dias", "Sem registro"];
 const faixaD = n => n == null ? "Sem registro" : n <= 30 ? "Até 30 dias" : n <= 60 ? "31 a 60 dias" : n <= 90 ? "61 a 90 dias" : n <= 180 ? "91 a 180 dias" : "Mais de 180 dias";
 const FX_VIS = ["Nenhuma", "1", "2 a 3", "4 a 6", "7 ou mais"];
 const fxVis = n => !n ? "Nenhuma" : n === 1 ? "1" : n <= 3 ? "2 a 3" : n <= 6 ? "4 a 6" : "7 ou mais";
-const FX_HR = ["Sem check-in", "Até 15 min", "15 a 30 min", "30 min a 1h", "1h a 2h", "Mais de 2h", "Visita acima de 4h ⚠", "Check-out esquecido"];
+const FX_HR = ["Sem check-in", "Até 15 min", "15 a 30 min", "30 min a 1h", "1h a 2h", "Mais de 2h", "Visita acima de 4h ", "Check-out esquecido"];
 const fxHr = x => { const out = []; if (!x.nReal) out.push("Sem check-in"); else { const m = x.emLoja * 60; out.push(m < 15 ? "Até 15 min" : m < 30 ? "15 a 30 min" : m < 60 ? "30 min a 1h" : m < 120 ? "1h a 2h" : "Mais de 2h"); }
-  if (x.longas > 0) out.push("Visita acima de 4h ⚠"); if (x.ultAtend?.esquecido) out.push("Check-out esquecido"); return out; };
+  if (x.longas > 0) out.push("Visita acima de 4h "); if (x.ultAtend?.esquecido) out.push("Check-out esquecido"); return out; };
 const FX_PM = ["Acima do ideal", "Até o ideal", "Sem visita"];
 const FX_VD = ["Com venda no período", "Sem venda no período"];
 // colunas que dá para ocultar (Cliente fica sempre) + largura padrão (px)
@@ -40,11 +40,11 @@ const arr = v => Array.isArray(v) ? v : [];
 
 function Quadro({ titulo, sub, itens, linhas, campo, ativos, onPick, extra }) {
   const tot = linhas.length || 1;
-  return (<section style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 10, padding: "12px 14px", flex: "1 1 260px", minWidth: 0 }}>
+  return (<section style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px", flex: "1 1 260px", minWidth: 0 }}>
     <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: S.txt }}>{titulo}</h3>
     {sub && <p style={{ margin: "2px 0 0", fontSize: 12, color: S.ts }}>{sub}</p>}
     <div style={{ marginTop: 6 }}>{itens.map(([l, c]) => { const n = linhas.filter(x => x[campo] === l).length; const on = (ativos || []).includes(l);
-      return (<button key={l} onClick={() => onPick(l)} aria-pressed={on} style={{ width: "100%", display: "grid", gridTemplateColumns: "10px minmax(0,1fr) auto auto", gap: 10, alignItems: "center", padding: "8px 6px", minHeight: 40, border: "none", borderRadius: 6, background: on ? S.cl : "transparent", textAlign: "left" }}>
+      return (<button key={l} onClick={() => onPick(l)} aria-pressed={on} style={{ width: "100%", display: "grid", gridTemplateColumns: "10px minmax(0,1fr) auto auto", gap: 10, alignItems: "center", padding: "8px 6px", minHeight: 44, border: "none", borderRadius: 4, background: on ? S.cl : "transparent", textAlign: "left" }}>
         <span style={{ width: 8, height: 8, borderRadius: 4, background: c }} />
         <span style={{ fontSize: 14, color: S.txt, fontWeight: on ? 600 : 400 }}>{l}</span>
         <span className="num" style={{ fontSize: 14, color: S.txt, fontWeight: 600 }}>{n}</span>
@@ -198,11 +198,11 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
     </div>
     {ld && <p style={{ fontSize: 13, color: S.ts, margin: "0 0 10px" }}>Carregando visitas e vendas…</p>}
     {!isAdmin && prem.fotoEm && <p className="num" style={{ fontSize: 12, color: S.ts, margin: "0 0 10px" }}>"Vale nova visita?" conforme o diagnóstico de {String(prem.fotoEm).slice(0, 10).split("-").reverse().join("/")}, com as suas visitas até hoje</p>}
-    {cargaAtrasada && <p style={{ fontSize: 13, color: S.gold, margin: "0 0 10px", padding: "8px 12px", border: `1px solid ${S.gold}55`, borderRadius: 8, background: S.gold + "12" }}>A carga mensal de vendas deste mês ainda não entrou — as vendas vão até {dBR(dataVendas)}. Atualize no Dashboard.</p>}
+    {cargaAtrasada && <p style={{ fontSize: 13, color: S.gold, margin: "0 0 10px", padding: "8px 12px", border: `1px solid ${S.gold}55`, borderRadius: 4, background: S.gold + "12" }}>A carga mensal de vendas deste mês ainda não entrou — as vendas vão até {dBR(dataVendas)}. Atualize no Dashboard.</p>}
     {!cargaAtrasada && dataVendas && isAdmin && <p className="num" style={{ fontSize: 12, color: S.ts, margin: "0 0 10px" }}>vendas até {dBR(dataVendas)} · próxima carga no dia 1º</p>}
     {erro && <p style={{ fontSize: 13, color: S.dng, margin: "0 0 10px" }}>{erro}</p>}
 
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 10, marginBottom: 14 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(160px,100%),1fr))", gap: 10, marginBottom: 14 }}>
       <Kpi k="Visitas realizadas" v={R.visitas} />
       <Kpi k="Dias em campo" v={R.diasCampo} />
       <Kpi k="Horas em campo" v={hm(R.horas)} />
@@ -210,30 +210,30 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
       <Kpi k="Rentável visitar agora" v={A.linhas.filter(x => x.veredito === "Rentável visitar").length} u="clientes" />
       {isAdmin && <Kpi k="Vendido no período" v={brl(R.vendido)} />}
       {isAdmin && <Kpi k="Faturamento 12m" v={brl(R.fat12m)} />}
-      {isAdmin && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 10, padding: "12px 14px" }}>
+      {isAdmin && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px" }}>
         <div style={{ fontSize: 12.5, color: S.t2, marginBottom: 6 }}>Valor da hora em campo</div>
         <div className="num" style={{ fontSize: 22, fontWeight: 600, color: S.txt, lineHeight: 1.1 }}>{A.valorHora ? brl(A.valorHora) : "—"}<span style={{ fontSize: 12, color: S.ts, fontWeight: 400 }}>/h</span></div>
         <div className="num" style={{ fontSize: 11.5, color: S.ts, marginTop: 3 }}>{A.pocaHora ? `pouca hora registrada · limite ${brl(A.limiteHora)}/h` : `limite rentável ${brl(A.limiteHora)}/h (${prem.limitePct}%)`}</div>
       </div>}
-      {isAdmin && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 10, padding: "12px 14px" }}>
+      {isAdmin && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px" }}>
         <div style={{ fontSize: 12.5, color: S.t2, marginBottom: 6 }}>Saúde da operação</div>
         <div style={{ fontSize: 20, fontWeight: 700, color: corDe(SAU, saudeGeral), lineHeight: 1.1 }}>{saudeGeral}</div>
         {R.indice != null && <div className="num" style={{ fontSize: 11.5, color: S.ts, marginTop: 3 }}>{n1(R.indice)}x o limite · horas até {dCurta(A.ateV)}</div>}
       </div>}
     </div>
 
-    <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 8, padding: "0 12px", height: 46, marginBottom: 10 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "0 12px", height: 46, marginBottom: 10 }}>
       <Search size={17} strokeWidth={1.8} color="var(--t3)" style={{ flexShrink: 0 }} />
       <input value={q} onChange={e => setQ(e.target.value)} placeholder="Cliente, CNPJ, bairro, cidade, segmento" aria-label="Buscar cliente" style={{ flex: 1, minWidth: 0, border: "none", background: "transparent", padding: 0, fontSize: 15 }} />
       {q && <button onClick={() => setQ("")} aria-label="Limpar busca" style={{ border: "none", padding: 4, color: S.ts, display: "flex" }}><X size={16} /></button>}
     </div>
     <div style={{ display: "flex", gap: 6, alignItems: "center", overflowX: "auto", paddingBottom: 2, marginBottom: filtAberto ? 10 : 12 }}>
-      <button onClick={() => setFiltAberto(v => !v)} aria-expanded={filtAberto} style={{ flexShrink: 0, height: 36, padding: "0 12px", borderRadius: 18, display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, border: `1px solid ${filtAberto || chips.length ? S.txt : S.inpBdr}`, background: filtAberto || chips.length ? S.txt : "transparent", color: filtAberto || chips.length ? S.bg : S.txt }}><SlidersHorizontal size={14} strokeWidth={2} />Filtros{chips.length ? ` · ${chips.length}` : ""}</button>
-      {chips.map(c => <button key={c.k} onClick={c.tira} title="Remover filtro" style={{ flexShrink: 0, height: 36, padding: "0 10px 0 12px", borderRadius: 18, display: "flex", alignItems: "center", gap: 6, fontSize: 13, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.txt, whiteSpace: "nowrap" }}>{c.l}<X size={12} strokeWidth={2.2} color="var(--t3)" /></button>)}
+      <button onClick={() => setFiltAberto(v => !v)} aria-expanded={filtAberto} style={{ flexShrink: 0, height: 36, padding: "0 12px", borderRadius: 4, display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, border: `1px solid ${filtAberto || chips.length ? S.txt : S.inpBdr}`, background: filtAberto || chips.length ? S.txt : "transparent", color: filtAberto || chips.length ? S.bg : S.txt }}><SlidersHorizontal size={14} strokeWidth={2} />Filtros{chips.length ? ` · ${chips.length}` : ""}</button>
+      {chips.map(c => <button key={c.k} onClick={c.tira} title="Remover filtro" style={{ flexShrink: 0, height: 36, padding: "0 10px 0 12px", borderRadius: 4, display: "flex", alignItems: "center", gap: 6, fontSize: 13, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.txt, whiteSpace: "nowrap" }}>{c.l}<X size={12} strokeWidth={2.2} color="var(--t3)" /></button>)}
       {(chips.length > 1 || q) && <button onClick={limparFiltros} style={{ flexShrink: 0, height: 36, padding: "0 8px", border: "none", background: "transparent", color: S.ts, fontSize: 13 }}>Limpar</button>}
     </div>
-    {filtAberto && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 10, padding: 12, marginBottom: 12, display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8 }}>
+    {filtAberto && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: 12, marginBottom: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(170px,100%),1fr))", gap: 8 }}>
         <MultiSelect values={fVer} onChange={setFVer} placeholder="Vale nova visita?" allLabel="Todos" options={VER.map(x => x[0])} />
         <MultiSelect values={fSit} onChange={setFSit} placeholder="Situação" allLabel="Todas" options={SIT.map(x => x[0])} />
         <MultiSelect values={fCid} onChange={setFCid} placeholder="Cidade" allLabel="Todas" options={cidadeOpts} />
@@ -253,7 +253,7 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
         <button onClick={limparFiltros} style={{ height: 40, padding: "0 14px", fontSize: 13.5, color: S.t2 }}>Limpar tudo</button>
-        <button onClick={() => setFiltAberto(false)} style={{ height: 40, padding: "0 18px", fontSize: 13.5, fontWeight: 600, background: S.pri, border: "none", color: "#fff" }}>Ver {linhasF.length} clientes</button>
+        <button onClick={() => setFiltAberto(false)} style={{ height: 40, padding: "0 18px", fontSize: 13.5, fontWeight: 600, background: S.sol.pri, border: "none", color: "#fff" }}>Ver {linhasF.length} clientes</button>
       </div>
     </div>}
     <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
@@ -271,7 +271,8 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
         <button onClick={exportar} style={{ height: 36, padding: "0 12px", fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}><Download size={14} />Exportar</button>
       </div>
     </div>
-    <div style={{ overflow: "auto", maxHeight: "70vh", border: `1px solid ${S.brd}`, borderRadius: 10, background: S.card, marginBottom: 16 }}>
+    <p className="jc-dica-rola">Deslize a tabela para o lado para ver todas as colunas →</p>
+    <div className="jc-rola-x" style={{ overflow: "auto", maxHeight: "70vh", border: `1px solid ${S.brd}`, borderRadius: 4, background: S.card, marginBottom: 16 }}>
       <table style={{ width: "100%", minWidth: larguraMin, borderCollapse: "collapse" }}>
         <thead><tr>
           {th("nome", "Cliente")}{V("vendedor") && th("vendedor", "Responsável")}{V("cidade") && th("cidade", "Cidade")}{V("cat") && th("cat", "Categoria · canal")}{V("veredito") && th("veredito", "Vale nova visita?")}{V("classe") && th("classe", "Classe")}{V("visitas") && th("visitas", "Visitas", 1)}{V("porMes") && th("porMes", "Por mês · ideal", 1)}{V("diasSem") && th("diasSem", "Última visita", 1)}{V("emLoja") && th("emLoja", "Horas no PDV", 1)}{V("situacao") && th("situacao", "Situação")}
@@ -289,10 +290,10 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
           {V("porMes") && <td style={{ ...tdn, color: x.porMes > x.ideal * prem.tolerancia ? S.gold : S.txt, ...wSt("porMes") }}>{n1(x.porMes)} · {x.ideal}</td>}
           {V("diasSem") && <td style={{ ...tdn, color: x.situacao === "Visita atrasada" ? S.gold : x.situacao === "Sem visita" ? S.dng : S.txt, ...wSt("diasSem") }}>{x.ultVis ? `${x.diasSem}d` : "nunca"}<div style={{ fontSize: 11, color: S.ts }}>{x.ultVis ? dBR(x.ultVis) : ""}</div></td>}
           {V("emLoja") && <td style={{ ...tdn, ...wSt("emLoja") }} title={`Tempo exato no PDV: soma de check-in → check-out de cada visita (${x.nReal} de ${x.visitas} com check-in).${x.longas ? ` ${x.longas} visita(s) com mais de 4h — conferir se o check-out não foi esquecido.` : ""} Com deslocamento (jornada repartida, base do valor da hora): ${hm(x.horas)}.`}>
-            {x.nReal ? tLoja(x.emLoja * 60) : "—"}{x.longas > 0 && <span style={{ color: S.gold }}> ⚠</span>}
-            {x.ultAtend && <span style={{ display: "block", fontSize: 10.5, color: S.ts, whiteSpace: "nowrap" }}>{x.ultAtend.min != null ? `últ. ${x.ultAtend.ci}→${x.ultAtend.co} · ${tLoja(x.ultAtend.min)}` : x.ultAtend.esquecido ? "últ. check-out esquecido (outro dia)" : "últ. sem check-in"}</span>}
-            {x.nReal > 0 && x.nReal < x.visitas && <span style={{ display: "block", fontSize: 10.5, color: S.td }}>{x.nReal}/{x.visitas} com check-in</span>}
-            {x.horas > 0 && <span style={{ display: "block", fontSize: 10.5, color: S.td }}>c/ desloc. {hm(x.horas)}</span>}</td>}
+            {x.nReal ? tLoja(x.emLoja * 60) : "—"}{x.longas > 0 && <span style={{ color: S.gold }}> !</span>}
+            {x.ultAtend && <span style={{ display: "block", fontSize: 11, color: S.ts, whiteSpace: "nowrap" }}>{x.ultAtend.min != null ? `últ. ${x.ultAtend.ci}→${x.ultAtend.co} · ${tLoja(x.ultAtend.min)}` : x.ultAtend.esquecido ? "últ. check-out esquecido (outro dia)" : "últ. sem check-in"}</span>}
+            {x.nReal > 0 && x.nReal < x.visitas && <span style={{ display: "block", fontSize: 11, color: S.td }}>{x.nReal}/{x.visitas} com check-in</span>}
+            {x.horas > 0 && <span style={{ display: "block", fontSize: 11, color: S.td }}>c/ desloc. {hm(x.horas)}</span>}</td>}
           {V("situacao") && <td style={{ ...td, color: corDe(SIT, x.situacao), whiteSpace: "nowrap", ...wSt("situacao") }}>{x.situacao}</td>}
           {V("diagnostico") && <td style={{ ...td, color: corDe(DIAG, x.diagnostico), ...wSt("diagnostico") }}>{x.diagnostico}</td>}
           {V("indice") && <td style={{ ...tdn, color: corDe(SAU, x.saude), ...wSt("indice") }}>{x.saude}{x.indice != null && <div style={{ fontSize: 11, color: S.ts }}>{n1(x.indice)}x</div>}</td>}
@@ -300,11 +301,12 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
           {V("fat12m") && <td style={{ ...tdn, ...wSt("fat12m") }}>{x.fat12m ? brl(x.fat12m) : "—"}<div style={{ fontSize: 11, color: S.ts }}>{x.ultCompra ? "últ. " + dBR(x.ultCompra) : ""}</div></td>}
         </tr>)}{!linhasF.length && <tr><td colSpan={20} style={{ ...td, color: S.ts, textAlign: "left", padding: "16px 12px" }}>Nenhum cliente com esses filtros. <button onClick={limparFiltros} style={{ border: "none", background: "transparent", padding: 0, color: S.pl, fontWeight: 600, fontSize: 13.5 }}>Limpar filtros</button></td></tr>}</tbody>
       </table>
-      {vcA < linhasF.length && <button onClick={() => setVcA(v => v + 80)} style={{ width: "100%", margin: "8px 0 0", padding: 12, fontSize: 13, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 10, color: S.pl, cursor: "pointer" }}>Ver mais {Math.min(80, linhasF.length - vcA)} de {linhasF.length - vcA}</button>}
+      {vcA < linhasF.length && <button onClick={() => setVcA(v => v + 80)} style={{ width: "100%", margin: "8px 0 0", padding: 12, fontSize: 13, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, color: S.pl, cursor: "pointer" }}>Ver mais {Math.min(80, linhasF.length - vcA)} de {linhasF.length - vcA}</button>}
     </div>
 
     <button onClick={() => setVerJornada(v => !v)} aria-expanded={verJornada} style={{ width: "100%", height: 44, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px", fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Jornada por dia ({A.dias.length} dias){verJornada ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button>
-    {verJornada && <div style={{ overflowX: "auto", border: `1px solid ${S.brd}`, borderRadius: 10, background: S.card, marginBottom: 16 }}>
+    {verJornada && <p className="jc-dica-rola">Deslize a tabela para o lado para ver todas as colunas →</p>}
+    {verJornada && <div className="jc-rola-x" style={{ overflowX: "auto", border: `1px solid ${S.brd}`, borderRadius: 4, background: S.card, marginBottom: 16 }}>
       <table style={{ width: "100%", minWidth: 640, borderCollapse: "collapse" }}>
         <thead><tr>{[...(sels.length > 1 ? ["Vendedor"] : []), "Data", "Dia", "Visitas", "Check-outs", "Início", "Fim", "Horas", "Km (est.)"].map((h, i) => <th key={h} style={{ padding: "9px 10px", fontSize: 12.5, fontWeight: 600, color: S.t2, textAlign: i > (sels.length > 1 ? 2 : 1) ? "right" : "left", borderBottom: `1px solid ${S.brd}` }}>{h}</th>)}</tr></thead>
         <tbody>{[...A.dias].reverse().map(d => <tr key={d.dia + (d.vendedor || "")} style={{ opacity: d.visitas ? 1 : 0.6 }}>
@@ -319,30 +321,30 @@ export function AnaliseTab({ token, allOrgs, rfv, user, isAdmin, onOpenFicha }) 
 
     {isAdmin && <>
       <button onClick={() => { setPremAberta(v => !v); setPremEd(prem); }} aria-expanded={premAberta} style={{ width: "100%", height: 44, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px", fontSize: 14, fontWeight: 600, marginBottom: 8 }}><span style={{ display: "flex", alignItems: "center", gap: 8 }}><SlidersHorizontal size={15} />Premissas (só admin)</span>{premAberta ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button>
-      {premAberta && <div style={{ border: `1px solid ${S.brd}`, borderRadius: 10, background: S.card, padding: 14, marginBottom: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+      {premAberta && <div style={{ border: `1px solid ${S.brd}`, borderRadius: 4, background: S.card, padding: 14, marginBottom: 16, display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
           <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 600, color: S.txt }}>Taxa média por representada (%)</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(150px,100%),1fr))", gap: 8 }}>
             {CONTAS.filter(ind => !marcaFora(ind)).map(ind => <label key={ind} style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 12.5, color: S.t2 }}>{ROTULO_CONTA[ind] || ind}</span>
               <input type="number" step="0.01" value={pe.taxas[ind] ?? 0} onChange={e => setPe(p => ({ ...p, taxas: { ...p.taxas, [ind]: +e.target.value } }))} className="num" style={{ height: 40, boxSizing: "border-box" }} /></label>)}
           </div>
           <p style={{ margin: "6px 0 0", fontSize: 12, color: S.ts }}>As taxas padrão vêm do Dashboard (só admin recebe; o código do app não guarda taxa). Plastilit: tubos (categoria "Tubos") e o resto têm taxas próprias — a soma item a item dá o ponderado de cada pedido. Tramontina: usa a taxa real de cada cliente nos extratos quando existe ({(() => { const t = tramTaxasInfo(); const mm = x => x ? x.split("-").reverse().join("/") : "?"; return t ? `${t.total} clientes, extratos ${mm(t.desde)} a ${mm(t.ate)}, atualiza sozinho a cada extrato novo` : "taxa por cliente indisponível agora (usa a média)"; })()}); os demais, a média acima.</p>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(200px,100%),1fr))", gap: 10 }}>
           <label style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 12.5, color: S.t2 }}>Início do TeamCheck</span><DateField value={pe.inicio} onChange={v => setPe(p => ({ ...p, inicio: v }))} today={hoje} placeholder="Data" /></label>
           {[["limitePct", "Rentável a partir de (% do valor da hora)"], ["horaMin", "Valor da hora se faltar dado (R$/h)"], ["intervaloMaxPago", "Atender a distância se a visita só se paga a cada (dias)"], ["tolerancia", "Tolerância acima do ideal (x)"], ["fator", "Fator rodoviário (km)"]].map(([k, l]) => <label key={k} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={{ fontSize: 12.5, color: S.t2 }}>{l}</span>
             <input type="number" step="0.1" value={pe[k]} onChange={e => setPe(p => ({ ...p, [k]: +e.target.value }))} className="num" style={{ height: 42, boxSizing: "border-box" }} /></label>)}
         </div>
-        <div style={{ overflowX: "auto" }}><table style={{ borderCollapse: "collapse", minWidth: 420 }}>
+        <div className="jc-rola-x" style={{ overflowX: "auto" }}><table style={{ borderCollapse: "collapse", minWidth: 420 }}>
           <thead><tr>{["Classe", "Fat. médio mensal mínimo (R$)", "Visitas/mês ideal", "Intervalo máx. (dias)"].map(h => <th key={h} style={{ padding: "6px 8px", fontSize: 12, color: S.t2, textAlign: "left", fontWeight: 600 }}>{h}</th>)}</tr></thead>
           <tbody>{pe.classes.map((c, i) => <tr key={c.c}><td style={{ padding: "4px 8px", fontSize: 13.5, color: S.txt }}>{c.c}</td>
             {["min", "ideal", "max"].map(f => <td key={f} style={{ padding: "4px 8px" }}><input type="number" value={c[f]} disabled={c.c === "Sem compra" && f === "min"} onChange={e => setPe(p => ({ ...p, classes: p.classes.map((x, j) => j === i ? { ...x, [f]: +e.target.value } : x) }))} className="num" style={{ width: 110, height: 38, boxSizing: "border-box" }} /></td>)}</tr>)}</tbody>
         </table></div>
-        <p style={{ margin: 0, fontSize: 12, color: S.ts, lineHeight: 1.5 }}>Valor da hora = comissão estimada da carteira (vendas de cada representada × taxa) ÷ horas de campo, até a última venda carregada. Horas no PDV = tempo exato dentro do cliente: soma de check-in → check-out de cada visita (com segundos; check-out esquecido em outro dia fica de fora; ⚠ = visita com mais de 4h para conferir); embaixo, a última visita. "C/ desloc." = jornada do dia (1º → último check-out) repartida entre as visitas na proporção da duração real — é essa a base do valor da hora e da saúde. Saúde = comissão gerada pelo cliente ÷ (horas investidas × limite). Vale nova visita = a comissão mensal esperada do cliente já cobre mais uma visita desde a última?</p>
+        <p style={{ margin: 0, fontSize: 12, color: S.ts, lineHeight: 1.5 }}>Valor da hora = comissão estimada da carteira (vendas de cada representada × taxa) ÷ horas de campo, até a última venda carregada. Horas no PDV = tempo exato dentro do cliente: soma de check-in → check-out de cada visita (com segundos; check-out esquecido em outro dia fica de fora; = visita com mais de 4h para conferir); embaixo, a última visita. "C/ desloc." = jornada do dia (1º → último check-out) repartida entre as visitas na proporção da duração real — é essa a base do valor da hora e da saúde. Saúde = comissão gerada pelo cliente ÷ (horas investidas × limite). Vale nova visita = a comissão mensal esperada do cliente já cobre mais uma visita desde a última?</p>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
           <button onClick={() => setPremEd({ ...premissasPadrao() })} style={{ height: 40, padding: "0 12px", fontSize: 13.5 }}>Voltar ao padrão</button>
-          <button onClick={() => salvaPrem(pe)} style={{ height: 40, padding: "0 16px", fontSize: 13.5, fontWeight: 600, background: S.pri, border: "none", color: "#fff" }}>Salvar e recalcular</button>
+          <button onClick={() => salvaPrem(pe)} style={{ height: 40, padding: "0 16px", fontSize: 13.5, fontWeight: 600, background: S.sol.pri, border: "none", color: "#fff" }}>Salvar e recalcular</button>
         </div>
       </div>}
     </>}

@@ -46,14 +46,41 @@ const BRG={"ubirajara":"O","ribeirao do lipa":"O","colorado":"O","mariana":"O","
 const RGC={O:[-15.601,-56.115],N:[-15.565,-56.080],L:[-15.610,-56.060],S:[-15.650,-56.065],C:[-15.601,-56.097],VC:[-15.646,-56.132],VN:[-15.630,-56.125],VS:[-15.665,-56.140],VL:[-15.645,-56.110],VO:[-15.650,-56.155]};
 function geoEstimate(o){const b=(o.addr?.district||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"");for(const[k,r]of Object.entries(BRG)){if(b.includes(k))return RGC[r];}const c=o.addr?.city_name||o.addr?.city||"";return CITY_GEO[c]||_cityGeoN()[_bk(c)]||null;}
 let _cgN=null;const _cityGeoN=()=>{if(!_cgN){_cgN={};for(const[k,v]of Object.entries(CITY_GEO))_cgN[_bk(k)]=v;}return _cgN;};
-// Paleta espelhada do Dashboard (theme.js, tema claro): acentos C.pri/C.green/C.gold/C.red,
-// superfícies --bg/--card/--alt/--bdr, textos --t1/--t3, chrome #0578A6/#036690 e sombra de card.
-const S={bg:"var(--bg)",card:"var(--card)",cardSolid:"var(--card-solid)",cl:"var(--alt)",pri:"#168ABF",pl:"var(--link)",acc:"#2A9D8F",gold:"#C8964E",dng:"#E06B57",purple:"#8B5CF6",cyan:"#06B6D4",txt:"var(--t1)",t2:"var(--t2)",ts:"var(--t3)",td:"var(--t4)",brd:"var(--bdr)",inp:"var(--inp)",inpBdr:"var(--inp-bdr)",ok:"#2A9D8F",
+// v137 — design enterprise (igual ao theme.js do Dashboard v377). Superfícies e textos por variável CSS (trocam com o tema);
+// destaques em HEX por tema (as telas concatenam transparência, ex.: S.gold+"18"). Trocar o tema NÃO recarrega:
+// aplicarTema() regrava os destaques nos mesmos objetos (S, PC) e o App remonta o conteúdo (igual ao Dashboard v378).
+// Fundo cheio com texto branco usa S.sol.* (igual nos dois temas).
+const TEMA_ESCURO=(()=>{try{return JSON.parse(localStorage.getItem("jc:theme")||'"dark"')!=="light";}catch{return true;}})();
+try{document.documentElement.dataset.theme=TEMA_ESCURO?"dark":"light";}catch{}
+const ACENTOS={dark:{pri:"#38BDF8",acc:"#34D399",gold:"#FBBF24",dng:"#FB8A8A",purple:"#A5B4FC",cyan:"#2DD4BF"},
+  light:{pri:"#0578A6",acc:"#1F8275",gold:"#96661A",dng:"#C2371F",purple:"#3B5B92",cyan:"#007A7A"}};
+const _A=ACENTOS[TEMA_ESCURO?"dark":"light"];
+const FONTE='"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+const S={bg:"var(--bg)",card:"var(--card)",cardSolid:"var(--card-solid)",cl:"var(--alt)",pri:_A.pri,pl:"var(--link)",acc:_A.acc,gold:_A.gold,dng:_A.dng,purple:_A.purple,cyan:_A.cyan,txt:"var(--t1)",t2:"var(--t2)",ts:"var(--t3)",td:"var(--t4)",brd:"var(--bdr)",inp:"var(--inp)",inpBdr:"var(--inp-bdr)",ok:_A.acc,
   chrome:"var(--chrome)",chromeTop:"var(--chrome-top)",chromeFg:"var(--chrome-fg)",chromeFg2:"var(--nav-fg)",chromeBdr:"var(--chrome-bdr)",
   nav:"var(--nav-fg)",navGrp:"var(--nav-grp)",navActive:"var(--nav-active-bg)",navActiveFg:"var(--nav-active-fg)",navFg:"var(--nav-fg)",navHover:"var(--nav-hover)",
-  shadow:"var(--card-shadow)",track:"var(--track)",seam:"var(--seam-shadow)",contentShadow:"var(--content-shadow)",mono:"'IBM Plex Mono',ui-monospace,monospace"};
-// paleta de gráficos — idêntica ao Dashboard (theme.js → PC)
-const PC=["#0AAEE8","#06B6D4","#12C265","#FFB020","#8B5CF6","#FF4D8D","#FB4B3A","#06C281","#38C6F5","#A78BFA","#34D399","#F59E0B"];
+  shadow:"none",track:"var(--track)",seam:"var(--seam-shadow)",contentShadow:"var(--content-shadow)",mono:FONTE,
+  hover:"var(--bg-surface-hover)",bdrForte:"var(--border-strong)",
+  sol:{pri:"#0578A6",acc:"#1F8275",gold:"#96661A",dng:"#C2371F",ok:"#1F8275",purple:"#3B5B92",cyan:"#007A7A"},
+  tema:TEMA_ESCURO?"dark":"light"};
+// cor sólida (texto branco por cima) equivalente a um destaque do tema
+const solidoDe=c=>{for(const k of ["pri","acc","gold","dng","ok","purple","cyan"])if(S[k]===c)return S.sol[k];return c;};
+// paleta de gráficos — a mesma do Dashboard (Indústria 1…9 + 3 auxiliares, ordem fixa)
+const PCS={dark:["#38BDF8","#34D399","#FBBF24","#FB7185","#818CF8","#A3E635","#E879F9","#2DD4BF","#F472B6","#94A3B8","#D6A26C","#60A5FA"],
+  light:["#0578A6","#2A9D8F","#C8964E","#D95D39","#3B5B92","#5C8001","#8C4A7E","#008080","#B56576","#5A6B7C","#8C6239","#24477A"]};
+const PC=[...PCS[TEMA_ESCURO?"dark":"light"]];
+// troca de tema sem recarregar: regrava destaques e paleta nos MESMOS objetos que as telas importam
+function aplicarTema(t){const k=t==="light"?"light":"dark";const a=ACENTOS[k];
+  Object.assign(S,{pri:a.pri,acc:a.acc,gold:a.gold,dng:a.dng,purple:a.purple,cyan:a.cyan,ok:a.acc,tema:k});
+  PC.splice(0,PC.length,...PCS[k]);
+  try{document.documentElement.dataset.theme=k;const m=document.querySelector("meta[name=theme-color]");if(m)m.content=k==="light"?"#0578A6":"#045B82";}catch{}}
+// cor viva: para listas de cor montadas fora dos componentes (devolve sempre a cor do tema atual)
+const parCor=(rotulo,chave)=>{const a=[rotulo,null];Object.defineProperty(a,1,{get:()=>S[chave],enumerable:true,configurable:true});return a;};
+const ORDEM_IND=["tramontina","pado","zagonel","plastilit","santana","festcolor","ruvolo","hiper textil","dacar"];
+const _chInd=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^tintas\s+/,"").replace(/\s+tubos$/,"").trim();
+// cor FIXA por indústria — igual à do Dashboard (função corIndustria do theme.js)
+function corIndustria(nome){const k=_chInd(nome);let i=ORDEM_IND.indexOf(k);if(i<0)i=ORDEM_IND.findIndex(x=>k.startsWith(x)||x.startsWith(k));
+  if(i<0){let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;i=9+(h%3);}return PC[i];}
 const _F=o=>new Intl.DateTimeFormat("pt-BR",{...o,timeZone:TZ});const _fH=_F({hour:"2-digit",minute:"2-digit"}),_fDMA=_F({day:"2-digit",month:"2-digit",year:"numeric"}),_fDM=_F({day:"2-digit",month:"2-digit"});
 const _fmtOuInv=(f,d)=>{const x=d instanceof Date?d:new Date(d);return isNaN(x)?"Invalid Date":f.format(x);};// v135: formatadores criados uma vez (mesmo texto de antes)
 const fT=d=>_fmtOuInv(_fH,d);
@@ -337,4 +364,4 @@ const MIN_OBS=50;
 
 export {syncFetch, reenviarSyncPendente, temSyncPendente};
 export {marcaFora, EX_REPRESENTADAS};
-export {etiquetasCat, corEtiqueta, jornadaDia, minDiaCba, chaveMarca, marcasCadastro, _bk as chaveTexto, normBusca, contemBusca, cidadeCanon, unificarCidades, PEND_PREFIXO, pendenciasDe, fD1, bairroCanon, CARGOS, CARGOS_IND, SEG_INDUSTRIA, cargosDe, CANAIS, API, OSRM, DASH, crmFire, HOMES, LUNCH_START, LUNCH_END, PG, TZ, toLocalDate, todayLocal, TYPES, CATS, BRANDS, SECTORS, CAT_IDS, ORIGINS, USERS, CC, CITY_GEO, BRG, RGC, geoEstimate, S, PC, fT, fD, fDS, fTU, fDU, mins, hrsMin, hourDec, hav, sL, sS, cfgApi, loadCatalogos, agErr, trAg, gps, roadKm, csv, txtCel, fixMojibake, strip, fetchCNPJ, getBase, getEnd, isRealVisit, getVCoord, getVEndCoord, MIN_OBS, gcalUrl, temCoord, checkoutEsquecido, saidaEfetiva, dedupVisitas };
+export {etiquetasCat, corEtiqueta, jornadaDia, minDiaCba, chaveMarca, marcasCadastro, _bk as chaveTexto, normBusca, contemBusca, cidadeCanon, unificarCidades, PEND_PREFIXO, pendenciasDe, fD1, bairroCanon, CARGOS, CARGOS_IND, SEG_INDUSTRIA, cargosDe, CANAIS, API, OSRM, DASH, crmFire, HOMES, LUNCH_START, LUNCH_END, PG, TZ, toLocalDate, todayLocal, TYPES, CATS, BRANDS, SECTORS, CAT_IDS, ORIGINS, USERS, CC, CITY_GEO, BRG, RGC, geoEstimate, S, PC, solidoDe, corIndustria, TEMA_ESCURO, aplicarTema, parCor, fT, fD, fDS, fTU, fDU, mins, hrsMin, hourDec, hav, sL, sS, cfgApi, loadCatalogos, agErr, trAg, gps, roadKm, csv, txtCel, fixMojibake, strip, fetchCNPJ, getBase, getEnd, isRealVisit, getVCoord, getVEndCoord, MIN_OBS, gcalUrl, temCoord, checkoutEsquecido, saidaEfetiva, dedupVisitas };

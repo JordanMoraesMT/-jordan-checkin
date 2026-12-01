@@ -1,7 +1,7 @@
 // TeamCheck — App (orquestração principal)
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { Store, Map as MapIcon, MapPin, BarChart3, Calendar, Users, Settings, Plus, RefreshCw, ChevronUp, BookUser, Building2, Contact, Menu, Sun, Moon, ChevronRight, Gauge, KeyRound, Sparkles, Settings2 } from "lucide-react";
-import { chaveMarca, HOMES, API, USERS, PEND_PREFIXO, pendenciasDe, fD1, toLocalDate, todayLocal, S, fT, fD, mins, hrsMin, hav, sL, sS, gps, fixMojibake, isRealVisit, loadCatalogos, syncFetch, reenviarSyncPendente, temSyncPendente, unificarCidades, temCoord } from "./lib";
+import { aplicarTema, chaveMarca, HOMES, API, USERS, PEND_PREFIXO, pendenciasDe, fD1, toLocalDate, todayLocal, S, fT, fD, mins, hrsMin, hav, sL, sS, gps, fixMojibake, isRealVisit, loadCatalogos, syncFetch, reenviarSyncPendente, temSyncPendente, unificarCidades, temCoord } from "./lib";
 import { useSugestaoVisita, CartaoSugestao, sugCheckinLigado } from "./proximidade";
 import { Login, Banner, NoteModal, PendenciasAlerta, NewClientModal, PeopleModal, EditModal, JourneyModal, DayEndModal, DivergentModal, SearchOrAddModal, JordanLogo } from "./components";
 import { RotasTab } from "./tabs/RotasTab";
@@ -15,6 +15,7 @@ import { ConfigTab } from "./tabs/ConfigTab";
 import { PdvsTab } from "./tabs/PdvsTab";
 const MapaTab=lazy(()=>import("./tabs/MapaTab").then(m=>({default:m.MapaTab})));// leaflet só carrega ao abrir o Mapa
 import { CrmTab } from "./tabs/CrmTab";
+import { TopBar, BarraCelular, PainelMenu, CSS_TOPO } from "./TopBar";
 
 // ─── CRM próprio (D1 via Worker do Dashboard) — registro em segundo plano ───
 const DASH_CRM = "https://dashboard.jordanmt.com";
@@ -35,11 +36,11 @@ function TelaEmbutida({origem,tema,caminho,query="",titulo,allow,idFrame,emoji,n
   useEffect(()=>{if(carregou.current)avisaTema();},[tema]);// eslint-disable-line
   const noDominio=typeof location!=="undefined"&&/(^|\.)jordanmt\.com$/.test(location.hostname);
   if(!noDominio)return(
-    <div style={{padding:"22px 18px",maxWidth:560,margin:"0 auto"}}>
-      <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:12,padding:"1rem 1.1rem"}}>
-        <p style={{margin:"0 0 6px",fontSize:15,fontWeight:700,color:S.txt}}>{emoji} {nome}</p>
+    <div style={{padding:"22px 12px",maxWidth:560,margin:"0 auto"}}>
+      <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"1rem 1.1rem"}}>
+        <p style={{margin:"0 0 6px",fontSize:15,fontWeight:700,color:S.txt}}>{nome}</p>
         <p style={{margin:"0 0 14px",fontSize:13,color:S.ts,lineHeight:1.5}}>Esta tela só abre dentro do TeamCheck pelo endereço <b>teamcheck.jordanmt.com</b> (é ele que leva o seu login até ela). Este aparelho está em <b>{location.hostname}</b>.</p>
-        <a href="https://teamcheck.jordanmt.com/" style={{display:"inline-block",padding:"10px 16px",borderRadius:10,background:S.pri,color:"#fff",fontSize:13,fontWeight:700,textDecoration:"none"}}>Abrir em teamcheck.jordanmt.com</a>
+        <a href="https://teamcheck.jordanmt.com/" className="jc-alvo" style={{display:"inline-flex",alignItems:"center",maxWidth:"100%",overflowWrap:"anywhere",padding:"10px 16px",borderRadius:4,background:S.sol.pri,color:"#fff",fontSize:13,fontWeight:700,textDecoration:"none"}}>Abrir em teamcheck.jordanmt.com</a>
       </div>
     </div>);
   return <iframe ref={ref} id={idFrame} src={src} title={titulo} allow={allow} onLoad={()=>{carregou.current=true;avisaTema();}} style={{flex:1,width:"100%",height:"100%",minHeight:0,border:0,display:"block",background:S.bg}}/>;
@@ -47,11 +48,17 @@ function TelaEmbutida({origem,tema,caminho,query="",titulo,allow,idFrame,emoji,n
 
 export default function App(){
   // Tema (espelho do Dashboard): escuro por padrão; troca na aba Config, persistida
-  useEffect(()=>{document.documentElement.dataset.theme=sL("jc:theme","dark");let m=document.querySelector("meta[name=theme-color]");if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);}m.content="#0578A6";},[]);
+  useEffect(()=>{document.documentElement.dataset.theme=sL("jc:theme","dark");let m=document.querySelector("meta[name=theme-color]");if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);}m.content=sL("jc:theme","dark")==="light"?"#0578A6":"#045B82";},[]);
   const[instEvt,setInstEvt]=useState(null);const[mapaLigado,setMapaLigado]=useState(false);
   useEffect(()=>{const h=(e)=>{e.preventDefault();setInstEvt(e);};window.addEventListener("beforeinstallprompt",h);return()=>window.removeEventListener("beforeinstallprompt",h);},[]);
-  // v43: auto-ajuste ao equipamento — telas estreitas ganham escala proporcional (some o "explodido")
-  useEffect(()=>{const fit=()=>{const w=window.innerWidth;const z=w<420?Math.max(0.8,Math.min(1,w/415)):1;document.body.style.zoom=z===1?"":String(z);};fit();window.addEventListener("resize",fit);return()=>{window.removeEventListener("resize",fit);document.body.style.zoom="";};},[]);
+  // v137: sem zoom no body — o celular tem layout próprio (≤ 640 px)
+  useEffect(()=>{document.body.style.zoom="";},[]);
+  // v137: teclado do celular — a folha (janela) acompanha a área visível e o campo em foco vai para o meio da tela
+  useEffect(()=>{const vv=window.visualViewport;const de=document.documentElement;
+    const f=()=>{if(!vv)return;de.style.setProperty("--vvh",vv.height+"px");de.style.setProperty("--vvt",vv.offsetTop+"px");};
+    const foco=e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||window.innerWidth>1024)return;setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"});}catch{}},320);};
+    f();if(vv){vv.addEventListener("resize",f);vv.addEventListener("scroll",f);}document.addEventListener("focusin",foco);
+    return()=>{if(vv){vv.removeEventListener("resize",f);vv.removeEventListener("scroll",f);}document.removeEventListener("focusin",foco);};},[]);
   const setSSOCookie=(t)=>{try{const base="ses="+encodeURIComponent(t)+"; path=/; max-age=2592000; samesite=lax";document.cookie=base+"; domain=.jordanmt.com; secure";document.cookie=base;}catch{}};
   // v131: apaga as DUAS cópias do cookie "ses" (a deste endereço e a de .jordanmt.com, que o Dashboard e a Íris usam)
   const clearSSOCookie=()=>{try{const z="ses=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; samesite=lax";document.cookie=z+"; domain=.jordanmt.com; secure";document.cookie=z+"; domain=.jordanmt.com";document.cookie=z+"; secure";document.cookie=z;}catch{}};
@@ -69,11 +76,17 @@ export default function App(){
   const[crmBump,setCrmBump]=useState(0);// sinaliza mudanças no CRM (Agenda→feed Início)
   const[crmFocus,setCrmFocus]=useState(null);// abre a ficha de um cliente na aba Empresas
   // ─── Moldura padrão Dashboard: sidebar recolhível + tema no header ───
-  const[mob,setMob]=useState(()=>typeof window!=="undefined"&&window.innerWidth<900);
+  const[mob,setMob]=useState(()=>typeof window!=="undefined"&&window.innerWidth<=640);
   const[navOpen,setNavOpen]=useState(()=>typeof window!=="undefined"&&window.innerWidth>=900);
   const[tema,setTema]=useState(()=>sL("jc:theme","dark"));
-  useEffect(()=>{const fn=()=>{const m=window.innerWidth<900;setMob(m);setNavOpen(o=>m?false:true);};window.addEventListener("resize",fn);return()=>window.removeEventListener("resize",fn);},[]);
-  const trocarTema=()=>{const t=tema==="dark"?"light":"dark";setTema(t);sS("jc:theme",t);document.documentElement.dataset.theme=t;};
+  const[menuMob,setMenuMob]=useState(null);
+  // v137: "voltar ao topo" só aparece depois de rolar a tela (assim não fica por cima de botões no começo da lista)
+  const[mostraTopo,setMostraTopo]=useState(false);
+  useEffect(()=>{const el=document.querySelector(".jc-main");if(!el)return;const f=()=>setMostraTopo(el.scrollTop>600);el.addEventListener("scroll",f,{passive:true});return()=>el.removeEventListener("scroll",f);});// v137: painel do Menu no celular ("topo" | "baixo")
+  useEffect(()=>{const fn=()=>{const m=window.innerWidth<=640;setMob(m);setNavOpen(o=>m?false:true);};window.addEventListener("resize",fn);return()=>window.removeEventListener("resize",fn);},[]);
+  // v137: trocar o tema NÃO recarrega (igual ao Dashboard v378) — regrava os destaques e remonta o conteúdo;
+  // a tela atual, o cliente aberto e o que fica guardado no aparelho continuam
+  const trocarTema=()=>{const t=tema==="dark"?"light":"dark";aplicarTema(t);sS("jc:theme",t);setTema(t);};
   // (estado de filtros/proximidade de PDV movido para PdvsTab)
   const[syncing,setSyncing]=useState(false);const[syncMsg,setSyncMsg]=useState("");const[ldId,setLdId]=useState(null);const[geoErr,setGeoErr]=useState("");
   const[coTarget,setCoTarget]=useState(null);const[personTarget,setPersonTarget]=useState(null);const[newClient,setNewClient]=useState(false);const[searchAdd,setSearchAdd]=useState(false);const[divTarget,setDivTarget]=useState(null);const[editTarget,setEditTarget]=useState(null);
@@ -84,7 +97,7 @@ export default function App(){
   // SSO: sem sessão local mas com cookie "ses" (ex.: logou no Dashboard) → entra sozinho
   useEffect(()=>{if(token&&user)return;const c=readCookie("ses");if(!c)return;(async()=>{try{const r=await fetch(`${API}/me`,{headers:{"X-Session":c}});const d=await r.json().catch(()=>({}));if(r.ok&&d&&d.ok){setToken(c);const u={id:d.userId,name:d.name,role:d.role,email:d.email};setUser(u);sS("jc:session",c);sS("jc:user",u);}}catch{}})();},[]);
   // Auto-clear cache once after v13.5 upgrade to remove old corrupted cached responses
-  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v136")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v136","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
+  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v137")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v137","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
   // Auto-atualização v19: PWAs antigos seguram o service worker velho e mostram o app desatualizado.
   // Uma única vez por aparelho: limpa caches, desregistra o SW e recarrega — o servidor já serve a v19.
   useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v19")){(async()=>{localStorage.setItem("jc:cleaned_v19","1");try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}location.reload();}catch{}})();}},[]);
@@ -186,10 +199,10 @@ export default function App(){
         lista.filter(t=>!t.done&&t.userId===user.id&&t.due).forEach(t=>{
           const due=new Date(t.due);const key=t.id+"|"+t.due;
           if(due>=now&&due<=soon&&!notifiedRef.has(key)){notifiedRef.add(key);
-            new Notification("📅 TeamCheck",{body:`${t.type||"Tarefa"}: ${t.org||"?"}\n${t.text?.slice(0,60)||""}`,icon:"/logo.png",tag:key,requireInteraction:true});}
+            new Notification("TeamCheck",{body:`${t.type||"Tarefa"}: ${t.org||"?"}\n${t.text?.slice(0,60)||""}`,icon:"/logo.png",tag:key,requireInteraction:true});}
           // Morning alert: tasks due today
           const h=now.getHours();if(h>=7&&h<8&&toLocalDate(due)===todayLocal()&&!notifiedRef.has("morning_"+key)){notifiedRef.add("morning_"+key);
-            new Notification("🌅 TeamCheck",{body:`${t.type}: ${t.org}\n${fT(t.due)}`,icon:"/logo.png",tag:"morning_"+key});}
+            new Notification("TeamCheck",{body:`${t.type}: ${t.org}\n${fT(t.due)}`,icon:"/logo.png",tag:"morning_"+key});}
         });
       }catch(e){console.warn("notif:",e);}};
     checkTasks();const iv=setInterval(checkTasks,300000);// 5 min
@@ -330,7 +343,7 @@ export default function App(){
       const dEq=l=>{const u=ue[l.id];return u?Math.round((Date.parse(hoje+"T12:00:00Z")-Date.parse(u+"T12:00:00Z"))/86400000):null;};
       const atr=A.linhas.filter(l=>(l.classe==="A"||l.classe==="B")&&l.veredito!=="Atender a distância").map(l=>({...l,dEq:dEq(l)})).filter(l=>l.dEq==null||l.dEq>l.max).sort((a,b)=>(ordC[a.classe]-ordC[b.classe])||((b.dEq??9999)-(a.dEq??9999)));setAtrasados(atr);
       const idsAtr=new Set(atr.map(l=>l.id));
-      const itensEmail=[...atr.map(l=>({nome:"⚠ "+l.nome,local:["importante e atrasado",l.bairro,l.cidade].filter(Boolean).join(" · "),dias:l.dEq})),...sem.filter(l=>!idsAtr.has(l.id)).map(l=>({nome:l.nome,local:[l.bairro,l.cidade].filter(Boolean).join(" · "),dias:l.diasSem}))];
+      const itensEmail=[...atr.map(l=>({nome:""+l.nome,local:["importante e atrasado",l.bairro,l.cidade].filter(Boolean).join(" · "),dias:l.dEq})),...sem.filter(l=>!idsAtr.has(l.id)).map(l=>({nome:l.nome,local:[l.bairro,l.cidade].filter(Boolean).join(" · "),dias:l.diasSem}))];
       // guarda a lista (só nomes, local e dias — nada de valores) para o e-mail de segunda-feira (worker v7)
       try{syncFetch(`semana_${user.id}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({active:{gerado:hoje,total:itensEmail.length,atrasados:atr.length,itens:itensEmail.slice(0,15)}})}).catch(()=>{});}catch{}
     }catch(e){console.warn("análise em segundo plano:",e);}},6000);return()=>{vivo=false;clearTimeout(t);};},[token,user,allOrgs.length,!!rfvMap]);// eslint-disable-line
@@ -376,8 +389,8 @@ export default function App(){
       const meus=(allOrgs||[]).filter(o=>(o.owner||"")===user?.name);
       const sug=sugerirProxima({origem:ref,orgs:meus.length?meus:allOrgs,plocs,visits:[done,...visits],rfv:rfvMap,excluirId:active.orgId,cidade,hoje:todayLocal(),vereditos});
       if(sug.length)setTimeout(()=>setSugestao({de:done.orgName,cidade,itens:sug,i:0}),divergent?400:250);}}catch(e){console.warn("sugestão:",e);}
-    if(divergent)setTimeout(()=>alert(`ℹ️ Visita registrada.\nO GPS ficou a ${divDist}m do ponto salvo do cliente — a visita foi gravada normalmente e conta no relatório; fica só um selo ⚠️ para você conferir o cadastro depois.`),100);
-    else{const m=[];if(next?.nextDate&&next?.nextDesc)m.push("✓ Próximo passo agendado.");if(novas.length)m.push(`📌 ${novas.length} pendência(s) para a próxima visita — vão aparecer no próximo check-in.`);if(resolv.length)m.push(`✓ ${resolv.length} pendência(s) marcada(s) como resolvida(s).`);if(m.length)setTimeout(()=>alert(m.join("\n")),100);}
+    if(divergent)setTimeout(()=>alert(`ℹ️ Visita registrada.\nO GPS ficou a ${divDist}m do ponto salvo do cliente — a visita foi gravada normalmente e conta no relatório; fica só um selo para você conferir o cadastro depois.`),100);
+    else{const m=[];if(next?.nextDate&&next?.nextDesc)m.push("✓ Próximo passo agendado.");if(novas.length)m.push(`${novas.length} pendência(s) para a próxima visita — vão aparecer no próximo check-in.`);if(resolv.length)m.push(`✓ ${resolv.length} pendência(s) marcada(s) como resolvida(s).`);if(m.length)setTimeout(()=>alert(m.join("\n")),100);}
     setPendAtivas([]);setTimeout(()=>setCrmBump(b=>b+1),800);
   };
 
@@ -421,64 +434,36 @@ export default function App(){
     clearSSOCookie();try{localStorage.removeItem("jc:homes");}catch{}setToken("");setUser(null);setOrgs([]);sS("jc:session","");sS("jc:user",null);setSaindo(false);};
   const dataHoje=fD(new Date());
 
-  return(<div style={{display:"flex",height:"100vh",overflow:"hidden",background:S.chrome,color:S.txt,fontFamily:"'Archivo',system-ui,sans-serif"}}>
-    {/* SIDEBAR — mesma estrutura do Dashboard (grupos + itens); no mobile vira gaveta */}
-    {mob&&navOpen&&<div onClick={()=>setNavOpen(false)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,.45)",zIndex:49}}/>}
-    <div style={{width:navOpen?230:0,minWidth:navOpen?230:0,transition:"all .25s",overflow:"hidden",background:S.chrome,borderRight:`1px solid ${S.chromeBdr}`,position:mob?"fixed":"relative",top:0,left:0,height:"100vh",zIndex:mob?50:1,display:"flex",flexDirection:"column",boxShadow:mob&&navOpen?"0 0 40px rgba(0,0,0,.5)":"none"}}>
-      {/* v130: padrão do Dashboard — logo branca e "Representação Inteligente" embaixo dela */}
-      <div style={{display:"flex",flexDirection:"column",alignItems:"flex-start",gap:5,padding:"14px 18px 8px",flexShrink:0,whiteSpace:"nowrap"}}>
-        <img src="/logo-white.png" alt="Jordan" style={{height:26,objectFit:"contain"}}/>
-        <div style={{fontSize:10,fontWeight:600,letterSpacing:.5,color:S.navGrp,lineHeight:1.2}}>Representação Inteligente</div>
-        <div style={{fontSize:12.5,fontWeight:700,letterSpacing:".06em",color:S.chromeFg,lineHeight:1.2,marginTop:2}}>TeamCheck</div>
-      </div>
-      <div style={{flex:1,overflowY:"auto",padding:"0 8px 18px"}}>
-        {NAVG.map((g,gi)=>(
-          <div key={gi} style={{marginBottom:10}}>
-            <div style={{fontSize:11.5,color:S.navGrp,padding:"10px 10px 5px",fontWeight:500,whiteSpace:"nowrap"}}>{g.grp==="CRM"?"CRM":g.grp.charAt(0)+g.grp.slice(1).toLowerCase()}</div>
-            {g.itens.map(it=>{const act=tab===it.id;return(
-              <div key={it.id} className="navit" onClick={()=>irPara(it.id)} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 10px",borderRadius:6,cursor:"pointer",marginBottom:1,background:act?S.navActive:"transparent",color:act?S.navActiveFg:S.nav,fontSize:14,fontWeight:act?600:400,whiteSpace:"nowrap"}}>
-                <it.I size={16} strokeWidth={act?2.2:1.7} style={{flexShrink:0}}/>
-                <span style={{flex:1}}>{it.l}</span>
-                {it.admin&&<span style={{fontSize:10.5,color:S.navGrp}}>admin</span>}
-              </div>);})}
-          </div>))}
-      </div>
-      <div style={{padding:"12px 18px 16px",borderTop:`1px solid ${S.chromeBdr}`,whiteSpace:"nowrap"}}>
-        <div style={{display:"flex",alignItems:"center",gap:8,fontSize:11,color:S.nav}}><span style={{width:7,height:7,borderRadius:"50%",background:syncStatus.startsWith?.("Erro")?S.dng:S.ok,flexShrink:0}}/>{syncing?syncMsg:(syncStatus?syncStatus.split("|")[0].trim():"Sync —")}</div>
-        <div style={{fontSize:10,color:S.navGrp,marginTop:4}}>{orgs.length} clientes · {visits.length} visitas · {Object.keys(plocs).length} GPS</div>
-      </div>
+  // v137: barra do topo igual à do Dashboard; no celular, barra de atalhos embaixo (PDVs · Mapa · CRM · Rotas · Agenda · Menu)
+  const GRUPOS=NAVG.map(g=>({grp:g.grp==="CRM"?"CRM":g.grp.charAt(0)+g.grp.slice(1).toLowerCase(),recentes:g.grp!=="SISTEMA",itens:g.itens}));
+  const ATALHOS=[{id:"pdvs",I:Store,l:"PDVs"},{id:"mapa",I:MapPin,l:"Mapa"},{id:"crm_inicio",I:BookUser,l:"CRM"},{id:"rotas",I:MapIcon,l:"Rotas"},{id:"agenda",I:Calendar,l:"Agenda"}];
+  const syncErro=!!syncStatus&&String(syncStatus).startsWith("Erro");
+  const syncTitulo=`Sincronizar — ${syncing?syncMsg:(syncStatus?String(syncStatus).split("|")[0].trim():"sem sincronização ainda")} · ${orgs.length} clientes · ${visits.length} visitas · ${Object.keys(plocs).length} GPS`;
+  const rodapeMenu=<div className="tb-painel-rodape">
+    <div style={{display:"flex",alignItems:"center",gap:8,fontSize:14}}><span style={{fontWeight:600,flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user?.name}</span><span style={{fontSize:11,fontWeight:600,letterSpacing:".04em",textTransform:"uppercase",padding:"2px 6px",borderRadius:2,background:"var(--bg-surface-subtle)",border:"1px solid var(--border-strong)",color:"var(--text-secondary)"}}>{isAdmin?"Admin":"Vendedor"}</span></div>
+    <div style={{fontSize:12,color:"var(--text-muted)",display:"flex",alignItems:"center",gap:6}}><span style={{width:7,height:7,borderRadius:"50%",background:syncErro?S.sol.dng:S.sol.ok,flexShrink:0}}/>{syncing?syncMsg:(syncStatus?String(syncStatus).split("|")[0].trim():"Sync —")} · {dataHoje}</div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <button type="button" onClick={()=>{setMenuMob(null);trocarTema();}} style={{flex:"1 1 120px",display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6}}>{tema==="dark"?<Sun size={16} strokeWidth={1.9}/>:<Moon size={16} strokeWidth={1.9}/>}{tema==="dark"?"Tema claro":"Tema escuro"}</button>
+      <button type="button" onClick={sair} disabled={saindo} style={{flex:"1 1 100px"}}>{saindo?"Saindo…":"Sair"}</button>
     </div>
+  </div>;
 
-    {/* COLUNA PRINCIPAL */}
-    <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",height:"100vh",background:S.chrome}}>
-      {/* HEADER — gradiente chrome, idêntico ao Dashboard */}
-      <div style={{height:60,flexShrink:0,background:S.chrome,borderBottom:`1px solid ${S.chromeBdr}`,display:"flex",alignItems:"center",gap:mob?8:14,padding:mob?"0 12px":"0 24px",zIndex:10}}>
-        <button onClick={()=>setNavOpen(o=>!o)} aria-label="Menu" style={{background:"none",border:"none",color:S.chromeFg,borderRadius:6,width:40,height:40,minWidth:40,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",padding:0}}><Menu size={20} strokeWidth={1.8}/></button>
-        {!mob&&<JordanLogo color={S.chromeFg} height={34}/>}
-        <div style={{flex:1,minWidth:0,display:"flex",alignItems:"baseline",gap:8,overflow:"hidden"}}>
-          <span style={{fontSize:mob?18:19,fontWeight:700,letterSpacing:"-.2px",color:S.chromeFg,whiteSpace:"nowrap"}}>{(TITULOS[tab]||["TEAMCHECK"])[0]}</span>
-          {!mob&&<span style={{fontSize:13,color:S.navGrp,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{(TITULOS[tab]||[])[1]||""}</span>}
-        </div>
-        <button onClick={()=>setSearchAdd(true)} title="Adicionar / buscar cliente" aria-label="Novo cliente" style={{width:40,height:40,minWidth:40,borderRadius:8,border:"none",background:S.pri,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}><Plus size={19} strokeWidth={2.2} color="#fff"/></button>
-        <button onClick={async()=>{await doSync();await loadHistory();syncVisitLoad();}} disabled={syncing} title="Sincronizar" aria-label="Sincronizar" style={{width:40,height:40,minWidth:40,borderRadius:8,border:`1px solid ${S.chromeBdr}`,background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}><RefreshCw size={17} strokeWidth={1.8} color="var(--chrome-fg)" className={syncing?"spin":""}/></button>
-        <button onClick={trocarTema} title={tema==="dark"?"Mudar para tema claro":"Mudar para tema escuro"} aria-label="Trocar tema" style={{width:40,height:40,minWidth:40,borderRadius:8,border:`1px solid ${S.chromeBdr}`,background:"none",color:S.chromeFg,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>{tema==="dark"?<Sun size={17} strokeWidth={1.8}/>:<Moon size={17} strokeWidth={1.8}/>}</button>
-        {!mob&&<div style={{textAlign:"right",lineHeight:1.25}}>
-          <div style={{fontSize:13,fontWeight:600,color:S.chromeFg}}>{user?.name}</div>
-          <div style={{fontSize:11,color:S.navGrp}}>{dataHoje}</div>
-        </div>}
-        {!mob&&<button onClick={sair} disabled={saindo} style={{padding:"7px 15px",borderRadius:8,border:`1px solid ${S.chromeBdr}`,background:"transparent",color:S.chromeFg,fontSize:12.5,fontWeight:500,cursor:"pointer",whiteSpace:"nowrap"}}>{saindo?"Saindo…":"Sair"}</button>}
-      </div>
-
+  return(<div className="jc-app">
+    <style>{CSS_TOPO}</style>
+    <TopBar grupos={GRUPOS} tab={tab} onIr={it=>irPara(it.id)} isAdmin={isAdmin} nome={user?.name} tema={tema} trocarTema={trocarTema} sair={sair} saindo={saindo}
+      onNovo={()=>setSearchAdd(true)} onSync={async()=>{await doSync();await loadHistory();syncVisitLoad();}} syncing={syncing} syncTitulo={syncTitulo} syncErro={syncErro}
+      onIris={abrirIrisMenu} menuMob={menuMob} setMenuMob={setMenuMob} rodapeMenu={rodapeMenu}/>
       {/* CONTEÚDO — v74: superfície lisa, largura máx. nas telas de lista */}
-      <div className="jc-main" style={embutida?{flex:1,minHeight:0,overflow:"hidden",padding:mob?"0 0 74px":0,display:"flex",flexDirection:"column"}:{flex:1,overflowY:"auto",padding:mob?"14px 14px 96px":"22px 28px 42px"}}><div style={embutida?{flex:1,minHeight:0,display:"flex",flexDirection:"column"}:{maxWidth:tab==="pdvs"||(tab.startsWith("crm")&&tab!=="crm_empresas"&&tab!=="crm_pessoas")?980:"none",margin:"0 auto"}}>
-      {novaVersao&&<button onClick={atualizarApp} style={{width:"100%",display:"flex",alignItems:"center",gap:10,textAlign:"left",background:S.card,border:`1px solid ${S.pri}`,borderRadius:10,padding:"10px 12px",marginBottom:10,minHeight:44}}><RefreshCw size={16} strokeWidth={1.9} color={S.pl}/><span style={{fontSize:14,color:S.txt,flex:1}}>Saiu uma versão nova do app.</span><span style={{fontSize:13,color:S.pl,fontWeight:600,whiteSpace:"nowrap"}}>Atualizar</span></button>}
+      <div key={"tema-"+tema} className="jc-main" data-embutida={embutida?"":undefined} style={embutida?{flex:1,minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column"}:{flex:1,minHeight:0,overflowY:"auto",overflowX:"hidden",padding:"16px 20px 76px"}}><div style={embutida?{flex:1,minHeight:0,display:"flex",flexDirection:"column"}:{maxWidth:tab==="pdvs"||(tab.startsWith("crm")&&tab!=="crm_empresas"&&tab!=="crm_pessoas")?980:"none",margin:"0 auto"}}>
+      {!embutida&&<div className="jc-titulo"><h1>{(TITULOS[tab]||["TeamCheck"])[0]}</h1><i>{(TITULOS[tab]||[])[1]||""}</i></div>}
+      {novaVersao&&<button onClick={atualizarApp} style={{width:"100%",display:"flex",alignItems:"center",gap:10,textAlign:"left",background:S.card,border:`1px solid ${S.pri}`,borderRadius:4,padding:"10px 12px",marginBottom:10,minHeight:44}}><RefreshCw size={16} strokeWidth={1.9} color={S.pl}/><span style={{fontSize:14,color:S.txt,flex:1}}>Saiu uma versão nova do app.</span><span style={{fontSize:13,color:S.pl,fontWeight:600,whiteSpace:"nowrap"}}>Atualizar</span></button>}
       {/* v74: um bloco só para quem está em atendimento agora (você, pendências do cliente e a equipe) */}
       {<CartaoSugestao sug={sugVisita.sug} ldId={ldId} onDispensar={sugVisita.dispensar}
         onCheckin={o2=>{sugVisita.limpar();checkin(o2);}}
         onCheckout={o2=>{sugVisita.limpar();setCoTarget((allOrgs||[]).find(x=>String(x.id)===String(o2.id))||o2);}}/>}
-      {tab!=="config"&&(active||(teamActive&&isAdmin))&&<section aria-label="Em atendimento agora" style={{border:`1px solid ${S.brd}`,borderRadius:10,overflow:"hidden",marginBottom:12,background:S.card}}>
+      {tab!=="config"&&(active||(teamActive&&isAdmin))&&<section aria-label="Em atendimento agora" style={{border:`1px solid ${S.brd}`,borderRadius:4,overflow:"hidden",marginBottom:12,background:S.card}}>
         {active&&<button onClick={()=>{setTab("pdvs");setFocusReq({id:active.orgId,name:active.orgName,t:Date.now()});}} style={{width:"100%",display:"flex",alignItems:"center",gap:10,padding:"10px 12px",minHeight:48,border:"none",borderRadius:0,background:"transparent",textAlign:"left"}}>
-          <span style={{width:8,height:8,borderRadius:4,background:S.ok,flexShrink:0}}/>
+          <span style={{width:8,height:8,borderRadius:4,background:S.sol.ok,flexShrink:0}}/>
           <span style={{display:"flex",flexDirection:"column",flex:1,minWidth:0}}>
             <span style={{fontSize:14.5,fontWeight:600,color:S.txt,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>Você · {(orgs.find(x=>x.id===active.orgId)?.name)||active.orgName}</span>
             <span className="num" style={{fontSize:11.5,color:S.ts}}>check-in {fT(active.checkinTime)} · {hrsMin(mins(active.checkinTime,new Date()))}</span>
@@ -491,7 +476,7 @@ export default function App(){
           <ChevronRight size={15} color="var(--t3)"/>
         </button>}
         {teamActive&&isAdmin&&<button onClick={()=>{setTab("pdvs");setFocusReq({id:teamActive.orgId,name:teamActive.orgName,t:Date.now()});}} title="Ir ao cliente" style={{width:"100%",display:"flex",alignItems:"center",gap:10,padding:"10px 12px",minHeight:48,border:"none",borderTop:active?`1px solid ${S.brd}`:"none",borderRadius:0,background:"transparent",textAlign:"left"}}>
-          <span style={{width:8,height:8,borderRadius:4,background:S.gold,flexShrink:0}}/>
+          <span style={{width:8,height:8,borderRadius:4,background:S.sol.gold,flexShrink:0}}/>
           <span style={{display:"flex",flexDirection:"column",flex:1,minWidth:0}}>
             <span style={{fontSize:14.5,fontWeight:500,color:S.txt,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>Alisson · {teamActive.orgName}</span>
             <span className="num" style={{fontSize:11.5,color:S.ts}}>desde {fT(teamActive.checkinTime)} · {hrsMin(mins(teamActive.checkinTime,new Date()))}</span>
@@ -499,7 +484,7 @@ export default function App(){
           <span style={{fontSize:13,fontWeight:600,color:S.gold,whiteSpace:"nowrap"}}>Ir ao cliente</span>
         </button>}
       </section>}
-      {tab==="pdvs"&&!semanaFechada&&((semana&&semana.length>0)||(atrasados&&atrasados.length>0))&&<section aria-label="Valem visita esta semana" style={{border:`1px solid ${atrasadosV.length?S.gold+"88":S.brd}`,borderRadius:10,background:S.card,padding:"12px 14px",marginBottom:12}}>
+      {tab==="pdvs"&&!semanaFechada&&((semana&&semana.length>0)||(atrasados&&atrasados.length>0))&&<section aria-label="Valem visita esta semana" style={{border:`1px solid ${atrasadosV.length?S.gold+"88":S.brd}`,borderRadius:4,background:S.card,padding:"12px 14px",marginBottom:12}}>
         <div style={{display:"flex",alignItems:"flex-start",gap:10}}>
           <div style={{flex:1,minWidth:0}}>
             {areaK&&<p style={{margin:"0 0 6px",fontSize:12,color:S.ts}}>{todasCid?"Todas as cidades":`Em ${rotuloArea(cidadeAtual)} — onde você está agora`}</p>}
@@ -515,16 +500,16 @@ export default function App(){
           <button onClick={()=>{sS("jc:semanaFechada",semanaChave);setSemanaFechada(true);}} aria-label="Dispensar esta semana" style={{width:36,height:36,border:"none",background:"transparent",color:S.ts,fontSize:18,flexShrink:0}}>×</button>
         </div>
         <div style={{display:"flex",gap:6,marginTop:10,flexWrap:"wrap"}}>
-          <button onClick={()=>{const K=`jc:rotaPlan:${user?.id||"x"}`;const p=sL(K,{});const ids=[...new Set([...atrasadosV,...semanaV].filter(l=>plocs[l.id]).map(l=>l.id))].slice(0,30);sS(K,{...p,owner:[user.name],sel:ids,plano:null});try{localStorage.setItem("jc:rotasModo","planejar");}catch{}setTab("rotas");}} style={{height:40,padding:"0 14px",fontSize:13.5,fontWeight:600,background:S.pri,border:"none",color:"#fff"}}>Planejar rota com eles</button>
+          <button onClick={()=>{const K=`jc:rotaPlan:${user?.id||"x"}`;const p=sL(K,{});const ids=[...new Set([...atrasadosV,...semanaV].filter(l=>plocs[l.id]).map(l=>l.id))].slice(0,30);sS(K,{...p,owner:[user.name],sel:ids,plano:null});try{localStorage.setItem("jc:rotasModo","planejar");}catch{}setTab("rotas");}} style={{height:40,padding:"0 14px",fontSize:13.5,fontWeight:600,background:S.sol.pri,border:"none",color:"#fff"}}>Planejar rota com eles</button>
           {areaK&&(foraArea>0||todasCid)&&<button onClick={()=>setTodasCid(v=>!v)} style={{height:40,padding:"0 14px",fontSize:13.5}}>{todasCid?`Só ${rotuloArea(cidadeAtual)}`:`Outras cidades (${foraArea})`}</button>}
           <button onClick={()=>setTab("analise")} style={{height:40,padding:"0 14px",fontSize:13.5}}>Ver a lista</button>
         </div>
       </section>}
-      {mAlert&&!active&&<div style={{background:S.gold+"18",border:`1px solid ${S.gold}44`,borderRadius:12,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13.5,color:S.gold,margin:0}}>Bom dia — nenhuma atividade iniciada ainda.</p></div>}
-      {prevDay&&<div style={{background:S.dng+"18",border:`1px solid ${S.dng}44`,borderRadius:12,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13,color:S.dng,margin:"0 0 8px"}}>Visita aberta de {fD(prevDay.checkinTime)} — {prevDay.orgName}</p><div style={{display:"flex",gap:8}}><button onClick={()=>{const c=new Date(prevDay.checkinTime);c.setHours(18);setVisits(p=>[{...prevDay,checkoutTime:c.toISOString(),note:"Auto 18h",taskType:"VISITA",synced:false},...p]);setActive(null);setPrevDay(null);}} style={{flex:1,fontSize:12,background:S.dng,border:"none",color:"#fff"}}>Fechar 18h</button><button onClick={()=>setCoTarget({id:prevDay.orgId,name:prevDay.orgName})} style={{flex:1,fontSize:12}}>Com obs.</button></div></div>}
-      {longVisit&&!prevDay&&<div style={{background:S.gold+"18",border:`1px solid ${S.gold}44`,borderRadius:12,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13,color:S.gold,margin:"0 0 6px"}}>Visita aberta há mais de 2h — {active?.orgName}</p><button onClick={()=>setCoTarget({id:active.orgId,name:active.orgName})} style={{width:"100%",fontSize:12,borderColor:S.gold,color:S.gold}}>Fazer check-out</button></div>}
+      {mAlert&&!active&&<div style={{background:S.gold+"18",border:`1px solid ${S.gold}44`,borderRadius:4,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13.5,color:S.gold,margin:0}}>Bom dia — nenhuma atividade iniciada ainda.</p></div>}
+      {prevDay&&<div style={{background:S.dng+"18",border:`1px solid ${S.dng}44`,borderRadius:4,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13,color:S.dng,margin:"0 0 8px"}}>Visita aberta de {fD(prevDay.checkinTime)} — {prevDay.orgName}</p><div style={{display:"flex",gap:8}}><button onClick={()=>{const c=new Date(prevDay.checkinTime);c.setHours(18);setVisits(p=>[{...prevDay,checkoutTime:c.toISOString(),note:"Auto 18h",taskType:"VISITA",synced:false},...p]);setActive(null);setPrevDay(null);}} style={{flex:1,fontSize:12,background:S.sol.dng,border:"none",color:"#fff"}}>Fechar 18h</button><button onClick={()=>setCoTarget({id:prevDay.orgId,name:prevDay.orgName})} style={{flex:1,fontSize:12}}>Com obs.</button></div></div>}
+      {longVisit&&!prevDay&&<div style={{background:S.gold+"18",border:`1px solid ${S.gold}44`,borderRadius:4,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13,color:S.gold,margin:"0 0 6px"}}>Visita aberta há mais de 2h — {active?.orgName}</p><button onClick={()=>setCoTarget({id:active.orgId,name:active.orgName})} style={{width:"100%",fontSize:12,borderColor:S.gold,color:S.gold}}>Fazer check-out</button></div>}
 
-      {canCloseRoute&&tab!=="config"&&<div style={{background:S.acc+"18",border:`1px solid ${S.acc}44`,borderRadius:12,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13,color:S.acc,margin:"0 0 8px"}}>{todayVisits.length} visita(s) hoje — fechar o roteiro?</p><button onClick={()=>setShowEndDay(true)} style={{width:"100%",padding:10,fontSize:13,background:S.acc,border:"none",fontWeight:600,borderRadius:8,color:"#fff"}}>Fechar roteiro do dia</button></div>}
+      {canCloseRoute&&tab!=="config"&&<div style={{background:S.acc+"18",border:`1px solid ${S.acc}44`,borderRadius:4,padding:"10px 14px",marginBottom:10}}><p style={{fontSize:13,color:S.acc,margin:"0 0 8px"}}>{todayVisits.length} visita(s) hoje — fechar o roteiro?</p><button onClick={()=>setShowEndDay(true)} style={{width:"100%",padding:10,fontSize:13,background:S.sol.acc,border:"none",fontWeight:600,borderRadius:4,color:"#fff"}}>Fechar roteiro do dia</button></div>}
 
       <PdvsTab onIris={abrirIris} visible={tab==="pdvs"} orgs={orgs} allOrgs={allOrgs} setOrgs={setOrgs} visits={visits} plocs={plocs} active={active} ldId={ldId} geoErr={geoErr} user={user} token={token} syncing={syncing} syncMsg={syncMsg} onSync={doSync} onCheckin={checkin} onCheckout={o2=>setCoTarget(o2)} onEdit={o2=>setEditTarget(o2)} onPerson={o2=>setPersonTarget(o2)} onQuick={quickAction} onOpenFicha={o2=>{setCrmFocus({org:o2,t:Date.now()});setTab("crm_empresas");if(mob)setNavOpen(false);}} focusReq={focusReq} rfv={rfvMap} excl={exclOrgs} pendMapa={pendMapa} prospDe={prospDe}/>
       <CrmTab onIris={abrirIris} visible={tab.startsWith("crm")} prospDe={prospDe} onProspSalvar={salvarProsp} onIrRotas={()=>{try{localStorage.setItem("jc:rotasModo","planejar");}catch{}setTab("rotas");}} onProspFim={x=>{fetch(`${DASH_CRM}/api/crm/prospeccoes?id=${x.id}`,{method:"DELETE",headers:{"X-Session":token}}).catch(()=>{});setProspMap(p=>{const n={...p};n[x.chave]=(n[x.chave]||[]).filter(y=>y.id!==x.id);return n;});}} secao={tab.startsWith("crm")?tab.replace("crm_",""):"inicio"} bump={crmBump} focus={crmFocus} onCrmChange={()=>setCrmBump(b=>b+1)} token={token} user={user} allOrgs={allOrgs} visits={visits} plocs={plocs} onEdit={o2=>setEditTarget(o2)} onPerson={o2=>setPersonTarget(o2)} rfv={rfvMap} onNovaEmpresa={()=>setSearchAdd(true)} excl={exclOrgs} pessoasQ={pessoaQ0} onRemoto={quickAction}/>
@@ -532,8 +517,8 @@ export default function App(){
       {tab==="rotas"&&<RotasTab onIris={abrirIris} excl={exclOrgs} onEdit={o2=>setEditTarget(o2)} onNovaEmpresa={()=>setSearchAdd(true)} onProspSalvar={salvarProsp} onCrmChange={()=>setCrmBump(b=>b+1)} sel={rotasSel} setSel={setRotasSel} visits={visits} dayBases={dayBases} user={user} plocs={plocs} orgs={orgs} rfv={rfvMap} token={token} pendMapa={pendMapa} prospDe={prospDe} onOpenFicha={o2=>{setCrmFocus({org:o2,t:Date.now()});setTab("crm_empresas");if(mob)setNavOpen(false);}}/>}
       {tab==="analise"&&<Suspense fallback={<p style={{color:S.ts,textAlign:"center",padding:"2rem 0"}}>Carregando análise…</p>}><AnaliseTab token={token} allOrgs={allOrgs} rfv={rfvMap} user={user} isAdmin={isAdmin} onOpenFicha={o2=>{setCrmFocus({org:o2,t:Date.now()});setTab("crm_empresas");if(mob)setNavOpen(false);}}/></Suspense>}
       {tab==="relatorio"&&<Suspense fallback={<p style={{color:S.ts,textAlign:"center",padding:"2rem 0"}}>Carregando relatório…</p>}><RelatorioTab visits={visits} dayBases={dayBases} user={user} token={token} plocs={plocs} onEditBase={(d,start,end,uid)=>{const key=uid?uid+"_"+d:d;setDayBases(p=>{const n={...p,[key]:{...p[key],start,end}};sS("jc:dayBases",n);return n;});}}/></Suspense>}
-          {tab==="funcoes"&&isAdmin&&<TelaEmbutida origem={JUVINA_ORIGEM} tema={tema} caminho="/voz/funcoes" query="embutido=1" titulo="Funções da Juvina" idFrame="juvina-funcoes" allow="clipboard-write" emoji="⚙" nome="Funções"/>}
-      {tab==="senhas"&&<TelaEmbutida origem={JUVINA_ORIGEM} tema={tema} caminho="/voz/cofre" query="embutido=1" titulo="Senhas dos sistemas" idFrame="juvina-senhas" allow="clipboard-write" emoji="🔑" nome="Senhas"/>}
+          {tab==="funcoes"&&isAdmin&&<TelaEmbutida origem={JUVINA_ORIGEM} tema={tema} caminho="/voz/funcoes" query="embutido=1" titulo="Funções da Juvina" idFrame="juvina-funcoes" allow="clipboard-write" emoji="" nome="Funções"/>}
+      {tab==="senhas"&&<TelaEmbutida origem={JUVINA_ORIGEM} tema={tema} caminho="/voz/cofre" query="embutido=1" titulo="Senhas dos sistemas" idFrame="juvina-senhas" allow="clipboard-write" emoji="" nome="Senhas"/>}
       {tab==="equipe"&&isAdmin&&<EquipeTab sel={equipeSel} setSel={setEquipeSel} plocs={plocs} dayBases={dayBases} user={user} visits={visits} token={token} bump={crmBump}/>}
       <AgendaTab visible={tab==="agenda"} token={token} user={user} allOrgs={allOrgs} bump={crmBump} onCrmChange={()=>setCrmBump(b=>b+1)}/>
 
@@ -553,17 +538,17 @@ export default function App(){
         onLogout={sair}
       />}
       </div></div>
-    </div>
+
+    <BarraCelular itens={ATALHOS} ativo={navAtivo} onIr={t=>{setMenuMob(null);if(navAtivo(t.id)){const el=document.querySelector(".jc-main");if(el)el.scrollTo({top:0,behavior:"smooth"});return;}irPara(t.id);}} menuAberto={menuMob==="baixo"} onMenu={()=>setMenuMob(m=>m==="baixo"?null:"baixo")}
+      painel={menuMob==="baixo"&&<PainelMenu grupos={GRUPOS} tab={tab} baixo onIr={it=>{setMenuMob(null);irPara(it.id);}} rodape={rodapeMenu} onFechar={()=>setMenuMob(null)}/>}/>
 
     {/* Voltar ao topo */}
-    {!embutida&&<button onClick={()=>{const el=document.querySelector(".jc-main");if(el)el.scrollTo({top:0,behavior:"smooth"});}} style={{position:"fixed",bottom:mob?84:24,right:16,width:44,height:44,borderRadius:50,background:S.pri,border:"none",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:`0 3px 12px ${S.pri}66`,zIndex:30,cursor:"pointer",padding:0}}><ChevronUp size={22} strokeWidth={2.5} color="#fff"/></button>}
+    {!embutida&&mostraTopo&&<button onClick={()=>{const el=document.querySelector(".jc-main");if(el)el.scrollTo({top:0,behavior:"smooth"});}} className="jc-topo" aria-label="Voltar ao topo" style={{position:"fixed",right:16,width:44,height:44,borderRadius:3,background:S.sol.pri,border:"none",display:"flex",alignItems:"center",justifyContent:"center",zIndex:30,cursor:"pointer",padding:0}}><ChevronUp size={22} strokeWidth={2.5} color="#fff"/></button>}
 
-    {/* BOTTOM NAV — só no celular (agilidade de campo); no desktop a navegação é a sidebar */}
-    {mob&&<div style={{position:"fixed",bottom:0,left:0,right:0,background:`linear-gradient(180deg, ${S.chrome}, ${S.chromeTop})`,borderTop:`1px solid ${S.chromeBdr}`,display:"flex",justifyContent:"center",zIndex:40,boxShadow:`0 -6px 18px ${S.contentShadow}`}}><div style={{display:"flex",width:"100%",padding:"5px 4px"}}>{tabs.map(t=>{const act=navAtivo(t.id);return <button key={t.id} onClick={()=>{if(t.id==="iris"){abrirIrisMenu();return;}if(t.id==="mapa")setMapaLigado(true);setTab(t.id);}} style={{flex:1,border:"none",borderRadius:10,margin:"0 2px",background:act?S.navActive:"transparent",padding:"6px 2px 5px",fontSize:10,fontWeight:act?700:400,color:act?S.navActiveFg:S.navFg,display:"flex",flexDirection:"column",alignItems:"center",gap:2,cursor:"pointer"}}><t.I size={22} strokeWidth={act?2.2:1.6}/>{t.l}</button>;})}</div></div>}
 
     {coTarget&&<NoteModal token={token} marcasCompra={marcasCompraDe((allOrgs||[]).find(o=>o.id===coTarget.id)||coTarget)} marcasProsp={prospDe((allOrgs||[]).find(o=>o.id===coTarget.id)||coTarget).map(x=>x.industria)} org={coTarget} pendencias={active&&coTarget.id===active.orgId?pendAtivas:[]} onSave={checkout} onCancel={()=>setCoTarget(null)}/>}
-    {sugestao&&sugestao.itens[sugestao.i]&&(()=>{const x=sugestao.itens[sugestao.i];const o=x.org;const g=plocs[o.id];return(<div role="status" aria-live="polite" style={{position:"fixed",left:12,right:12,bottom:mob?88:24,zIndex:55,display:"flex",justifyContent:"center",pointerEvents:"none"}}>
-      <div style={{pointerEvents:"auto",width:"100%",maxWidth:460,background:S.cardSolid,border:`1px solid ${S.brd}`,borderRadius:12,padding:"12px 14px",boxShadow:"0 10px 30px rgba(0,0,0,.35)"}}>
+    {sugestao&&sugestao.itens[sugestao.i]&&(()=>{const x=sugestao.itens[sugestao.i];const o=x.org;const g=plocs[o.id];return(<div role="status" aria-live="polite" className="jc-flutua" style={{position:"fixed",left:12,right:12,zIndex:55,display:"flex",justifyContent:"center",pointerEvents:"none"}}>
+      <div style={{pointerEvents:"auto",width:"100%",maxWidth:460,background:S.cardSolid,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px",boxShadow:"var(--shadow-dropdown)"}}>
         <div style={{display:"flex",alignItems:"flex-start",gap:10}}>
           <div style={{flex:1,minWidth:0}}>
             <p style={{margin:0,fontSize:12.5,color:S.t2}}>Próxima visita{sugestao.cidade?` em ${rotuloArea(sugestao.cidade)}`:""}{x.rfv?` · ${x.rfv}`:""}{sugestao.itens.length>1?` · ${sugestao.i+1} de ${sugestao.itens.length}`:""}</p>
@@ -573,7 +558,7 @@ export default function App(){
           <button onClick={()=>setSugestao(null)} aria-label="Fechar sugestão" style={{width:36,height:36,border:"none",background:"transparent",color:S.ts,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:18}}>×</button>
         </div>
         <div style={{display:"flex",gap:6,marginTop:10,flexWrap:"wrap"}}>
-          <button onClick={()=>{window.open(`https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lng}&travelmode=driving`,"_blank","noopener");setSugestao(null);}} style={{flex:"1 1 110px",height:40,fontSize:13.5,fontWeight:600,background:S.pri,border:"none",color:"#fff"}}>Traçar rota</button>
+          <button onClick={()=>{window.open(`https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lng}&travelmode=driving`,"_blank","noopener");setSugestao(null);}} style={{flex:"1 1 110px",height:40,fontSize:13.5,fontWeight:600,background:S.sol.pri,border:"none",color:"#fff"}}>Traçar rota</button>
           <button onClick={()=>{setTab("pdvs");setFocusReq({id:o.id,name:o.nickname||o.name,t:Date.now()});setSugestao(null);}} style={{flex:"1 1 90px",height:40,fontSize:13.5}}>Ver cliente</button>
           {sugestao.itens.length>1&&<button onClick={()=>setSugestao(s=>({...s,i:(s.i+1)%s.itens.length}))} style={{flex:"1 1 80px",height:40,fontSize:13.5}}>Outro</button>}
           <button onClick={()=>{sS("jc:semSugestao",todayLocal());setSugestao(null);}} style={{flex:"1 1 100px",height:40,fontSize:12.5,border:"none",color:S.ts}}>Não sugerir hoje</button>

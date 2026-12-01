@@ -1,5 +1,6 @@
 // TeamCheck — aba RelatorioTab
 import { useState, useMemo } from "react";
+import { Pencil } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { toLocalDate, todayLocal, USERS, S, PC, fT, fD, fDS, mins, hrsMin, hav, csv, getBase, getEnd, getVCoord, getVEndCoord, temCoord, checkoutEsquecido, saidaEfetiva, dedupVisitas, jornadaDia } from "../lib";
 import { BaseEditInline, Kpi, SegTabs, DateField } from "../components";
@@ -62,15 +63,15 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
     const lastCheckout=pv.length&&pv[pv.length-1]?.checkoutTime?fT(saidaEfetiva(pv[pv.length-1])):"-";
     return(<div>
     {user?.id===743088&&<div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
-      <button onClick={()=>setSelUser(String(user.id))} style={{flex:"1 1 140px",textAlign:"center",padding:11,borderRadius:11,fontSize:13.5,fontWeight:isMe?600:500,background:S.card,border:isMe?`1.5px solid var(--chrome)`:`1px solid ${S.brd}`,color:isMe?S.pl:S.ts,cursor:"pointer"}}>Meus dados</button>
-      {USERS.filter(u=>String(u.id)!==String(user.id)).map(u=>{const on=String(selUser)===String(u.id);return <button key={u.id} onClick={()=>setSelUser(String(u.id))} style={{flex:"1 1 140px",textAlign:"center",padding:11,borderRadius:11,fontSize:13.5,fontWeight:on?600:500,background:S.card,border:on?`1.5px solid ${S.acc}`:`1px solid ${S.brd}`,color:on?S.acc:S.ts,cursor:"pointer"}}>{u.n}</button>;})}
+      <button onClick={()=>setSelUser(String(user.id))} style={{flex:"1 1 140px",textAlign:"center",padding:11,borderRadius:4,fontSize:13.5,fontWeight:isMe?600:500,background:S.card,border:isMe?`1.5px solid var(--chrome)`:`1px solid ${S.brd}`,color:isMe?S.pl:S.ts,cursor:"pointer"}}>Meus dados</button>
+      {USERS.filter(u=>String(u.id)!==String(user.id)).map(u=>{const on=String(selUser)===String(u.id);return <button key={u.id} onClick={()=>setSelUser(String(u.id))} style={{flex:"1 1 140px",textAlign:"center",padding:11,borderRadius:4,fontSize:13.5,fontWeight:on?600:500,background:S.card,border:on?`1.5px solid ${S.acc}`:`1px solid ${S.brd}`,color:on?S.acc:S.ts,cursor:"pointer"}}>{u.n}</button>;})}
     </div>}
-    <div style={{display:"flex",gap:10,marginBottom:16,alignItems:"center"}}>
-      <DateField value={sd} onChange={setSd} today={todayLocal()} placeholder="Início" style={{flex:1}}/>
+    <div style={{display:"flex",gap:10,marginBottom:16,alignItems:"center",flexWrap:"wrap"}}>
+      <DateField value={sd} onChange={setSd} today={todayLocal()} placeholder="Início" style={{flex:"1 1 130px"}}/>
       <span style={{color:S.ts,fontSize:13}}>até</span>
-      <DateField value={ed} onChange={setEd} today={todayLocal()} placeholder="Fim" style={{flex:1}}/>
+      <DateField value={ed} onChange={setEd} today={todayLocal()} placeholder="Fim" style={{flex:"1 1 130px"}}/>
     </div>
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12,marginBottom:16}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(150px,100%),1fr))",gap:12,marginBottom:16}}>
       <Kpi k="Visitas" v={pv.length}/>
       <Kpi k="Dias" v={bd.length}/>
       <Kpi k="Jornada" v={hrsMin(workH)}/>
@@ -80,49 +81,49 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
     </div>
     {/* Gráfico "Visitas por dia" — recharts, mesmo padrão do Overview do Dashboard */}
     {bd.length>0&&(()=>{const chartData=[...bd].reverse().map(([dt,dvs])=>({d:fDS(dt+"T12:00"),v:dvs.length}));return(
-      <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:14,padding:"16px 18px 8px",marginBottom:16}}>
+      <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"16px 18px 8px",marginBottom:16}}>
         <div style={{fontSize:14,fontWeight:600,color:S.txt,marginBottom:10}}>Visitas por dia</div>
         <div style={{width:"100%",height:Math.max(180,Math.min(280,chartData.length*14+80))}}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{top:4,right:8,bottom:4,left:-22}}>
               <CartesianGrid stroke={"rgba(var(--t3-rgb),.15)"} vertical={false}/>
-              <XAxis dataKey="d" tick={{fontSize:10,fill:"var(--t3)",fontFamily:"'IBM Plex Mono',monospace"}} axisLine={false} tickLine={false}/>
-              <YAxis allowDecimals={false} tick={{fontSize:10,fill:"var(--t3)",fontFamily:"'IBM Plex Mono',monospace"}} axisLine={false} tickLine={false}/>
-              <Tooltip cursor={{fill:"rgba(var(--t3-rgb),.08)"}} contentStyle={{background:"var(--card-solid)",border:`1px solid var(--bdr)`,borderRadius:10,fontSize:12,color:"var(--t1)"}} labelStyle={{color:"var(--t1)",fontWeight:600}} formatter={(v)=>[v,"Visitas"]}/>
+              <XAxis dataKey="d" tick={{fontSize:11,fill:"var(--t3)",fontFamily:"'IBM Plex Mono',monospace"}} axisLine={false} tickLine={false}/>
+              <YAxis allowDecimals={false} tick={{fontSize:11,fill:"var(--t3)",fontFamily:"'IBM Plex Mono',monospace"}} axisLine={false} tickLine={false}/>
+              <Tooltip cursor={{fill:"rgba(var(--t3-rgb),.08)"}} contentStyle={{background:"var(--card-solid)",border:`1px solid var(--bdr)`,borderRadius:4,fontSize:12,color:"var(--t1)"}} labelStyle={{color:"var(--t1)",fontWeight:600}} formatter={(v)=>[v,"Visitas"]}/>
               <Bar dataKey="v" fill={PC[0]} radius={[4,4,0,0]} maxBarSize={34}/>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>);})()}
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(340px,1fr))",gap:16,alignItems:"start"}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(340px,100%),1fr))",gap:16,alignItems:"start"}}>
     <div>
-{bd.length>0&&(isMe||user?.id===743088)&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:12,padding:"10px 14px",marginBottom:12}}>
+{bd.length>0&&(isMe||user?.id===743088)&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"10px 14px",marginBottom:12}}>
       <div style={{fontSize:14,fontWeight:600,color:S.txt,marginBottom:10}}>Origem / Destino {!isMe?`(${repUserName})`:""} por dia <span style={{fontSize:11,fontWeight:400,color:S.td}}>· toque para corrigir</span></div>
       {bd.map(([dt])=>{const sb=getRepBase(dt);const eb=getRepEnd(dt);return(
-        <div key={dt} className="hr" onClick={()=>setEditDay(editDay===dt?null:dt)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,padding:"9px 8px",borderRadius:8,cursor:"pointer"}}>
+        <div key={dt} className="hr" onClick={()=>setEditDay(editDay===dt?null:dt)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,padding:"9px 8px",borderRadius:4,cursor:"pointer"}}>
           <span className="mono" style={{fontSize:12.5,fontWeight:600,color:S.t2}}>{fDS(dt+"T12:00")}</span>
-          <span style={{fontSize:12.5,color:S.pl,flex:1,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sb?.label||"Casa"} → {eb?.label||"Casa"}{eb&&!temCoord(eb)?" ⚠️ sem GPS":""}</span>
-          <span style={{width:28,height:28,borderRadius:7,border:`1px solid ${S.inpBdr}`,background:S.inp,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,flexShrink:0}}>✏️</span>
+          <span style={{fontSize:12.5,color:S.pl,flex:1,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sb?.label||"Casa"} → {eb?.label||"Casa"}{eb&&!temCoord(eb)?" sem GPS":""}</span>
+          <span style={{width:28,height:28,borderRadius:4,border:`1px solid ${S.inpBdr}`,background:S.inp,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,flexShrink:0}}><Pencil size={13} strokeWidth={1.8}/></span>
         </div>);})}
     </div>}
     {editDay&&<BaseEditInline day={editDay} dayBases={dayBases} userId={repUserId} dayKey={!isMe?repUserId+"_"+editDay:editDay} plocs={plocs} lastVisitCoord={bd.find(([d])=>d===editDay)?getVEndCoord([...bd.find(([d])=>d===editDay)[1]].sort((a,b)=>new Date(b.checkinTime)-new Date(a.checkinTime))[0],plocs):null} onSave={(d,start,end)=>{onEditBase(d,start,end,!isMe?repUserId:null);setEditDay(null);}} onCancel={()=>setEditDay(null)}/>}
     <div style={{display:"flex",gap:6,marginBottom:12}}>
       {/* FIX: Export with correct user name and bases */}
-      <button onClick={()=>{const rows=[["Data","Vendedor","Origem","Destino","Visitas","Km","Jornada líquida","Jornada bruta","Intervalo","Clientes"]];bd.forEach(([dt,dvs])=>{const sr=[...dvs].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));if(!sr.length)return;const b2=getRepBase(dt);const eb=getRepEnd(dt);const dk=calcDayKm(dvs,dt);rows.push([fD(dt+"T12:00"),repUserName,b2?.label||"Casa",eb?.label||"Casa",dvs.length,dk.toFixed(1),(()=>{const j=jornadaDia(sr);return hrsMin(j.liquida);})(),(()=>{const j=jornadaDia(sr);return hrsMin(j.bruto);})(),(()=>{const j=jornadaDia(sr);return j.intervalo?hrsMin(j.intervalo)+(j.medido?"":" (padrão)"):"—";})(),dvs.map(v=>v.orgName).join(", ")]);});rows.push([],["TOTAL","","","",pv.length,totKm.toFixed(1),hrsMin(workH),"","",""]);csv(rows,`km-${repUserName}-${sd}-${ed}.csv`);}} style={{flex:1,textAlign:"center",padding:9,borderRadius:8,fontSize:12.5,fontWeight:500,border:`1px solid ${S.inpBdr}`,color:S.t2,background:"transparent"}}>Exportar resumo</button>
+      <button onClick={()=>{const rows=[["Data","Vendedor","Origem","Destino","Visitas","Km","Jornada líquida","Jornada bruta","Intervalo","Clientes"]];bd.forEach(([dt,dvs])=>{const sr=[...dvs].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));if(!sr.length)return;const b2=getRepBase(dt);const eb=getRepEnd(dt);const dk=calcDayKm(dvs,dt);rows.push([fD(dt+"T12:00"),repUserName,b2?.label||"Casa",eb?.label||"Casa",dvs.length,dk.toFixed(1),(()=>{const j=jornadaDia(sr);return hrsMin(j.liquida);})(),(()=>{const j=jornadaDia(sr);return hrsMin(j.bruto);})(),(()=>{const j=jornadaDia(sr);return j.intervalo?hrsMin(j.intervalo)+(j.medido?"":" (padrão)"):"—";})(),dvs.map(v=>v.orgName).join(", ")]);});rows.push([],["TOTAL","","","",pv.length,totKm.toFixed(1),hrsMin(workH),"","",""]);csv(rows,`km-${repUserName}-${sd}-${ed}.csv`);}} style={{flex:1,textAlign:"center",padding:9,borderRadius:4,fontSize:12.5,fontWeight:500,border:`1px solid ${S.inpBdr}`,color:S.t2,background:"transparent"}}>Exportar resumo</button>
       {/* FIX: Detailed export with Km column */}
       <button onClick={()=>{const rows=[["Data","In","Out","Min","Cliente","Cidade","Km Trecho","Tipo","Obs","Venda","Conferir"]];
         bd.forEach(([dt,dvs])=>{const sr=[...dvs].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));const segs=calcSegKm(sr,dt);const b2=getRepBase(dt);const eb=getRepEnd(dt);
           sr.forEach((v,i)=>{const segKm=segs[i]||0;
-            const esq=checkoutEsquecido(v);const conf=[v.divergent?`⚠️ GPS a ${v.divDist||"?"}m do cadastro`:"",esq?`⚠️ Check-out esquecido (fechado em ${fDS(v.checkoutTime)} ${fT(v.checkoutTime)})`:""].filter(Boolean).join(" · ");
+            const esq=checkoutEsquecido(v);const conf=[v.divergent?`GPS a ${v.divDist||"?"}m do cadastro`:"",esq?`Check-out esquecido (fechado em ${fDS(v.checkoutTime)} ${fT(v.checkoutTime)})`:""].filter(Boolean).join(" · ");
             rows.push([fD(v.checkinTime),fT(v.checkinTime),esq?`${fDS(v.checkoutTime)} ${fT(v.checkoutTime)}`:fT(v.checkoutTime),mins(v.checkinTime,saidaEfetiva(v)),v.orgName,v.city||"",segKm>0?segKm.toFixed(1):"0",v.taskType||"VISITA",v.note||"",v.sale?`${v.sale.brand} R$${v.sale.value}`:"",conf])});
           const last=sr[sr.length-1];const lc=getVEndCoord(last,plocs);const endB=eb||b2;
           if(temCoord(endB)&&lc){const retKm=hav(lc.lat,lc.lng,endB.lat,endB.lng)*1.3;rows.push([fD(dt+"T12:00"),"","","","→ "+(endB?.label||"Casa"),"",retKm.toFixed(1),"RETORNO","","",""]);}
-          else if(endB)rows.push([fD(dt+"T12:00"),"","","","→ "+(endB.label||"Destino"),"","0","RETORNO","","","⚠️ Destino sem GPS — roteiro não foi fechado; corrija em Origem / Destino"]);
+          else if(endB)rows.push([fD(dt+"T12:00"),"","","","→ "+(endB.label||"Destino"),"","0","RETORNO","","","Destino sem GPS — roteiro não foi fechado; corrija em Origem / Destino"]);
         });
-        csv(rows,`visitas-${repUserName}-${sd}-${ed}.csv`);}} style={{flex:1,textAlign:"center",padding:9,borderRadius:8,fontSize:12.5,fontWeight:500,background:"var(--chrome)",color:"#fff",border:"none"}}>Exportar detalhado</button>
+        csv(rows,`visitas-${repUserName}-${sd}-${ed}.csv`);}} style={{flex:1,textAlign:"center",padding:9,borderRadius:4,fontSize:12.5,fontWeight:500,background:"var(--chrome)",color:"#fff",border:"none"}}>Exportar detalhado</button>
     </div>
     </div>
-{bd.length>0&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:12,padding:"12px 14px",marginBottom:12}}>
+{bd.length>0&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px",marginBottom:12}}>
       <div style={{fontSize:14,fontWeight:600,color:S.txt,marginBottom:12}}>Rotas por dia</div>
       {bd.map(([dt,dvs])=>{
         const sr=[...dvs].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));
@@ -137,21 +138,21 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
         return(<div key={dt} style={{marginBottom:10,paddingBottom:8,borderBottom:`1px solid ${S.brd}`}}>
           <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
             <span className="mono" style={{fontSize:12,fontWeight:600,color:S.t2,width:46,textAlign:"right",flexShrink:0}}>{fDS(dt+"T12:00")}</span>
-            <div style={{flex:1,height:9,background:"var(--track)",borderRadius:6,overflow:"hidden"}}><div style={{height:"100%",width:`${(dvs.length/mx)*100}%`,background:"linear-gradient(90deg,#38C6F5,#0578A6)",borderRadius:6,minWidth:4}}/></div>
+            <div style={{flex:1,height:9,background:"var(--track)",borderRadius:4,overflow:"hidden"}}><div style={{height:"100%",width:`${(dvs.length/mx)*100}%`,background:S.pri,borderRadius:4,minWidth:4}}/></div>
             <span style={{fontSize:12.5,fontWeight:700,color:S.txt,width:18,textAlign:"right",flexShrink:0}}>{dvs.length}</span>
           </div>
           <div style={{display:"flex",gap:4,marginLeft:48}}>
-            <span className="mono" style={{fontSize:10.5,color:S.acc,fontWeight:500}}>{sr[0]?fT(sr[0].checkinTime):"-"}</span>
-            <span style={{fontSize:10,color:S.ts}}>{dayKm>0?`· ${dayKm.toFixed(0)}km`:""} · {sr.length>=1?hrsMin(mins(sr[0].checkinTime,saidaEfetiva(sr[sr.length-1]))):"-"}</span>
-            {hasRoute&&<a href={mapsUrl} target="_blank" rel="noopener" style={{fontSize:10,color:S.acc,textDecoration:"none",fontWeight:600,marginLeft:"auto"}}>📍 Ver Rota</a>}
+            <span className="mono" style={{fontSize:11,color:S.acc,fontWeight:500}}>{sr[0]?fT(sr[0].checkinTime):"-"}</span>
+            <span style={{fontSize:11,color:S.ts}}>{dayKm>0?`· ${dayKm.toFixed(0)}km`:""} · {sr.length>=1?hrsMin(mins(sr[0].checkinTime,saidaEfetiva(sr[sr.length-1]))):"-"}</span>
+            {hasRoute&&<a href={mapsUrl} target="_blank" rel="noopener" className="jc-alvo" style={{fontSize:11,color:S.acc,textDecoration:"none",fontWeight:600,marginLeft:"auto"}}>Ver Rota</a>}
           </div>
           {/* Rota detalhada do dia */}
           <div style={{marginLeft:48,marginTop:4}}>
-            {sb&&<span style={{fontSize:9,color:S.td,display:"block"}}>{sb.label||"Casa"} →</span>}
+            {sb&&<span style={{fontSize:11,color:S.td,display:"block"}}>{sb.label||"Casa"} →</span>}
             {sr.map((v,i)=>{const c=getVCoord(v,plocs);const samePrev=i>0&&v.orgId===sr[i-1].orgId;
-              return !samePrev&&<span key={i} style={{fontSize:9,color:c?S.pl:S.td,display:"inline"}}>{i>0?" → ":""}{v.orgName}{!c?" ⚠️ sem GPS":""}{v.divergent?" ⚠️ GPS":""}{checkoutEsquecido(v)?" ⚠️ check-out esquecido":""}</span>;
+              return !samePrev&&<span key={i} style={{fontSize:11,color:c?S.pl:S.td,display:"inline"}}>{i>0?" → ":""}{v.orgName}{!c?" sem GPS":""}{v.divergent?" GPS":""}{checkoutEsquecido(v)?" check-out esquecido":""}</span>;
             })}
-            {eb&&<span style={{fontSize:9,color:S.td}}> → {eb.label||"Casa"}</span>}
+            {eb&&<span style={{fontSize:11,color:S.td}}> → {eb.label||"Casa"}</span>}
           </div>
         </div>);
       })}
