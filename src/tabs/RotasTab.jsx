@@ -33,7 +33,7 @@ function PlanejadoRealizado({token,user,sel,dvAll,plocs}){
   const kmPlan=kmDe(plan.map(t=>plocs?.[t.orgId]).filter(Boolean));const kmReal=kmDe(dvAll.filter(v=>!esc(v)).map(v=>getVCoord(v,plocs)).filter(Boolean));
   const hora=d=>{const t=String(d||"");const m=t.match(/T(\d\d:\d\d)/)||t.match(/ (\d\d:\d\d)/);return m?m[1]:"";};
   const linha=(nome,sub,cor,txt)=>(<div style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderTop:`1px solid ${S.brd}`}}><span style={{width:8,height:8,borderRadius:4,background:cor,flexShrink:0}}/><span style={{flex:1,minWidth:0,fontSize:13.5,color:S.txt,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{nome}</span><span className="num" style={{fontSize:12,color:S.ts}}>{sub}</span><span style={{fontSize:12.5,fontWeight:600,color:cor,width:70,textAlign:"right"}}>{txt}</span></div>);
-  return(<section aria-label="Planejado e realizado" style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"14px 16px",marginBottom:16}}>
+  return(<section aria-label="Planejado e realizado" style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"14px 16px",marginBottom:16, boxShadow: "var(--card-shadow)"}}>
     <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:10,flexWrap:"wrap",marginBottom:8}}>
       <h3 style={{margin:0,fontSize:15,fontWeight:700,color:S.txt}}>Planejado × realizado</h3>
       <span className="num" style={{fontSize:12.5,color:S.ts}}>{feitas.length} de {plan.length} feitas ({Math.round(feitas.length/plan.length*100)}%) · {extras.length} fora do plano · km {Math.round(kmPlan)} → {Math.round(kmReal)} (linha reta ×1,3)</span>
@@ -78,7 +78,7 @@ function RotasRealizado({sel,setSel,visits,dayBases,user,plocs,token}){
       <DateField value={sel} onChange={d=>setSel(d||todayLocal())} today={todayLocal()} marks={dayMarks} placeholder="Escolher dia" style={{minWidth:220}}/>
       {startBase&&<span style={{fontSize:12.5,color:S.ts}}>Origem: <b style={{color:S.t2}}>{startBase.label||"Casa"}</b>{endBase&&endBase!==startBase?<> · Destino: <b style={{color:S.t2}}>{endBase.label||"Casa"}</b></>:""}</span>}
     </div>
-    {dv.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(150px,100%),1fr))",gap:12,marginBottom:16}}>
+    {dv.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(150px,100%),1fr))",gap:14,marginBottom:16}}>
       <Kpi k="Km" v={totKm.toFixed(1)} u="km"/>
       <Kpi k="Jornada" v={hrsMin(workH)}/>
       <Kpi k="Visitas" v={dv.length}/>
@@ -86,7 +86,7 @@ function RotasRealizado({sel,setSel,visits,dayBases,user,plocs,token}){
     </div>}
     <PlanejadoRealizado token={token} user={user} sel={sel} dvAll={dvAll} plocs={plocs}/>
     {lo&&<p style={{color:S.ts,textAlign:"center",padding:"1rem 0"}}>Calculando rotas...</p>}{!dvAll.length&&!lo&&<p style={{color:S.ts,textAlign:"center",padding:"2rem 0"}}>Nenhuma visita</p>}
-    {dvAll.length>0&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"18px 20px"}}>
+    {dvAll.length>0&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"18px 20px", boxShadow: "var(--card-shadow)"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12,gap:10,flexWrap:"wrap"}}>
         <span style={{fontSize:14,fontWeight:600,color:S.txt}}>Roteiro do dia</span>
         {startBase&&dv.length>0&&<a href={`https://www.google.com/maps/dir/${startBase.lat},${startBase.lng}/${dv.map(v=>`${v.lat},${v.lng}`).join("/")}/${(temCoord(endBase)?endBase:startBase).lat},${(temCoord(endBase)?endBase:startBase).lng}`} target="_blank" rel="noopener" style={{fontSize:12.5,fontWeight:500,color:S.pl,textDecoration:"none"}}>Abrir no Google Maps</a>}
@@ -95,7 +95,7 @@ function RotasRealizado({sel,setSel,visits,dayBases,user,plocs,token}){
       <div style={{position:"relative",paddingLeft:4}}>
         <div style={{position:"absolute",left:15,top:16,bottom:16,width:2,background:S.brd}}/>
         {dvAll.map((v,i)=>{const seg=routes.find(r=>r.tp!=="bs"&&r.tp!=="be"&&r.f===v.orgName);return(<div key={i}>
-          <div style={{position:"relative",display:"flex",alignItems:"center",gap:12,padding:"9px 2px",background:v.divergent?S.dng+"12":"transparent",borderRadius:4}}>
+          <div style={{position:"relative",display:"flex",alignItems:"center",gap:12,padding:"9px 2px",background:v.divergent?S.dng+"12":"transparent",borderRadius:"var(--r-card)"}}>
             <div style={{position:"relative",zIndex:1,width:24,height:24,borderRadius:"50%",background:v.divergent?S.dng:"var(--chrome)",color:"#fff",fontSize:12,fontWeight:600,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:"0 0 0 3px var(--card-solid)"}}>{v.divergent?"!":i+1}</div>
             <div style={{flex:1,minWidth:0}}>
               <p style={{fontSize:13.5,fontWeight:600,margin:0,color:S.txt,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{v.orgName}{v.divergent&&<span style={{fontSize:11,color:S.dng,marginLeft:6,fontWeight:500}}>(deslocado {v.divDist}m)</span>}</p>
@@ -106,7 +106,7 @@ function RotasRealizado({sel,setSel,visits,dayBases,user,plocs,token}){
         </div>);})}
       </div>
       {routes.find(r=>r.tp==="be")&&<div style={{fontSize:12,color:S.pl,fontWeight:600,padding:"10px 0 6px",borderTop:`1px dashed ${S.brd}`,marginTop:6}}>Último → {endBase?.label||"Casa"} · {routes.find(r=>r.tp==="be").km.toFixed(1)} km</div>}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:S.cl,borderRadius:4,padding:"12px 16px",marginTop:10}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:S.cl,borderRadius:"var(--r-card)",padding:"12px 16px",marginTop:10}}>
         <span style={{fontSize:13,fontWeight:600,color:S.t2}}>Total percorrido</span>
         <span className="mono" style={{fontSize:18,fontWeight:700,color:S.txt}}>{totKm.toFixed(1)} km</span>
       </div>

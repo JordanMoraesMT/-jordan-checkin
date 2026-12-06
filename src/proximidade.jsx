@@ -171,8 +171,8 @@ export function CartaoSugestao({ sug, onCheckin, onCheckout, onDispensar, ldId }
   if (!sug) return null;
   const cidade = o => o?.addr?.city_name || o?.addr?.city || o?.city || "";
   const nome = o => o?.nickname || o?.name || "Cliente";
-  const btn = (cor, cheio) => ({ padding: "9px 14px", fontSize: 13, fontWeight: 700, borderRadius: 4, cursor: "pointer", border: `1px solid ${cor}`, background: cheio ? cor : "transparent", color: cheio ? "#fff" : cor, minHeight: 40 });
-  const caixa = { position: "sticky", top: 0, zIndex: 30, background: "var(--card-solid, #162236)", border: `1.5px solid ${S.ok}`, borderRadius: 4, padding: "12px 14px", marginBottom: 10, boxShadow: "var(--shadow-dropdown)" };
+  const btn = (cor, cheio) => ({ padding: "9px 14px", fontSize: 13, fontWeight: 700, borderRadius: "var(--r-ctl)", cursor: "pointer", border: `1px solid ${cor}`, background: cheio ? cor : "transparent", color: cheio ? "#fff" : cor, minHeight: 40 });
+  const caixa = { position: "sticky", top: 0, zIndex: 30, background: "var(--card-solid, #162236)", border: `1.5px solid ${S.ok}`, borderRadius: "var(--r-card)", padding: "12px 14px", marginBottom: 10, boxShadow: "var(--shadow-dropdown)" };
   if (sug.tipo === "out") {
     return (
       <div role="status" aria-live="polite" data-sugestao="checkout" style={{ ...caixa, borderColor: S.gold }}>

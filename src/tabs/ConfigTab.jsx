@@ -28,10 +28,10 @@ const soDig=x=>String(x||"").replace(/\D/g,"");
 const ASETA=<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>;
 const ARow=({emo,t,d,onClick,disabled,color})=>{const cor=color||S.pri;return(
   <div onClick={disabled?undefined:onClick} role="button"
-    style={{position:"relative",background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px 10px",overflow:"hidden",cursor:disabled?"default":"pointer",opacity:disabled?.6:1,transition:"border-color .18s"}}
+    style={{position:"relative",background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"12px 14px 10px",overflow:"hidden",cursor:disabled?"default":"pointer",opacity:disabled?.6:1,transition:"border-color .18s", boxShadow: "var(--card-shadow)"}}
     onMouseEnter={e=>{if(disabled)return;e.currentTarget.style.borderColor=cor;const b=e.currentTarget.querySelector(".cf-bar");if(b)b.style.transform="scaleX(1)";}}
     onMouseLeave={e=>{e.currentTarget.style.borderColor="";e.currentTarget.style.border=`1px solid ${S.brd}`;const b=e.currentTarget.querySelector(".cf-bar");if(b)b.style.transform="scaleX(0)";}}>
-    {emo?<div style={{width:36,height:36,borderRadius:4,display:"flex",alignItems:"center",justifyContent:"center",background:cor+"1c",fontSize:17,marginBottom:9}}>{emo}</div>:null}
+    {emo?<div style={{width:36,height:36,borderRadius:"var(--r-ctl)",display:"flex",alignItems:"center",justifyContent:"center",background:cor+"1c",fontSize:17,marginBottom:9}}>{emo}</div>:null}
     <div style={{fontSize:13.5,fontWeight:700,letterSpacing:"-.01em",color:S.txt}}>{t}</div>
     {d&&<div style={{fontSize:11.5,color:S.td,marginTop:4,lineHeight:1.4,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{d}</div>}
     <div style={{display:"flex",alignItems:"center",gap:5,marginTop:8,fontSize:11,fontWeight:600,color:cor}}>Abrir {ASETA}</div>
@@ -97,37 +97,37 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
     else alert("No Android (Chrome): toque nos 3 pontinhos ⋮ e depois em \"Instalar aplicativo\" (ou \"Adicionar à tela inicial\").\nNo computador: ícone de instalação na barra de endereço.");
   };
   return(<div>
-    {isAdmin&&<div style={{display:"flex",gap:5,background:S.cl,border:`1px solid ${S.brd}`,borderRadius:4,padding:4,marginBottom:16,maxWidth:420}}>
+    {isAdmin&&<div style={{display:"flex",gap:5,background:S.cl,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:4,marginBottom:16,maxWidth:420}}>
       {[["acoes","Ações & Sync"],["cadastros","Cadastros"]].map(([id,l])=>
-        <button key={id} onClick={()=>setSub(id)} style={{flex:1,textAlign:"center",padding:"9px 6px",borderRadius:4,fontSize:13,fontWeight:sub===id?600:500,background:sub===id?"var(--card-solid)":"transparent",color:sub===id?S.pl:S.ts,boxShadow:"none",border:"none",cursor:"pointer"}}>{l}</button>)}
+        <button key={id} onClick={()=>setSub(id)} style={{flex:1,textAlign:"center",padding:"9px 6px",borderRadius:"var(--r-ctl)",fontSize:13,fontWeight:sub===id?600:500,background:sub===id?"var(--card-solid)":"transparent",color:sub===id?S.pl:S.ts,boxShadow:"none",border:"none",cursor:"pointer"}}>{l}</button>)}
     </div>}
     {isAdmin&&sub==="cadastros"?<ConfigCatalogos token={token}/>:<div>
-    <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"1rem",marginBottom:12,boxShadow:S.shadow}}>
+    <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"1rem",marginBottom:12,boxShadow:S.shadow}}>
       <p style={{fontSize:13,fontWeight:700,color:S.txt,margin:"0 0 8px"}}>Tema</p>
       <div style={{display:"flex",gap:8}}>
-        <button onClick={()=>trocaTema("dark")} style={{flex:1,padding:"10px",fontSize:13,fontWeight:tema==="dark"?700:400,background:tema==="dark"?S.pri:"transparent",color:tema==="dark"?"#fff":S.ts,border:`1px solid ${tema==="dark"?S.pri:S.brd}`,borderRadius:4}}>Escuro</button>
-        <button onClick={()=>trocaTema("light")} style={{flex:1,padding:"10px",fontSize:13,fontWeight:tema==="light"?700:400,background:tema==="light"?S.pri:"transparent",color:tema==="light"?"#fff":S.ts,border:`1px solid ${tema==="light"?S.pri:S.brd}`,borderRadius:4}}>Claro</button>
+        <button onClick={()=>trocaTema("dark")} style={{flex:1,padding:"10px",fontSize:13,fontWeight:tema==="dark"?700:400,background:tema==="dark"?S.pri:"transparent",color:tema==="dark"?"#fff":S.ts,border:`1px solid ${tema==="dark"?S.pri:S.brd}`,borderRadius:"var(--r-ctl)"}}>Escuro</button>
+        <button onClick={()=>trocaTema("light")} style={{flex:1,padding:"10px",fontSize:13,fontWeight:tema==="light"?700:400,background:tema==="light"?S.pri:"transparent",color:tema==="light"?"#fff":S.ts,border:`1px solid ${tema==="light"?S.pri:S.brd}`,borderRadius:"var(--r-ctl)"}}>Claro</button>
       </div>
       <p style={{fontSize:11,color:S.td,margin:"8px 0 0"}}>Mesmo sistema de temas do Dashboard. A escolha fica salva neste aparelho.</p>
     </div>
-    {setSugLigado&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"1rem",marginBottom:12,boxShadow:S.shadow}}>
+    {setSugLigado&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"1rem",marginBottom:12,boxShadow:S.shadow}}>
       <InterruptorSugestao user={user} valor={!!sugLigado} onChange={setSugLigado}/>
     </div>}
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(240px,100%),1fr))",gap:12,marginBottom:12}}>
-    <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"16px 18px"}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(240px,100%),1fr))",gap:14,marginBottom:14}}>
+    <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"16px 18px", boxShadow: "var(--card-shadow)"}}>
       <p style={{fontSize:14,fontWeight:700,margin:"0 0 6px",color:S.txt}}>{user?.name}</p>
       {HOMES[user?.id]&&<p style={{fontSize:12,color:S.pl,margin:0}}>Casa: <b>{HOMES[user.id].label}</b></p>}
       {getBase(dayBases,today,user?.id)&&<p style={{fontSize:12,color:S.ts,margin:"2px 0 0"}}>Base hoje: {getBase(dayBases,today,user?.id)?.label||"Casa"}{getEnd(dayBases,today,user?.id)!==getBase(dayBases,today,user?.id)?` → ${getEnd(dayBases,today,user?.id)?.label||"Casa"}`:""}</p>}
     </div>
-    <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"16px 18px"}}>
+    <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"16px 18px", boxShadow: "var(--card-shadow)"}}>
       <p style={{fontSize:12.5,color:S.t2,margin:0}}>{orgs.length} clientes · {visits.length} visitas · {Object.keys(plocs).length} GPS</p>
       <p className="mono" style={{fontSize:11.5,color:syncStatus.startsWith?.("Erro")?S.dng:S.pl,margin:"6px 0 0"}}>Sync {syncStatus||"aguardando..."}</p>
-      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v139</p>
+      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v140</p>
     </div>
     </div>
     <ProgressBar active={syncing||histLoading||shareLoading} msg={syncing?syncMsg:histLoading?"Carregando historico...":"Enviando GPS..."}/>
     <div style={{display:"flex",flexDirection:"column",gap:9,marginBottom:16}}>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(230px,100%),1fr))",gap:10}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(230px,100%),1fr))",gap:14}}>
       <ARow emo="" t="Forçar sincronização" d="Baixa a carteira, o histórico e o estado da equipe/GPS" onClick={async()=>{setHistLoading(true);await onSync();await onLoadHistory();setHistLoading(false);onSyncPull();}} disabled={syncing||histLoading}/>
       <ARow emo="" t={shareLoading?"Enviando GPS...":`Compartilhar ${Object.keys(plocs).length} GPS com equipe`} d="Publica as localizações salvas neste aparelho" onClick={async()=>{if(!confirm("Compartilhar GPS com equipe?"))return;setShareLoading(true);await onShareGPS();setShareLoading(false);}} disabled={shareLoading}/>
       <ARow emo="" t="Definir jornada" d="Origem e destino do dia (casa, hotel...)" onClick={onShowDB}/>
@@ -146,7 +146,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
           <p style={{fontSize:12,fontWeight:600,color:S.gold,margin:"0 0 8px"}}>Administrador</p>
         </div>
         {/* GPS manual save */}
-        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px",marginBottom:8}}>
+        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"12px 14px",marginBottom:14, boxShadow: "var(--card-shadow)"}}>
           <p style={{fontSize:12,fontWeight:500,margin:"0 0 6px"}}>Salvar GPS de cliente</p>
           <input value={gpsAddSearch} onChange={e=>{setGpsAddSearch(e.target.value);setGpsAddTarget(null);setGpsAddLat(null);setGpsAddLng(null);}} placeholder="Buscar cliente por nome, CNPJ..." style={{width:"100%",marginBottom:6,fontSize:12}}/>
           {!gpsAddTarget&&gpsAddResults.length>0&&<div style={{maxHeight:160,overflowY:"auto"}}>
@@ -155,7 +155,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
               <p style={{fontSize:11,color:S.ts,margin:0}}>{o.cnpj||""} · {o.addr?.city_name||o.addr?.city||""}{plocs[o.id]?` · GPS: ${plocs[o.id].lat.toFixed(4)},${plocs[o.id].lng.toFixed(4)}`:""}</p>
             </div>)}
           </div>}
-          {gpsAddTarget&&<div style={{background:S.cl,borderRadius:4,padding:10,marginTop:4}}>
+          {gpsAddTarget&&<div style={{background:S.cl,borderRadius:"var(--r-card)",padding:10,marginTop:4}}>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
               <p style={{fontSize:12,fontWeight:600,margin:0}}>{gpsAddTarget.name}</p>
               <button onClick={()=>{setGpsAddTarget(null);setGpsAddLat(null);setGpsAddLng(null);}} style={{fontSize:11,padding:"2px 8px",color:S.td}}>✕</button>
@@ -165,7 +165,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
           </div>}
         </div>
         {/* GPS delete per client */}
-        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px"}}>
+        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"12px 14px", boxShadow: "var(--card-shadow)"}}>
           <p style={{fontSize:12,fontWeight:500,margin:"0 0 6px"}}>Apagar GPS de cliente</p>
           <input value={gpsSearch} onChange={e=>setGpsSearch(e.target.value)} placeholder="Buscar por nome, CNPJ..." style={{width:"100%",marginBottom:6,fontSize:12}}/>
           {gpsResults.length>0&&<div style={{maxHeight:200,overflowY:"auto"}}>
@@ -183,17 +183,17 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
         <button onClick={async()=>{if(!confirm("Forçar reload completo?\nIsto vai limpar cache e re-sincronizar todos os dados.\nVocê não perderá nada.\n\nUsado para corrigir caracteres especiais corrompidos."))return;try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.removeItem("jc:prefill");window.location.reload(true);}} style={{color:S.acc}}>Forçar reload (corrigir caracteres)</button>
         <button onClick={()=>{if(confirm(`Tem certeza que deseja apagar TODOS os ${Object.keys(plocs).length} GPS salvos?\nEssa ação não pode ser desfeita.`))onClearAllGPS();}} style={{color:S.gold}}>Limpar todos GPS PDVs</button>
         {/* Bulk update grupos (empresas) — com modelo pré-preenchido */}
-        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px",marginTop:8}}>
+        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"12px 14px",marginTop:8, boxShadow: "var(--card-shadow)"}}>
           <p style={{fontSize:12,fontWeight:600,margin:"0 0 4px",color:S.txt}}>Atualizar grupos em massa</p>
           <p style={{fontSize:11,color:S.ts,margin:"0 0 8px"}}>Baixe o modelo já preenchido com sua carteira, edite a coluna <b>Grupo</b> e reenvie. Colunas: CNPJ · Empresa · Grupo.</p>
-          <button onClick={()=>{const rows=[["CNPJ","Empresa","Grupo"]];[...allOrgs].sort((a,b)=>(a.name||a.nickname||"").localeCompare(b.name||b.nickname||"")).forEach(o=>rows.push([o.cnpj||"",o.name||o.nickname||"",(o.grupo||"").replace(/^Grupo:\s*/i,"").trim()]));csv(rows,`Jordan_Modelo_Grupos_${new Date().toISOString().slice(0,10)}.csv`);}} style={{width:"100%",marginBottom:8,padding:"9px",fontSize:12,fontWeight:600,background:S.pri+"18",border:`1px solid ${S.pri}66`,color:S.pl,borderRadius:4,cursor:"pointer"}}>Baixar modelo (empresas)</button>
+          <button onClick={()=>{const rows=[["CNPJ","Empresa","Grupo"]];[...allOrgs].sort((a,b)=>(a.name||a.nickname||"").localeCompare(b.name||b.nickname||"")).forEach(o=>rows.push([o.cnpj||"",o.name||o.nickname||"",(o.grupo||"").replace(/^Grupo:\s*/i,"").trim()]));csv(rows,`Jordan_Modelo_Grupos_${new Date().toISOString().slice(0,10)}.csv`);}} style={{width:"100%",marginBottom:8,padding:"9px",fontSize:12,fontWeight:600,background:S.pri+"18",border:`1px solid ${S.pri}66`,color:S.pl,borderRadius:"var(--r-ctl)",cursor:"pointer"}}>Baixar modelo (empresas)</button>
           <input type="file" accept=".csv" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;const text=await file.text();const rows=parseCSV(text);const body=rows.slice(1).map(cols=>({cnpj:soDig(cols[0]),grupo:(cols[cols.length-1]||"").trim()})).filter(r=>r.cnpj&&r.grupo);if(!body.length){alert("CSV vazio ou inválido.\nUse o modelo baixado (CNPJ · Empresa · Grupo).");e.target.value="";return;}if(!confirm(`Atualizar grupos em ${body.length} clientes no cadastro (D1)?`)){e.target.value="";return;}let ok=0,fail=0,notfound=0;const log=[];for(const r of body){const org=allOrgs.find(o=>soDig(o.cnpj)===r.cnpj);if(!org){notfound++;log.push(`${r.cnpj}: não encontrado`);continue;}try{await fetch(`${DASH}/api/crm/cliente-upsert`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({org_id:org.id,cnpj:soDig(org.cnpj)||null,grupo:r.grupo})});ok++;log.push(`${(org.name||"").slice(0,30)} → ${r.grupo}`);}catch(x){fail++;log.push(`${(org.name||"").slice(0,30)}: ${x.message}`);}}alert(`Concluído!\n${ok} atualizados\n${fail} falharam\n${notfound} não encontrados\n\n${log.slice(0,20).join("\n")}${log.length>20?`\n... +${log.length-20} mais`:""}`);e.target.value="";if(ok)await doSync();}} style={{width:"100%",fontSize:11,padding:6}}/>
         </div>
         {/* Bulk update pessoas (contatos) — com modelo pré-preenchido */}
-        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px",marginTop:8}}>
+        <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"12px 14px",marginTop:8, boxShadow: "var(--card-shadow)"}}>
           <p style={{fontSize:12,fontWeight:600,margin:"0 0 4px",color:S.txt}}>Atualizar pessoas em massa</p>
           <p style={{fontSize:11,color:S.ts,margin:"0 0 8px"}}>Baixe o modelo com os contatos, edite e reenvie. Linhas com <b>ID</b> são atualizadas; linhas sem ID (com CNPJ) criam contato novo. Colunas: ID · Nome · Empresa · CNPJ · Cargo · Telefone · WhatsApp · Email.</p>
-          <button onClick={async()=>{try{const r=await fetch(`${DASH}/api/crm/contatos-todos`,{headers:{"X-Session":token},cache:"no-store"});const d=await r.json();const cts=(d&&d.contatos)||[];const rows=[["ID","Nome","Empresa","CNPJ","Cargo","Telefone","WhatsApp","Email"]];cts.forEach(c=>rows.push([c.id||"",c.nome||"",c.empresa||"",c.cnpj||"",c.cargo||"",c.telefone||"",c.whatsapp||"",c.email||""]));csv(rows,`Jordan_Modelo_Pessoas_${new Date().toISOString().slice(0,10)}.csv`);}catch(x){alert("Não consegui baixar os contatos: "+x.message);}}} style={{width:"100%",marginBottom:8,padding:"9px",fontSize:12,fontWeight:600,background:S.pri+"18",border:`1px solid ${S.pri}66`,color:S.pl,borderRadius:4,cursor:"pointer"}}>Baixar modelo (pessoas)</button>
+          <button onClick={async()=>{try{const r=await fetch(`${DASH}/api/crm/contatos-todos`,{headers:{"X-Session":token},cache:"no-store"});const d=await r.json();const cts=(d&&d.contatos)||[];const rows=[["ID","Nome","Empresa","CNPJ","Cargo","Telefone","WhatsApp","Email"]];cts.forEach(c=>rows.push([c.id||"",c.nome||"",c.empresa||"",c.cnpj||"",c.cargo||"",c.telefone||"",c.whatsapp||"",c.email||""]));csv(rows,`Jordan_Modelo_Pessoas_${new Date().toISOString().slice(0,10)}.csv`);}catch(x){alert("Não consegui baixar os contatos: "+x.message);}}} style={{width:"100%",marginBottom:8,padding:"9px",fontSize:12,fontWeight:600,background:S.pri+"18",border:`1px solid ${S.pri}66`,color:S.pl,borderRadius:"var(--r-ctl)",cursor:"pointer"}}>Baixar modelo (pessoas)</button>
           <input type="file" accept=".csv" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;const text=await file.text();const rows=parseCSV(text);const hdr=(rows[0]||[]).map(h=>h.toLowerCase());const ix=n=>hdr.findIndex(h=>h.includes(n));const iId=ix("id"),iNome=ix("nome"),iCnpj=ix("cnpj"),iCargo=ix("cargo"),iTel=ix("telefone"),iWa=ix("whats"),iMail=ix("mail");const body=rows.slice(1).map(c=>({id:iId>=0?(c[iId]||"").trim():"",nome:iNome>=0?(c[iNome]||"").trim():"",cnpj:iCnpj>=0?soDig(c[iCnpj]):"",cargo:iCargo>=0?(c[iCargo]||"").trim():"",telefone:iTel>=0?(c[iTel]||"").trim():"",whatsapp:iWa>=0?(c[iWa]||"").trim():"",email:iMail>=0?(c[iMail]||"").trim():""})).filter(r=>r.id||(r.nome&&r.cnpj));if(!body.length){alert("CSV vazio ou inválido.\nUse o modelo baixado (Pessoas).");e.target.value="";return;}if(!confirm(`Processar ${body.length} contatos?\nCom ID = atualizar · sem ID = criar novo.`)){e.target.value="";return;}let upd=0,cri=0,fail=0,notfound=0;const log=[];for(const r of body){try{if(r.id){await fetch(`${DASH}/api/crm/contatos`,{method:"PUT",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({id:r.id,nome:r.nome,cargo:r.cargo,telefone:r.telefone,whatsapp:r.whatsapp,email:r.email})});upd++;log.push(`${r.nome.slice(0,28)}`);}else{const org=allOrgs.find(o=>soDig(o.cnpj)===r.cnpj);if(!org){notfound++;log.push(`${r.nome.slice(0,24)}: CNPJ ${r.cnpj} não achado`);continue;}await fetch(`${DASH}/api/crm/contatos`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({nome:r.nome,cargo:r.cargo,telefone:r.telefone,whatsapp:r.whatsapp,email:r.email,org_id:org.id,cnpj:r.cnpj||null})});cri++;log.push(`${r.nome.slice(0,28)} → ${(org.name||"").slice(0,20)}`);}}catch(x){fail++;log.push(`${r.nome.slice(0,24)}: ${x.message}`);}}alert(`Concluído!\n${upd} atualizados\n${cri} criados\n${fail} falharam\n${notfound} sem CNPJ\n\n${log.slice(0,20).join("\n")}${log.length>20?`\n... +${log.length-20} mais`:""}`);e.target.value="";}} style={{width:"100%",fontSize:11,padding:6}}/>
         </div>
       </>}

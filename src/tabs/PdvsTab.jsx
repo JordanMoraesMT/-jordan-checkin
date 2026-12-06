@@ -84,17 +84,17 @@ function PdvsTab({visible,orgs,allOrgs,setOrgs,visits,plocs,active,ldId,geoErr,u
   const cityOpts=useMemo(()=>ufSel.length?cities.filter(c=>orgs.some(o=>(o.addr?.city_name||o.addr?.city)===c&&ufSel.includes(o.addr?.state))):cities,[cities,ufSel,orgs]);
   return(<div style={{display:visible?"block":"none"}}>
         {/* ── v74: busca + "Filtros · N" recolhido + etiquetas dos filtros ativos ── */}
-        <div style={{display:"flex",alignItems:"center",gap:10,background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"0 12px",height:46,marginBottom:10}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"0 12px",height:46,marginBottom:14, boxShadow: "var(--card-shadow)"}}>
           <Search size={17} strokeWidth={1.8} color="var(--t3)" style={{flexShrink:0}}/>
           <input value={search} onChange={e=>{setSearch(e.target.value);setVc(PG);}} placeholder="Nome, CNPJ, cidade, bairro, segmento" aria-label="Buscar cliente" style={{flex:1,minWidth:0,border:"none",background:"transparent",padding:0,fontSize:15}}/>
           {search&&<button onClick={()=>{setSearch("");setVc(PG);}} aria-label="Limpar busca" style={{border:"none",padding:4,color:S.ts,display:"flex"}}><X size={16}/></button>}
         </div>
         <div style={{display:"flex",gap:6,alignItems:"center",overflowX:"auto",paddingBottom:2,marginBottom:filtAberto?10:6}}>
-          <button onClick={()=>setFiltAberto(v=>!v)} aria-expanded={filtAberto} style={{flexShrink:0,height:36,padding:"0 12px",borderRadius:4,display:"flex",alignItems:"center",gap:6,fontSize:13,fontWeight:600,border:`1px solid ${filtAberto||chips.length?S.txt:S.inpBdr}`,background:filtAberto||chips.length?S.txt:"transparent",color:filtAberto||chips.length?S.bg:S.txt}}><SlidersHorizontal size={14} strokeWidth={2}/>Filtros{chips.length?` · ${chips.length}`:""}</button>
-          {chips.map(c=><button key={c.k} onClick={c.tira} title="Remover filtro" style={{flexShrink:0,height:36,padding:"0 10px 0 12px",borderRadius:4,display:"flex",alignItems:"center",gap:6,fontSize:13,border:`1px solid ${S.inpBdr}`,background:"transparent",color:S.txt,whiteSpace:"nowrap"}}>{c.l}<X size={12} strokeWidth={2.2} color="var(--t3)"/></button>)}
+          <button onClick={()=>setFiltAberto(v=>!v)} aria-expanded={filtAberto} style={{flexShrink:0,height:36,padding:"0 12px",borderRadius:"var(--r-ctl)",display:"flex",alignItems:"center",gap:6,fontSize:13,fontWeight:600,border:`1px solid ${filtAberto||chips.length?S.txt:S.inpBdr}`,background:filtAberto||chips.length?S.txt:"transparent",color:filtAberto||chips.length?S.bg:S.txt}}><SlidersHorizontal size={14} strokeWidth={2}/>Filtros{chips.length?` · ${chips.length}`:""}</button>
+          {chips.map(c=><button key={c.k} onClick={c.tira} title="Remover filtro" style={{flexShrink:0,height:36,padding:"0 10px 0 12px",borderRadius:"var(--r-ctl)",display:"flex",alignItems:"center",gap:6,fontSize:13,border:`1px solid ${S.inpBdr}`,background:"transparent",color:S.txt,whiteSpace:"nowrap"}}>{c.l}<X size={12} strokeWidth={2.2} color="var(--t3)"/></button>)}
           {chips.length>1&&<button onClick={limparTudo} style={{flexShrink:0,height:36,padding:"0 8px",border:"none",background:"transparent",color:S.ts,fontSize:13}}>Limpar</button>}
         </div>
-        {filtAberto&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:12,marginBottom:12,display:"flex",flexDirection:"column",gap:10}}>
+        {filtAberto&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:12,marginBottom:14,display:"flex",flexDirection:"column",gap:10, boxShadow: "var(--card-shadow)"}}>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(150px,100%),1fr))",gap:8}}>
             <MultiSelect values={catSel} onChange={v=>{setCatSel(v);setVc(PG);}} placeholder="Status" allLabel="Todos" colorFor={c=>CC[c]||S.pri} options={CATS}/>
             <MultiSelect values={ownerSel} onChange={v=>{setOwnerSel(v);setVc(PG);}} placeholder="Responsável" allLabel="Todos" options={owners}/>
@@ -111,8 +111,8 @@ function PdvsTab({visible,orgs,allOrgs,setOrgs,visits,plocs,active,ldId,geoErr,u
           <div>
             <p style={{fontSize:12.5,color:S.t2,margin:"0 0 6px"}}>Visitas</p>
             <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
-              {[["not_visited","Sem visita"],["visited","Visitados"]].map(([m,l])=><button key={m} onClick={()=>{setVisitMode(visitMode===m?"all":m);setVc(PG);}} style={{height:36,padding:"0 12px",fontSize:13,borderRadius:4,border:`1px solid ${visitMode===m?S.txt:S.inpBdr}`,background:visitMode===m?S.txt:"transparent",color:visitMode===m?S.bg:S.t2,fontWeight:visitMode===m?600:400}}>{l}</button>)}
-              {[30,60,90].map(n=><button key={n} onClick={()=>{const d=new Date();d.setDate(d.getDate()-n);setVisitFrom(toLocalDate(d));setVisitTo(todayLocal());setVisitMode("not_visited");setVc(PG);}} style={{height:36,padding:"0 12px",fontSize:13,borderRadius:4,border:`1px solid ${S.inpBdr}`,background:"transparent",color:S.t2}}>sem visita {n}d+</button>)}
+              {[["not_visited","Sem visita"],["visited","Visitados"]].map(([m,l])=><button key={m} onClick={()=>{setVisitMode(visitMode===m?"all":m);setVc(PG);}} style={{height:36,padding:"0 12px",fontSize:13,borderRadius:"var(--r-ctl)",border:`1px solid ${visitMode===m?S.txt:S.inpBdr}`,background:visitMode===m?S.txt:"transparent",color:visitMode===m?S.bg:S.t2,fontWeight:visitMode===m?600:400}}>{l}</button>)}
+              {[30,60,90].map(n=><button key={n} onClick={()=>{const d=new Date();d.setDate(d.getDate()-n);setVisitFrom(toLocalDate(d));setVisitTo(todayLocal());setVisitMode("not_visited");setVc(PG);}} style={{height:36,padding:"0 12px",fontSize:13,borderRadius:"var(--r-ctl)",border:`1px solid ${S.inpBdr}`,background:"transparent",color:S.t2}}>sem visita {n}d+</button>)}
             </div>
             {visitMode!=="all"&&<div style={{display:"flex",gap:6,marginTop:8,alignItems:"center"}}>
               <DateField value={visitFrom} onChange={v=>{setVisitFrom(v);setVc(PG);}} today={todayLocal()} placeholder="De" style={{flex:1}}/>
@@ -127,10 +127,10 @@ function PdvsTab({visible,orgs,allOrgs,setOrgs,visits,plocs,active,ldId,geoErr,u
         </div>}
         {geoErr&&<p style={{fontSize:12,color:S.dng,margin:"0 0 8px"}}>{geoErr}</p>}
         {syncing&&!orgs.length&&<div style={{textAlign:"center",padding:"3rem 0"}}><div style={{width:36,height:36,border:`3px solid ${S.brd}`,borderTopColor:S.pri,borderRadius:"50%",margin:"0 auto 12px",animation:"spin 1s linear infinite"}}/><p style={{color:S.ts}}>{syncMsg}</p><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>}
-        {!syncing&&!orgs.length&&<div style={{textAlign:"center",padding:"2rem 0"}}><button onClick={()=>onSync()} style={{width:"100%",padding:16,fontSize:16,fontWeight:600,background:S.sol.pri,border:"none",borderRadius:4}}>Sincronizar Clientes</button></div>}
+        {!syncing&&!orgs.length&&<div style={{textAlign:"center",padding:"2rem 0"}}><button onClick={()=>onSync()} style={{width:"100%",padding:16,fontSize:16,fontWeight:600,background:S.sol.pri,border:"none",borderRadius:"var(--r-ctl)"}}>Sincronizar Clientes</button></div>}
         {orgs.length>0&&<><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",margin:"6px 2px 4px",gap:8,flexWrap:"wrap"}}>
           <span style={{fontSize:13,color:S.t2}}><b className="num" style={{color:S.txt,fontWeight:600}}>{fo.length}</b> de {orgs.length} pontos{visitMode==="not_visited"?` · sem visita ${fDS(visitFrom+"T12:00")}→${fDS(visitTo+"T12:00")}`:visitMode==="visited"?` · visitados ${fDS(visitFrom+"T12:00")}→${fDS(visitTo+"T12:00")}`:""}{syncing&&` (${syncMsg})`}</span>
-          <div role="group" aria-label="Ordenar" style={{display:"flex",border:`1px solid ${S.inpBdr}`,borderRadius:4,overflow:"hidden"}}>
+          <div role="group" aria-label="Ordenar" style={{display:"flex",border:`1px solid ${S.inpBdr}`,borderRadius:"var(--r-card)",overflow:"hidden"}}>
             {[["alpha","A–Z"],["near",nearLoading?"…":"Perto"],["rfv","RFV"]].map(([m,l],i)=><button key={m} aria-pressed={sortMode===m} onClick={async()=>{if(m==="near"){if(sortMode==="near"){setSortMode("alpha");setNearMe(null);return;}setNearLoading(true);try{const g=await gps();setNearMe(g);setSortMode("near");setVc(PG);}catch{alert("GPS indisponível");}setNearLoading(false);return;}setSortMode(m);setNearMe(null);setVc(PG);}} style={{height:34,padding:"0 12px",fontSize:12.5,border:"none",borderLeft:i?`1px solid ${S.inpBdr}`:"none",borderRadius:0,background:sortMode===m?S.cl:"transparent",color:sortMode===m?S.txt:S.ts,fontWeight:sortMode===m?600:400,display:"flex",alignItems:"center",gap:5}}>{m==="near"&&<MapPin size={13} strokeWidth={1.9}/>}{l}</button>)}
           </div>
         </div>

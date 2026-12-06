@@ -72,38 +72,38 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
   const doneT=filtered.filter(t=>t.done);
   // v135: cada bloco da lista desenha 40 por vez ("Ver mais") — 90 dias de tarefas passam de 400 linhas
   const[vcA,setVcA]=useState({});useEffect(()=>{setVcA({});},[filter,period,userFilter,customFrom,customTo]);
-  const lote=(k,arr)=>{const n=vcA[k]||40;return<>{arr.slice(0,n).map(renderTask)}{arr.length>n&&<button onClick={()=>setVcA(p=>({...p,[k]:n+40}))} style={{width:"100%",margin:"4px 0 12px",padding:12,fontSize:13,background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,color:S.pl,cursor:"pointer"}}>Ver mais {Math.min(40,arr.length-n)} de {arr.length-n}</button>}</>;};
+  const lote=(k,arr)=>{const n=vcA[k]||40;return<>{arr.slice(0,n).map(renderTask)}{arr.length>n&&<button onClick={()=>setVcA(p=>({...p,[k]:n+40}))} style={{width:"100%",margin:"4px 0 12px",padding:12,fontSize:13,background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-ctl)",color:S.pl,cursor:"pointer"}}>Ver mais {Math.min(40,arr.length-n)} de {arr.length-n}</button>}</>;};
   // Calendário: quem contar para os pontinhos/lista respeita o filtro de equipe
   const calWho=!isAdmin?meWho:userFilter;
   const marks=useMemo(()=>{const m={};tasks.forEach(t=>{if(t.due&&!t.done&&userMatch(t,calWho)){const d=t.due.slice(0,10);if(m[d]!==S.dng)m[d]=t.due.slice(0,10)<today?S.dng:S.gold;}});return m;},[tasks,today,calWho]);
   const dayTasks=useMemo(()=>tasks.filter(t=>{const d=t.due?t.due.slice(0,10):null;if(d!==calDay)return false;return userMatch(t,calWho);}).sort((a,b)=>(a.due||"").localeCompare(b.due||"")),[tasks,calDay,calWho]);
   // Add task: search orgs
-  const renderTask=(t)=><div key={t.id} style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"14px 16px",marginBottom:11,display:"flex",gap:16,alignItems:"center"}}>
+  const renderTask=(t)=><div key={t.id} style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"14px 16px",marginBottom:14,display:"flex",gap:16,alignItems:"center", boxShadow: "var(--card-shadow)"}}>
     <div style={{flex:1,minWidth:0}}>
       <div style={{display:"flex",gap:9,alignItems:"center",flexWrap:"wrap",marginBottom:5}}>
-        <span style={{fontSize:11,letterSpacing:".05em",textTransform:"uppercase",fontWeight:700,color:"#fff",background:t.origem==="particular"?S.gold:t.type==="Visita"?"var(--chrome)":t.type==="WhatsApp"?S.ok:t.type==="Ligação"||t.type==="LIGACAO"?S.cyan:S.purple,padding:"3px 8px",borderRadius:4}}>{t.origem==="particular"?"Particular":t.type}</span>
+        <span style={{fontSize:11,letterSpacing:".05em",textTransform:"uppercase",fontWeight:700,color:"#fff",background:t.origem==="particular"?S.gold:t.type==="Visita"?"var(--chrome)":t.type==="WhatsApp"?S.ok:t.type==="Ligação"||t.type==="LIGACAO"?S.cyan:S.purple,padding:"3px 8px",borderRadius:"var(--r-tag)"}}>{t.origem==="particular"?"Particular":t.type}</span>
         <span style={{fontSize:14,fontWeight:700,color:S.txt,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.org}</span>
-        {isAdmin&&<span style={{fontSize:11,color:S.acc,background:S.acc+"18",border:`1px solid ${S.acc}44`,padding:"2px 7px",borderRadius:4,fontWeight:600}}>{t.userName?.split(" ")[0]}</span>}
+        {isAdmin&&<span style={{fontSize:11,color:S.acc,background:S.acc+"18",border:`1px solid ${S.acc}44`,padding:"2px 7px",borderRadius:"var(--r-tag)",fontWeight:600}}>{t.userName?.split(" ")[0]}</span>}
       </div>
       <p style={{fontSize:12.5,color:S.ts,margin:0,lineHeight:1.5,wordBreak:"break-word"}}>{t.text}</p>
       <div style={{display:"flex",alignItems:"center",gap:10,marginTop:7,flexWrap:"wrap"}}>
         <span className="mono" style={{fontSize:11.5,fontWeight:600,color:t.done?S.td:t.due&&t.due.slice(0,10)<today?S.dng:S.td,textDecoration:t.done?"line-through":"none"}}>{t.due?`Prazo ${fD(t.due)} ${fT(t.due)}`:`Criada ${fD(t.created)}`}</span>
         {t.done&&t.finished&&<><span style={{width:3,height:3,borderRadius:"50%",background:S.td}}/><span className="mono" style={{fontSize:11.5,color:S.ok}}>Finalizada {fD(t.finished)}</span></>}
-        {!t.done&&t.due&&<a href={gcalUrl({titulo:`${t.type||"Tarefa"} — ${t.org||""}`,detalhes:t.text||"",inicio:t.due,local:t.org||""})||"#"} target="_blank" rel="noopener" title="Adicionar ao Google Agenda" className="jc-alvo" style={{fontSize:11,fontWeight:600,color:S.pl,textDecoration:"none",border:`1px solid ${S.brd}`,borderRadius:4,padding:"2px 8px"}}>Google Agenda</a>}
-        {!t.done&&<button onClick={()=>{const base=t.due?new Date(new Date(t.due).getTime()+86400000):new Date(Date.now()+86400000);const d=toLocalDate(base);const hr=t.due?(t.due.slice(11,16)||"09:00"):"09:00";setAdiando(adiando&&adiando.key===t.id?null:{key:t.id,date:d,time:hr});}} title="Adiar esta tarefa" style={{fontSize:11,fontWeight:600,color:S.gold,background:"transparent",border:`1px solid ${S.gold}66`,borderRadius:4,padding:"2px 8px",cursor:"pointer"}}>Adiar</button>}
+        {!t.done&&t.due&&<a href={gcalUrl({titulo:`${t.type||"Tarefa"} — ${t.org||""}`,detalhes:t.text||"",inicio:t.due,local:t.org||""})||"#"} target="_blank" rel="noopener" title="Adicionar ao Google Agenda" className="jc-alvo" style={{fontSize:11,fontWeight:600,color:S.pl,textDecoration:"none",border:`1px solid ${S.brd}`,borderRadius:"var(--r-tag)",padding:"2px 8px"}}>Google Agenda</a>}
+        {!t.done&&<button onClick={()=>{const base=t.due?new Date(new Date(t.due).getTime()+86400000):new Date(Date.now()+86400000);const d=toLocalDate(base);const hr=t.due?(t.due.slice(11,16)||"09:00"):"09:00";setAdiando(adiando&&adiando.key===t.id?null:{key:t.id,date:d,time:hr});}} title="Adiar esta tarefa" style={{fontSize:11,fontWeight:600,color:S.gold,background:"transparent",border:`1px solid ${S.gold}66`,borderRadius:"var(--r-ctl)",padding:"2px 8px",cursor:"pointer"}}>Adiar</button>}
       </div>
       {adiando&&adiando.key===t.id&&<div style={{display:"flex",gap:8,alignItems:"center",marginTop:8,flexWrap:"wrap"}}>
         <DateField value={adiando.date} onChange={d=>d&&setAdiando(a=>({...a,date:d}))} today={today} placeholder="Nova data" style={{minWidth:170}}/>
-        <input type="time" value={adiando.time} onChange={e=>setAdiando(a=>({...a,time:e.target.value}))} style={{background:S.inp,border:`1px solid ${S.inpBdr}`,borderRadius:4,padding:"7px 9px",fontSize:12.5,color:S.txt,fontFamily:"inherit"}}/>
-        <button onClick={()=>adiarTarefa(t,adiando.date,adiando.time)} style={{background:S.sol.gold,border:"none",borderRadius:4,padding:"8px 14px",fontSize:12.5,fontWeight:700,color:"#fff",cursor:"pointer"}}>Adiar para esta data</button>
-        <button onClick={()=>setAdiando(null)} style={{background:"transparent",border:`1px solid ${S.brd}`,borderRadius:4,padding:"8px 10px",fontSize:12.5,color:S.ts,cursor:"pointer"}}>Cancelar</button>
+        <input type="time" value={adiando.time} onChange={e=>setAdiando(a=>({...a,time:e.target.value}))} style={{background:S.inp,border:`1px solid ${S.inpBdr}`,borderRadius:"var(--r-ctl)",padding:"7px 9px",fontSize:12.5,color:S.txt,fontFamily:"inherit"}}/>
+        <button onClick={()=>adiarTarefa(t,adiando.date,adiando.time)} style={{background:S.sol.gold,border:"none",borderRadius:"var(--r-ctl)",padding:"8px 14px",fontSize:12.5,fontWeight:700,color:"#fff",cursor:"pointer"}}>Adiar para esta data</button>
+        <button onClick={()=>setAdiando(null)} style={{background:"transparent",border:`1px solid ${S.brd}`,borderRadius:"var(--r-ctl)",padding:"8px 10px",fontSize:12.5,color:S.ts,cursor:"pointer"}}>Cancelar</button>
       </div>}
       <div style={{display:"none"}}>
       </div>
     </div>
     {/* Caixa de seleção: marca a tarefa como finalizada (padrão Dashboard) */}
-    <button onClick={()=>!t.done&&markDone(t)} title={t.done?"Tarefa finalizada":"Marcar como finalizada"} style={{display:"flex",alignItems:"center",gap:8,flexShrink:0,background:t.done?S.ok+"18":S.inp,border:`1px solid ${t.done?S.ok:S.inpBdr}`,borderRadius:4,padding:"8px 12px",cursor:t.done?"default":"pointer"}}>
-      <span style={{width:19,height:19,borderRadius:4,flexShrink:0,border:`1.6px solid ${t.done?S.ok:S.td}`,background:t.done?S.ok:"transparent",display:"flex",alignItems:"center",justifyContent:"center"}}>{t.done&&<Check size={13} color="#fff" strokeWidth={3}/>}</span>
+    <button onClick={()=>!t.done&&markDone(t)} title={t.done?"Tarefa finalizada":"Marcar como finalizada"} style={{display:"flex",alignItems:"center",gap:8,flexShrink:0,background:t.done?S.ok+"18":S.inp,border:`1px solid ${t.done?S.ok:S.inpBdr}`,borderRadius:"var(--r-ctl)",padding:"8px 12px",cursor:t.done?"default":"pointer"}}>
+      <span style={{width:19,height:19,borderRadius:"var(--r-check)",flexShrink:0,border:`1.6px solid ${t.done?S.ok:S.td}`,background:t.done?S.ok:"transparent",display:"flex",alignItems:"center",justifyContent:"center"}}>{t.done&&<Check size={13} color="#fff" strokeWidth={3}/>}</span>
       <span style={{fontSize:12.5,fontWeight:600,color:t.done?S.ok:S.ts}}>{t.done?"Finalizada":"Finalizar"}</span>
     </button>
   </div>;
@@ -114,13 +114,13 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
       </div>
       <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",maxWidth:"100%"}}>
         <div style={{minWidth:210}}><SegTabs items={[["lista","Lista"],["calendario","Calendário"]]} value={view} onChange={setView} size={12.5}/></div>
-        <button onClick={load} disabled={lo} style={{width:38,height:38,borderRadius:4,border:`1px solid ${S.inpBdr}`,background:S.inp,fontSize:14,padding:0,display:"flex",alignItems:"center",justifyContent:"center"}} aria-label="Recarregar a agenda" title="Recarregar"><RefreshCw size={16} strokeWidth={1.8} className={lo?"spin":""}/></button>
-        <button onClick={()=>setShowAdd(true)} style={{display:"flex",alignItems:"center",gap:6,background:"var(--chrome)",color:"#fff",border:"none",borderRadius:4,padding:"9px 13px",fontSize:13,fontWeight:500,cursor:"pointer",whiteSpace:"nowrap"}}>+ Nova tarefa</button>
-        {isAdmin&&<button onClick={()=>setShowPart(true)} title="Compromisso particular — só você vê; vai para o Google Agenda" style={{display:"flex",alignItems:"center",gap:6,background:S.sol.gold,color:"#fff",border:"none",borderRadius:4,padding:"9px 13px",fontSize:13,fontWeight:600,cursor:"pointer",whiteSpace:"nowrap"}}>Particular</button>}
+        <button onClick={load} disabled={lo} style={{width:38,height:38,borderRadius:"var(--r-ctl)",border:`1px solid ${S.inpBdr}`,background:S.inp,fontSize:14,padding:0,display:"flex",alignItems:"center",justifyContent:"center"}} aria-label="Recarregar a agenda" title="Recarregar"><RefreshCw size={16} strokeWidth={1.8} className={lo?"spin":""}/></button>
+        <button onClick={()=>setShowAdd(true)} style={{display:"flex",alignItems:"center",gap:6,background:"var(--chrome)",color:"#fff",border:"none",borderRadius:"var(--r-ctl)",padding:"9px 13px",fontSize:13,fontWeight:500,cursor:"pointer",whiteSpace:"nowrap"}}>+ Nova tarefa</button>
+        {isAdmin&&<button onClick={()=>setShowPart(true)} title="Compromisso particular — só você vê; vai para o Google Agenda" style={{display:"flex",alignItems:"center",gap:6,background:S.sol.gold,color:"#fff",border:"none",borderRadius:"var(--r-ctl)",padding:"9px 13px",fontSize:13,fontWeight:600,cursor:"pointer",whiteSpace:"nowrap"}}>Particular</button>}
       </div>
     </div>
     {/* Barra de filtros (card padrão mockup) — v137: some quando não há filtro a mostrar (vendedor no calendário) */}
-    {(view==="lista"||isAdmin)&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"12px 14px",marginBottom:16,display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}>
+    {(view==="lista"||isAdmin)&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"12px 14px",marginBottom:16,display:"flex",flexWrap:"wrap",gap:10,alignItems:"center", boxShadow: "var(--card-shadow)"}}>
       {view==="lista"&&<>
         <div style={{minWidth:200}}><SegTabs items={[["pending","Pendentes"],["done","Finalizadas"]]} value={filter} onChange={setFilter} size={12.5}/></div>
         <div style={{width:1,height:22,background:S.brd}}/>
@@ -132,7 +132,7 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
     </div>}
     {/* ── VISÃO CALENDÁRIO ── */}
     {view==="calendario"&&<div className="jc-2col" style={{display:"grid",gridTemplateColumns:"minmax(0,340px) 1fr",gap:16,alignItems:"start"}}>
-      <div className="jc-cal-sangria" style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"16px 16px 14px"}}>
+      <div className="jc-cal-sangria" style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"16px 16px 14px", boxShadow: "var(--card-shadow)"}}>
         <MonthCalendar value={calDay} today={today} marks={marks} onSelect={setCalDay}/>
         <div style={{display:"flex",gap:12,marginTop:12,paddingTop:10,borderTop:`1px solid ${S.cl}`,fontSize:11,color:S.ts}}>
           <span style={{display:"flex",alignItems:"center",gap:5}}><span style={{width:7,height:7,borderRadius:"50%",background:S.sol.gold}}/>Pendente</span>
@@ -141,7 +141,7 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
       </div>
       <div>
         <div style={{fontSize:14,fontWeight:700,color:S.txt,margin:"2px 4px 12px"}}>{fD(calDay+"T12:00")} · {dayTasks.length} tarefa(s)</div>
-        {dayTasks.length?dayTasks.map(renderTask):<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:4,padding:"2rem",textAlign:"center",color:S.ts,fontSize:13}}>Nenhuma tarefa neste dia.</div>}
+        {dayTasks.length?dayTasks.map(renderTask):<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"2rem",textAlign:"center",color:S.ts,fontSize:13, boxShadow: "var(--card-shadow)"}}>Nenhuma tarefa neste dia.</div>}
       </div>
     </div>}
     {view==="lista"&&<>
@@ -155,7 +155,7 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
     {/* Add Task Modal */}
     <TarefaModal open={showAdd} onClose={()=>setShowAdd(false)} token={token} user={user} allOrgs={allOrgs} onCreated={()=>{load();onCrmChange&&onCrmChange();}}/>
     {showPart&&<div className="jc-ov" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:70,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={()=>setShowPart(false)}>
-      <div className="jc-sheet" onClick={e=>e.stopPropagation()} style={{background:"var(--card-solid)",border:`1px solid ${S.brd}`,borderRadius:4,padding:"1.3rem",width:"100%",maxWidth:420}}>
+      <div className="jc-sheet" onClick={e=>e.stopPropagation()} style={{background:"var(--card-solid)",border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"1.3rem",width:"100%",maxWidth:420}}>
         <p style={{fontWeight:700,fontSize:15,margin:"0 0 4px"}}>Compromisso particular</p>
         <p style={{fontSize:11.5,color:S.ts,margin:"0 0 12px"}}>Só você vê. Ao criar, abre automaticamente no Google Agenda para confirmar.</p>
         <textarea rows={3} autoFocus placeholder="Ex.: Dentista, banco, reunião da escola..." value={pTxt} onChange={e=>setPTxt(e.target.value)} style={{width:"100%",boxSizing:"border-box",marginBottom:8}}/>

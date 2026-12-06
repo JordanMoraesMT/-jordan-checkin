@@ -60,7 +60,7 @@ const FONTE='"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-seri
 const S={bg:"var(--bg)",card:"var(--card)",cardSolid:"var(--card-solid)",cl:"var(--alt)",pri:_A.pri,pl:"var(--link)",acc:_A.acc,gold:_A.gold,dng:_A.dng,purple:_A.purple,cyan:_A.cyan,txt:"var(--t1)",t2:"var(--t2)",ts:"var(--t3)",td:"var(--t4)",brd:"var(--bdr)",inp:"var(--inp)",inpBdr:"var(--inp-bdr)",ok:_A.acc,
   chrome:"var(--chrome)",chromeTop:"var(--chrome-top)",chromeFg:"var(--chrome-fg)",chromeFg2:"var(--nav-fg)",chromeBdr:"var(--chrome-bdr)",
   nav:"var(--nav-fg)",navGrp:"var(--nav-grp)",navActive:"var(--nav-active-bg)",navActiveFg:"var(--nav-active-fg)",navFg:"var(--nav-fg)",navHover:"var(--nav-hover)",
-  shadow:"none",track:"var(--track)",seam:"var(--seam-shadow)",contentShadow:"var(--content-shadow)",mono:FONTE,
+  shadow:"var(--card-shadow)",track:"var(--track)",seam:"var(--seam-shadow)",contentShadow:"var(--content-shadow)",mono:FONTE,
   hover:"var(--bg-surface-hover)",bdrForte:"var(--border-strong)",
   sol:{pri:"#0578A6",acc:"#1F8275",gold:"#96661A",dng:"#C2371F",ok:"#1F8275",purple:"#3B5B92",cyan:"#007A7A"},
   tema:TEMA_ESCURO?"dark":"light"};

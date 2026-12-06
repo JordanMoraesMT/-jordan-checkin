@@ -88,9 +88,9 @@ function comprime(file) {
   });
 }
 
-const Crd = ({ children, style }) => <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px", marginBottom: 10, ...style }}>{children}</div>;
-const Chip = ({ on, onClick, children }) => <button type="button" aria-pressed={!!on} onClick={onClick} style={{ border: `1px solid ${on ? S.txt : S.inpBdr}`, background: on ? S.txt : "transparent", color: on ? S.bg : S.t2, borderRadius: 4, height: 36, padding: "0 13px", fontSize: 13, fontWeight: on ? 600 : 400, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>{children}</button>;
-const inp = { width: "100%", boxSizing: "border-box", background: "var(--inp)", border: `1px solid ${S.inpBdr}`, borderRadius: 4, padding: "10px 12px", fontSize: 15, color: S.txt };
+const Crd = ({ children, style }) => <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "12px 14px", marginBottom: 14, ...style , boxShadow: "var(--card-shadow)"}}>{children}</div>;
+const Chip = ({ on, onClick, children }) => <button type="button" aria-pressed={!!on} onClick={onClick} style={{ border: `1px solid ${on ? S.txt : S.inpBdr}`, background: on ? S.txt : "transparent", color: on ? S.bg : S.t2, borderRadius: "var(--r-ctl)", height: 36, padding: "0 13px", fontSize: 13, fontWeight: on ? 600 : 400, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>{children}</button>;
+const inp = { width: "100%", boxSizing: "border-box", background: "var(--inp)", border: `1px solid ${S.inpBdr}`, borderRadius: "var(--r-ctl)", padding: "10px 12px", fontSize: 15, color: S.txt };
 
 // ─────────────────────────────────────────────────────────────
 //  Card de atividade (timeline — mesmo desenho do início do Agendor)
@@ -116,8 +116,8 @@ function AtvCard({ a, onOrg, onDel, canDel, onFinish }) {
     <p style={{ margin: "5px 0 0 23px", fontSize: 14.5, color: S.txt, lineHeight: 1.45, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{a.texto}</p>
     {isTask && <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "10px 0 0 23px", flexWrap: "wrap" }}>
       {a.due_em ? <span className="num" style={{ fontSize: 12, color: done ? S.ts : atrasada ? S.dng : S.gold }}>prazo {fD(a.due_em)} {fT(a.due_em)}</span> : <span />}
-      <button onClick={() => !done && onFinish && onFinish(a)} disabled={done || !onFinish} title={done ? "Tarefa finalizada" : "Marcar como finalizada"} style={{ display: "flex", alignItems: "center", gap: 8, height: 38, background: "transparent", border: `1px solid ${done ? S.ok : S.inpBdr}`, borderRadius: 4, padding: "0 12px", cursor: done ? "default" : (onFinish ? "pointer" : "default") }}>
-        <span style={{ width: 17, height: 17, borderRadius: 4, border: `1.5px solid ${done ? S.ok : S.inpBdr}`, background: done ? S.ok : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>{done && <Check size={12} color="#fff" strokeWidth={3} />}</span>
+      <button onClick={() => !done && onFinish && onFinish(a)} disabled={done || !onFinish} title={done ? "Tarefa finalizada" : "Marcar como finalizada"} style={{ display: "flex", alignItems: "center", gap: 8, height: 38, background: "transparent", border: `1px solid ${done ? S.ok : S.inpBdr}`, borderRadius: "var(--r-ctl)", padding: "0 12px", cursor: done ? "default" : (onFinish ? "pointer" : "default") }}>
+        <span style={{ width: 17, height: 17, borderRadius: "var(--r-check)", border: `1.5px solid ${done ? S.ok : S.inpBdr}`, background: done ? S.ok : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>{done && <Check size={12} color="#fff" strokeWidth={3} />}</span>
         <span style={{ fontSize: 13.5, fontWeight: 600, color: done ? S.ok : S.t2 }}>{done ? "Finalizada" : "Finalizar"}</span>
       </button>
     </div>}
@@ -267,9 +267,9 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
         {!naAbaFotos && <button onClick={() => setSub("arq")} style={{ background: "transparent", border: "none", padding: 0, margin: "0 0 8px", color: S.pl, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Ver em Fotos e arquivos</button>}
         {fotos.length > 0 && <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4 }}>
           {fotos.map(a => <div key={a.id} style={{ flexShrink: 0, width: naAbaFotos ? 130 : 104 }}>
-            <div style={{ position: "relative", borderRadius: 4, overflow: "hidden", border: `1px solid ${S.brd}`, background: S.cl, width: naAbaFotos ? 130 : 104, height: naAbaFotos ? 130 : 104 }}>
+            <div style={{ position: "relative", borderRadius: "var(--r-card)", overflow: "hidden", border: `1px solid ${S.brd}`, background: S.cl, width: naAbaFotos ? 130 : 104, height: naAbaFotos ? 130 : 104 }}>
               {thumbs[a.id] ? <img src={thumbs[a.id]} alt={a.nome} onClick={() => setPreview(a)} style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "pointer" }} /> : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}><Camera size={20} color={S.td} /></div>}
-              {naAbaFotos && <button onClick={() => delArq(a)} style={{ position: "absolute", top: 4, right: 4, width: 26, height: 26, borderRadius: 4, background: "rgba(0,0,0,0.5)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={13} color="#fff" /></button>}
+              {naAbaFotos && <button onClick={() => delArq(a)} style={{ position: "absolute", top: 4, right: 4, width: 26, height: 26, borderRadius: "var(--r-ctl)", background: "rgba(0,0,0,0.5)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={13} color="#fff" /></button>}
             </div>
             {(naAbaFotos || a.descricao) && <p onClick={() => naAbaFotos && editaDescricao(a)} title={naAbaFotos ? "Toque para editar a descrição" : ""} style={{ margin: "5px 1px 0", fontSize: 11, lineHeight: 1.35, color: a.descricao ? S.ts : S.td, cursor: naAbaFotos ? "pointer" : "default", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontStyle: a.descricao ? "normal" : "italic" }}>{a.descricao || "＋ descrição"}</p>}
           </div>)}
@@ -281,9 +281,9 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
             {a.descricao && <p style={{ margin: "1px 0 0", fontSize: 11.5, color: S.ts }}>{a.descricao}</p>}
             <p style={{ margin: 0, fontSize: 11, color: S.td }}>{((a.tamanho || 0) / 1024).toFixed(0)} KB</p>
           </div>
-          {naAbaFotos && <button onClick={() => editaDescricao(a)} title="Descrição" style={{ width: 36, height: 36, borderRadius: 4, background: S.cl, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Pencil size={14} color={S.ts} /></button>}
-          <button onClick={() => baixaArq(a)} style={{ width: 36, height: 36, borderRadius: 4, background: S.pri + "22", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Download size={15} color={S.pl} /></button>
-          {naAbaFotos && <button onClick={() => delArq(a)} style={{ width: 36, height: 36, borderRadius: 4, background: S.dng + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={14} color={S.dng} /></button>}
+          {naAbaFotos && <button onClick={() => editaDescricao(a)} title="Descrição" style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.cl, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Pencil size={14} color={S.ts} /></button>}
+          <button onClick={() => baixaArq(a)} style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.pri + "22", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Download size={15} color={S.pl} /></button>
+          {naAbaFotos && <button onClick={() => delArq(a)} style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.dng + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={14} color={S.dng} /></button>}
         </div>)}
       </div>
     </Crd>); };
@@ -335,7 +335,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
   const diasDe = (iso) => { const d = new Date(iso); return isNaN(d) ? null : Math.max(0, Math.floor((Date.now() - d) / 86400000)); };
   const dVis = ultimaVisita ? diasDe(ultimaVisita.checkinTime) : null;
   const fato = (k, v, sub, cor) => <div style={{ padding: "12px 0" }}><dt style={{ fontSize: 12.5, color: S.t2 }}>{k}</dt><dd style={{ margin: "3px 0 0", fontSize: 19, fontWeight: 600, color: cor || S.txt }}>{v}</dd>{sub && <dd className="num" style={{ margin: "2px 0 0", fontSize: 11.5, color: S.ts }}>{sub}</dd>}</div>;
-  const btnSec = { height: 44, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.txt, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 14, cursor: "pointer", padding: "0 12px" };
+  const btnSec = { height: 44, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.txt, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 14, cursor: "pointer", padding: "0 12px" };
 
   return (<div style={{ maxWidth: 980, margin: "0 auto" }}>
     <button onClick={onBack} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "transparent", border: "none", color: S.pl, fontSize: 14, fontWeight: 600, height: 40, padding: "0 4px 0 0", cursor: "pointer" }}><ArrowLeft size={16} />{backLabel || "Voltar ao CRM"}</button>
@@ -375,11 +375,11 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
       const para = cen ? cen.para.map(x => x.nome) : ((info?.entregas?.para) || []).map(x => x.nome || x.cnpj);
       if (!via.length && !para.length) return null;
       return <div style={{ margin: "10px 0 0", display: "grid", gap: 6 }}>
-        {via.length > 0 && <div style={{ fontSize: 12.5, color: S.txt, background: S.acc + "18", border: `1px solid ${S.acc}55`, borderRadius: 4, padding: "8px 10px" }}><b>Recebe pedidos faturados via {via.join(", ")}</b> — as compras contam para esta loja.</div>}
-        {para.length > 0 && <div style={{ fontSize: 12.5, color: S.txt, background: S.gold + "1f", border: `1px solid ${S.gold}66`, borderRadius: 4, padding: "8px 10px" }}><b>Central de compras</b> — fatura pedidos entregues a {para.join(", ")}. As compras aparecem nessas lojas.</div>}
+        {via.length > 0 && <div style={{ fontSize: 12.5, color: S.txt, background: S.acc + "18", border: `1px solid ${S.acc}55`, borderRadius: "var(--r-card)", padding: "8px 10px" }}><b>Recebe pedidos faturados via {via.join(", ")}</b> — as compras contam para esta loja.</div>}
+        {para.length > 0 && <div style={{ fontSize: 12.5, color: S.txt, background: S.gold + "1f", border: `1px solid ${S.gold}66`, borderRadius: "var(--r-card)", padding: "8px 10px" }}><b>Central de compras</b> — fatura pedidos entregues a {para.join(", ")}. As compras aparecem nessas lojas.</div>}
       </div>; })()}
 
-    {pendAbertas.length > 0 && <section aria-label="Pendências" style={{ marginTop: 14, border: `1px solid ${S.gold}55`, background: S.gold + "12", borderRadius: 4, padding: "10px 12px" }}>
+    {pendAbertas.length > 0 && <section aria-label="Pendências" style={{ marginTop: 14, border: `1px solid ${S.gold}55`, background: S.gold + "12", borderRadius: "var(--r-card)", padding: "10px 12px" }}>
       <p style={{ margin: "0 0 4px", fontSize: 12.5, fontWeight: 600, color: S.gold }}>{pendAbertas.length === 1 ? "1 pendência aberta" : `${pendAbertas.length} pendências abertas`}</p>
       {pendAbertas.slice(0, 4).map(x => <div key={x.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0", borderTop: `1px solid ${S.gold}22` }}>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -391,11 +391,11 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
       {pendAbertas.length > 4 && <p style={{ margin: "4px 0 0", fontSize: 12, color: S.ts }}>+{pendAbertas.length - 4} no histórico</p>}
     </section>}
     {/* v93: marcas em PROSPECÇÃO (marcadas no check-out); somem sozinhas quando o cliente compra a marca */}
-    {prospDe && prospDe(org).length > 0 && <section aria-label="Prospecção" style={{ marginTop: 10, border: `1px solid ${S.acc}55`, background: S.acc + "12", borderRadius: 4, padding: "10px 12px" }}>
+    {prospDe && prospDe(org).length > 0 && <section aria-label="Prospecção" style={{ marginTop: 10, border: `1px solid ${S.acc}55`, background: S.acc + "12", borderRadius: "var(--r-card)", padding: "10px 12px" }}>
       <p style={{ margin: "0 0 4px", fontSize: 12.5, fontWeight: 600, color: S.acc }}>Em prospecção</p>
       {prospDe(org).map(x => <div key={x.industria} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", borderTop: `1px solid ${S.acc}22` }}>
         <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: S.txt }}>{x.industria}<span style={{ fontWeight: 400, fontSize: 12, color: S.ts }}> · {(x.user_nome || "—").split(" ")[0]} · desde {fD1(x.criado_em || x.atualizado_em)}</span></span>
-        {x.id && onProspFim && <button onClick={() => { if (confirm(`Encerrar a prospecção de ${x.industria} neste cliente?`)) onProspFim(x); }} style={{ height: 32, padding: "0 10px", fontSize: 12, border: `1px solid ${S.inpBdr}`, borderRadius: 4, background: "transparent", color: S.t2, cursor: "pointer" }}>Encerrar</button>}
+        {x.id && onProspFim && <button onClick={() => { if (confirm(`Encerrar a prospecção de ${x.industria} neste cliente?`)) onProspFim(x); }} style={{ height: 32, padding: "0 10px", fontSize: 12, border: `1px solid ${S.inpBdr}`, borderRadius: "var(--r-ctl)", background: "transparent", color: S.t2, cursor: "pointer" }}>Encerrar</button>}
       </div>)}
     </section>}
 
@@ -442,7 +442,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
           {USERS.map(u => { const on = nUsers.includes(String(u.id)); return <Chip key={u.id} on={on} onClick={() => setNUsers(p => on ? p.filter(x => x !== String(u.id)) : [...p, String(u.id)])}>{u.n.split(" ")[0]}</Chip>; })}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-          <button onClick={salvaAtv} disabled={salvando || !nTxt.trim() || !nUsers.length} style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6, background: nTxt.trim() ? S.pri : S.cl, color: nTxt.trim() ? "#fff" : S.td, border: "none", borderRadius: 4, height: 42, padding: "0 16px", fontSize: 14, fontWeight: 600, cursor: "pointer" }}><Send size={14} />{salvando ? "Salvando..." : "Registrar"}</button>
+          <button onClick={salvaAtv} disabled={salvando || !nTxt.trim() || !nUsers.length} style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6, background: nTxt.trim() ? S.pri : S.cl, color: nTxt.trim() ? "#fff" : S.td, border: "none", borderRadius: "var(--r-ctl)", height: 42, padding: "0 16px", fontSize: 14, fontWeight: 600, cursor: "pointer" }}><Send size={14} />{salvando ? "Salvando..." : "Registrar"}</button>
         </div>
       </Crd>
       {ldA && <p style={{ fontSize: 12, color: S.ts }}>Carregando histórico...</p>}
@@ -453,15 +453,15 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
     {/* ── CONTATOS ── */}
     {sub === "ctt" && <div>
       {!cttForm && <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-        <button onClick={() => { setCttForm({ ...cttVazio }); setVincBusca(null); }} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.sol.acc, color: "#fff", border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Plus size={16} />Novo contato</button>
-        <button onClick={() => setVincBusca(vincBusca === null ? "" : null)} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: vincBusca !== null ? S.pri : S.card, color: vincBusca !== null ? "#fff" : S.txt, border: vincBusca !== null ? "none" : `1px solid ${S.brd}`, borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Vincular pessoa existente</button>
+        <button onClick={() => { setCttForm({ ...cttVazio }); setVincBusca(null); }} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.sol.acc, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Plus size={16} />Novo contato</button>
+        <button onClick={() => setVincBusca(vincBusca === null ? "" : null)} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: vincBusca !== null ? S.pri : S.card, color: vincBusca !== null ? "#fff" : S.txt, border: vincBusca !== null ? "none" : `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Vincular pessoa existente</button>
       </div>}
       {!cttForm && lojasG.length > 0 && <Crd style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 180 }}>
           <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: S.txt }}>Grupo {grupoDe(org)} · {lojasG.length} outra{lojasG.length > 1 ? "s" : ""} loja{lojasG.length > 1 ? "s" : ""}</p>
           <p style={{ margin: "2px 0 0", fontSize: 11.5, color: S.ts }}>{grpMsg || "Leve os contatos desta loja para as demais do grupo (mesma pessoa em todas)."}</p>
         </div>
-        <button onClick={() => vincGrupo(ctts)} disabled={!ctts.length} style={{ display: "flex", alignItems: "center", gap: 6, background: ctts.length ? S.pri : S.cl, color: ctts.length ? "#fff" : S.ts, border: "none", borderRadius: 4, padding: "9px 12px", fontSize: 12.5, fontWeight: 700, cursor: ctts.length ? "pointer" : "default" }}><Link2 size={15} />Vincular contatos ao grupo</button>
+        <button onClick={() => vincGrupo(ctts)} disabled={!ctts.length} style={{ display: "flex", alignItems: "center", gap: 6, background: ctts.length ? S.pri : S.cl, color: ctts.length ? "#fff" : S.ts, border: "none", borderRadius: "var(--r-ctl)", padding: "9px 12px", fontSize: 12.5, fontWeight: 700, cursor: ctts.length ? "pointer" : "default" }}><Link2 size={15} />Vincular contatos ao grupo</button>
       </Crd>}
       {vincBusca !== null && !cttForm && <Crd>
         <p style={{ margin: "0 0 4px", fontWeight: 700, fontSize: 13.5 }}>Vincular pessoa de outra empresa</p>
@@ -473,7 +473,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: S.txt }}>{c.nome}{c.cargo ? <span style={{ fontWeight: 400, color: S.ts }}> · {c.cargo}</span> : null}</p>
             <p style={{ margin: 0, fontSize: 11, color: S.td }}>{[c.org_nome || c.empresa, c.whatsapp || c.telefone].filter(Boolean).join(" · ")}</p>
           </div>
-          <button onClick={() => vincular(c)} style={{ background: S.sol.pri, color: "#fff", border: "none", borderRadius: 4, padding: "7px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>Vincular</button>
+          <button onClick={() => vincular(c)} style={{ background: S.sol.pri, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "7px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>Vincular</button>
         </div>)}
         {vincBusca.trim().length >= 2 && !vincLo && !vincRes.length && <p style={{ fontSize: 11.5, color: S.td, margin: "8px 0 0" }}>Ninguém encontrado. Cadastre como novo contato.</p>}
       </Crd>}
@@ -489,7 +489,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
           </div>
           <input style={inp} placeholder="E-mail" inputMode="email" value={cttForm.email || ""} onChange={e => setCttForm(f => ({ ...f, email: e.target.value }))} />
           <input style={inp} placeholder="Observações" value={cttForm.obs || ""} onChange={e => setCttForm(f => ({ ...f, obs: e.target.value }))} />
-          <button onClick={salvaCtt} style={{ background: S.sol.acc, color: "#fff", border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Salvar contato</button>
+          <button onClick={salvaCtt} style={{ background: S.sol.acc, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Salvar contato</button>
         </div>
       </Crd>}
       {ldC && <p style={{ fontSize: 12, color: S.ts }}>Carregando contatos...</p>}
@@ -497,20 +497,20 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
       {ctts.map(c => <Crd key={c.id}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
           <div style={{ minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: S.txt }}>{c.nome}{c.vinculado ? <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: S.pl, border: `1px solid ${S.pri}55`, padding: "2px 7px", borderRadius: 4, verticalAlign: "middle" }}>vinculada</span> : null}</p>
+            <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: S.txt }}>{c.nome}{c.vinculado ? <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: S.pl, border: `1px solid ${S.pri}55`, padding: "2px 7px", borderRadius: "var(--r-tag)", verticalAlign: "middle" }}>vinculada</span> : null}</p>
             {c.cargo && <p style={{ margin: "1px 0 0", fontSize: 12, color: S.ts }}>{c.cargo}</p>}
             <EtqChips lista={etqMap.get(c.id)} />
             {(c.telefone || c.whatsapp || c.email) && <p style={{ margin: "3px 0 0", fontSize: 11.5, color: S.td, wordBreak: "break-word" }}>{[c.telefone, c.whatsapp && "WA " + c.whatsapp, c.email].filter(Boolean).join(" · ")}</p>}
             {c.obs && <p style={{ margin: "3px 0 0", fontSize: 11.5, color: S.ts }}>{c.obs}</p>}
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "flex-start", flexShrink: 0 }}>
-            {c.whatsapp && <a href={`https://wa.me/55${soDig(c.whatsapp)}`} target="_blank" rel="noopener noreferrer" style={{ width: 36, height: 36, borderRadius: 4, background: "#25D36622", display: "flex", alignItems: "center", justifyContent: "center" }}><MessageCircle size={17} color="#25D366" /></a>}
-            {c.telefone && <a href={`tel:${soDig(c.telefone)}`} style={{ width: 36, height: 36, borderRadius: 4, background: S.pri + "22", display: "flex", alignItems: "center", justifyContent: "center" }}><Phone size={16} color={S.pl} /></a>}
-            {lojasG.length > 0 && <button onClick={() => vincGrupo([c])} title={`Vincular ${c.nome} às ${lojasG.length} lojas do grupo`} style={{ width: 36, height: 36, borderRadius: 4, background: S.pri + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Link2 size={15} color={S.pl} /></button>}
-            <button onClick={() => setEtqAlvo(c)} title="Etiquetas (iguais às do WhatsApp Business)" aria-label={`Etiquetas de ${c.nome}`} style={{ width: 36, height: 36, borderRadius: 4, background: S.pri + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 15 }}><Tag size={15} strokeWidth={1.8}/></button>
-            <button onClick={() => setCttForm({ ...c })} title={c.vinculado ? "Editar (atualiza em TODAS as empresas vinculadas)" : "Editar"} style={{ width: 36, height: 36, borderRadius: 4, background: S.cl, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Pencil size={14} color={S.ts} /></button>
-            <button onClick={() => c.vinculado ? desvincular(c) : desvProprio(c)} title="Tirar desta empresa (o contato continua no CRM)" style={{ width: 36, height: 36, borderRadius: 4, background: S.gold + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Unlink size={14} color={S.gold} /></button>
-            <button onClick={() => delCtt(c)} title="Excluir contato do CRM (some de todas as empresas)" style={{ width: 36, height: 36, borderRadius: 4, background: S.dng + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={14} color={S.dng} /></button>
+            {c.whatsapp && <a href={`https://wa.me/55${soDig(c.whatsapp)}`} target="_blank" rel="noopener noreferrer" style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: "#25D36622", display: "flex", alignItems: "center", justifyContent: "center" }}><MessageCircle size={17} color="#25D366" /></a>}
+            {c.telefone && <a href={`tel:${soDig(c.telefone)}`} style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.pri + "22", display: "flex", alignItems: "center", justifyContent: "center" }}><Phone size={16} color={S.pl} /></a>}
+            {lojasG.length > 0 && <button onClick={() => vincGrupo([c])} title={`Vincular ${c.nome} às ${lojasG.length} lojas do grupo`} style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.pri + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Link2 size={15} color={S.pl} /></button>}
+            <button onClick={() => setEtqAlvo(c)} title="Etiquetas (iguais às do WhatsApp Business)" aria-label={`Etiquetas de ${c.nome}`} style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.pri + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 15 }}><Tag size={15} strokeWidth={1.8}/></button>
+            <button onClick={() => setCttForm({ ...c })} title={c.vinculado ? "Editar (atualiza em TODAS as empresas vinculadas)" : "Editar"} style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.cl, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Pencil size={14} color={S.ts} /></button>
+            <button onClick={() => c.vinculado ? desvincular(c) : desvProprio(c)} title="Tirar desta empresa (o contato continua no CRM)" style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.gold + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Unlink size={14} color={S.gold} /></button>
+            <button onClick={() => delCtt(c)} title="Excluir contato do CRM (some de todas as empresas)" style={{ width: 36, height: 36, borderRadius: "var(--r-ctl)", background: S.dng + "18", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={14} color={S.dng} /></button>
           </div>
         </div>
       </Crd>)}
@@ -520,7 +520,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
 
     {/* visualizador de fotos — abre do Histórico ou da aba Fotos */}
     {preview && <div onClick={() => setPreview(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 60, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 16 }}>
-        <img src={thumbs[preview.id]} alt={preview.nome} onClick={e => e.stopPropagation()} style={{ maxWidth: "100%", maxHeight: "76vh", borderRadius: 4 }} />
+        <img src={thumbs[preview.id]} alt={preview.nome} onClick={e => e.stopPropagation()} style={{ maxWidth: "100%", maxHeight: "76vh", borderRadius: "var(--r-ctl)" }} />
         {fotosOrd.length > 1 && <>
           <button onClick={e => { e.stopPropagation(); navFoto(-1); }} style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", width: 46, height: 46, borderRadius: "50%", background: "rgba(255,255,255,0.14)", border: "none", color: "#fff", fontSize: 24, cursor: "pointer" }}>‹</button>
           <button onClick={e => { e.stopPropagation(); navFoto(1); }} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 46, height: 46, borderRadius: "50%", background: "rgba(255,255,255,0.14)", border: "none", color: "#fff", fontSize: 24, cursor: "pointer" }}>›</button>
@@ -532,8 +532,8 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
     {/* ── FOTOS & ARQUIVOS ── */}
     {sub === "arq" && <div>
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-        <button onClick={() => fotoRef.current?.click()} disabled={!!subindo} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.sol.pri, color: "#fff", border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Camera size={16} />Foto da loja</button>
-        <button onClick={() => arqRef.current?.click()} disabled={!!subindo} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.card, color: S.txt, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Paperclip size={16} />Arquivo</button>
+        <button onClick={() => fotoRef.current?.click()} disabled={!!subindo} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.sol.pri, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Camera size={16} />Foto da loja</button>
+        <button onClick={() => arqRef.current?.click()} disabled={!!subindo} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.card, color: S.txt, border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Paperclip size={16} />Arquivo</button>
         <input ref={fotoRef} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={e => { upload(e.target.files); e.target.value = ""; }} />
         <input ref={arqRef} type="file" multiple style={{ display: "none" }} onChange={e => { upload(e.target.files); e.target.value = ""; }} />
       </div>
@@ -544,7 +544,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
       {lotes.map(l => blocoLote(l, true))}
       {/* v42: modal de descrição pós-upload */}
       {descrevendo && <div className="jc-ov" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 70, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-        <div className="jc-sheet" style={{ background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, padding: "1.3rem", width: "100%", maxWidth: 460, maxHeight: "88vh", overflowY: "auto" }}>
+        <div className="jc-sheet" style={{ background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "1.3rem", width: "100%", maxWidth: 460, maxHeight: "88vh", overflowY: "auto" }}>
           <p style={{ fontWeight: 700, fontSize: 15, margin: "0 0 4px" }}>Descrever {descrevendo.length > 1 ? `os ${descrevendo.length} arquivos` : "o arquivo"}</p>
           <p style={{ fontSize: 11.5, color: S.ts, margin: "0 0 12px" }}>A descrição aparece sob a miniatura e no visualizador. Pode deixar em branco.</p>
           {descrevendo.map((it, i) => <div key={it.id} style={{ marginBottom: 10 }}>
@@ -581,8 +581,8 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
             ["Última visita", ultimaVisita ? fD(ultimaVisita.checkinTime) + " (" + (ultimaVisita.userName || "—") + ")" : "—"]]
             .map(([k, v]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", borderBottom: `1px solid ${S.cl}` }}>
               <span style={{ fontSize: 12, color: S.ts }}>{k}</span><span style={{ fontSize: 12.5, color: S.txt, textAlign: "right" }}>{v}</span></div>)}
-          {cnpjN && <button onClick={() => window.open(`${DASH}/?cliente=${cnpjN}`, "_blank", "noopener")} style={{ width: "100%", marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.sol.pri, color: "#fff", border: "none", borderRadius: 4, padding: "10px", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}><ExternalLink size={14} />Ficha completa no Dashboard</button>}
-          {cnpjN && onIris && <button onClick={() => onIris(org)} title="Abrir a Íris já com este cliente" style={{ width: "100%", marginTop: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "transparent", color: S.pl, border: `1px solid ${S.pri}`, borderRadius: 4, padding: "9px", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}><Sparkles size={14} />Abrir na Íris</button>}
+          {cnpjN && <button onClick={() => window.open(`${DASH}/?cliente=${cnpjN}`, "_blank", "noopener")} style={{ width: "100%", marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: S.sol.pri, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "10px", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}><ExternalLink size={14} />Ficha completa no Dashboard</button>}
+          {cnpjN && onIris && <button onClick={() => onIris(org)} title="Abrir a Íris já com este cliente" style={{ width: "100%", marginTop: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "transparent", color: S.pl, border: `1px solid ${S.pri}`, borderRadius: "var(--r-ctl)", padding: "9px", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}><Sparkles size={14} />Abrir na Íris</button>}
         </> : <p style={{ margin: 0, fontSize: 12, color: S.ts }}>{info?.erro ? "Erro: " + info.erro : "Carregando..."}</p>}
       </Crd>
     </div>}
@@ -627,20 +627,20 @@ function PessoasView({ token, allOrgs, excl, onOpenOrg, onPerson, q0 }) {
     setMsg(`${c.nome} vinculado a ${r.ok} loja(s) do grupo ${grupoDe(o)}${r.falhas ? ` · ${r.falhas} falha(s)` : ""}.`); carrega(); };
   const th = { textAlign: "left", padding: "10px 10px", fontSize: 12.5, fontWeight: 600, color: S.t2, whiteSpace: "nowrap", borderBottom: `1px solid ${S.brd}`, position: "sticky", top: 0, background: S.cardSolid, zIndex: 1 };
   const td = { padding: "9px 10px", fontSize: 13, color: S.txt, borderBottom: `1px solid ${S.brd}`, verticalAlign: "middle" };
-  const ico = (bg, bd) => ({ width: 32, height: 32, padding: 0, borderRadius: 4, background: bg, border: `1px solid ${bd}`, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 });
+  const ico = (bg, bd) => ({ width: 32, height: 32, padding: 0, borderRadius: "var(--r-ctl)", background: bg, border: `1px solid ${bd}`, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 });
   return (<div>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 8 }}>
       <p style={{ margin: 0, fontSize: 12.5, color: S.ts }}>Exibindo <b style={{ color: S.txt }}>{Math.min(vc, filtrada.length)}</b> de <b style={{ color: S.txt }}>{filtrada.length}</b> pessoas</p>
-      <button onClick={carrega} style={{ display: "flex", alignItems: "center", gap: 5, background: "transparent", border: `1px solid ${S.brd}`, borderRadius: 4, padding: "7px 10px", fontSize: 12, color: S.ts, cursor: "pointer" }}><RefreshCw size={13}/>Atualizar</button>
+      <button onClick={carrega} style={{ display: "flex", alignItems: "center", gap: 5, background: "transparent", border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", padding: "7px 10px", fontSize: 12, color: S.ts, cursor: "pointer" }}><RefreshCw size={13}/>Atualizar</button>
     </div>
-    <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "0 12px", height: 46, marginBottom: 10 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "0 12px", height: 46, marginBottom: 14 , boxShadow: "var(--card-shadow)"}}>
       <Search size={17} strokeWidth={1.8} color="var(--t3)" style={{ flexShrink: 0 }} />
       <input value={q} onChange={e => { setQ(e.target.value); setVc(60); }} placeholder="Pessoa, empresa, grupo, cargo, telefone ou e-mail" aria-label="Buscar pessoa" style={{ flex: 1, minWidth: 0, border: "none", background: "transparent", padding: 0, fontSize: 15 }} />
       {q && <button onClick={() => { setQ(""); setVc(60); }} aria-label="Limpar busca" style={{ border: "none", padding: 4, color: S.ts, display: "flex", background: "transparent" }}><X size={16} /></button>}
     </div>
     {/* v118: filtro por etiqueta com contador */}
     {(() => { const nomes = [...new Set([...etiquetasCat().map(c => c.nome), ...contEtq.keys()])]; if (!nomes.length) return null;
-      const pill = (on, cor) => ({ display: "inline-flex", alignItems: "center", gap: 6, height: 32, padding: "0 11px", borderRadius: 4, fontSize: 12.5, fontWeight: on ? 700 : 500, cursor: "pointer", border: `1px solid ${on ? cor : S.inpBdr}`, background: on ? cor + "22" : "transparent", color: on ? cor : S.txt });
+      const pill = (on, cor) => ({ display: "inline-flex", alignItems: "center", gap: 6, height: 32, padding: "0 11px", borderRadius: "var(--r-ctl)", fontSize: 12.5, fontWeight: on ? 700 : 500, cursor: "pointer", border: `1px solid ${on ? cor : S.inpBdr}`, background: on ? cor + "22" : "transparent", color: on ? cor : S.txt });
       return <div role="group" aria-label="Filtrar por etiqueta" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
         <span style={{ alignSelf: "center", fontSize: 12, color: S.ts, marginRight: 2 }}>Etiquetas:</span>
         <button onClick={() => { setFEtq([]); setVc(60); }} aria-pressed={!fEtq.length} style={pill(!fEtq.length, S.pl)}>Todas</button>
@@ -657,7 +657,7 @@ function PessoasView({ token, allOrgs, excl, onOpenOrg, onPerson, q0 }) {
     {lista === null && <p style={{ color: S.ts, textAlign: "center", padding: "1.5rem 0" }}>Carregando pessoas...</p>}
     {lista !== null && filtrada.length === 0 && <Crd><p style={{ margin: 0, fontSize: 12.5, color: S.ts, textAlign: "center" }}>Nenhuma pessoa encontrada.</p></Crd>}
     {lista !== null && filtrada.length > 0 && <p className="jc-dica-rola">Deslize a tabela para o lado para ver todas as colunas →</p>}
-    {lista !== null && filtrada.length > 0 && <div className="jc-rola-x" style={{ overflow: "auto", maxHeight: "calc(100vh - 230px)", background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4 }}>
+    {lista !== null && filtrada.length > 0 && <div className="jc-rola-x" style={{ overflow: "auto", maxHeight: "calc(100vh - 230px)", background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)" , boxShadow: "var(--card-shadow)"}}>
       <table style={{ borderCollapse: "collapse", width: "100%", minWidth: 820 }}>
         <thead><tr>
           <th style={{ ...th, cursor: "pointer" }} onClick={() => setOrdem(o => -o)}>Nome {ordem === 1 ? "▲" : "▼"}</th>
@@ -690,7 +690,7 @@ function PessoasView({ token, allOrgs, excl, onOpenOrg, onPerson, q0 }) {
       </table>
     </div>}
     {etqAlvo && <EtqModal token={token} contato={etqAlvo} ativas={etqMap.get(etqAlvo.id) || []} onFechar={() => setEtqAlvo(null)} onMudou={(id, l) => setEtqMap(m => { const n = new Map(m); l.length ? n.set(id, l) : n.delete(id); return n; })} />}
-    {vc < filtrada.length && <button onClick={() => setVc(v => v + 60)} style={{ width: "100%", marginTop: 8, padding: 12, fontSize: 13, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: 4, color: S.txt }}>Ver mais ({filtrada.length - vc})</button>}
+    {vc < filtrada.length && <button onClick={() => setVc(v => v + 60)} style={{ width: "100%", marginTop: 8, padding: 12, fontSize: 13, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", color: S.txt }}>Ver mais ({filtrada.length - vc})</button>}
   </div>);
 }
 
@@ -716,7 +716,7 @@ function ProspModal({ titulo, sub, compra = [], atuais = [], lote = false, onSal
   const ir = async modo => { setLo(true); await onSalvar([...sel], modo); setLo(false); };
   const muda = !lote && (marcas.some(m => sel.has(m) !== kA.has(chaveMarca(m))));
   return createPortal(<div className="jc-ov" onMouseDown={e => { if (e.target === e.currentTarget && !lo) onFechar(); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
-    <div className="jc-sheet" role="dialog" aria-label="Marcas em prospecção" style={{ width: "100%", maxWidth: 460, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
+    <div className="jc-sheet" role="dialog" aria-label="Marcas em prospecção" style={{ width: "100%", maxWidth: 460, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
         <Target size={18} color={S.acc} style={{ marginTop: 2 }} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: S.txt }}>{titulo}</span>
         <button onClick={onFechar} disabled={lo} aria-label="Fechar" style={{ padding: 6, border: "none", display: "flex" }}><X size={17} color={S.ts} /></button>
@@ -724,17 +724,17 @@ function ProspModal({ titulo, sub, compra = [], atuais = [], lote = false, onSal
       {sub && <p style={{ margin: "0 0 12px 26px", fontSize: 12, color: S.ts }}>{sub}</p>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 }}>
         {marcas.map(m => { const bloq = !lote && kC.has(chaveMarca(m)); const on = sel.has(m);
-          return <button key={m} disabled={bloq || lo} onClick={() => tog(m)} aria-pressed={on} style={{ padding: "8px 12px", fontSize: 13, borderRadius: 4, fontWeight: on ? 700 : 500, border: `1px solid ${on ? S.acc : S.inpBdr}`, background: on ? S.acc + "22" : S.inp, color: bloq ? S.td : on ? S.acc : S.t2, cursor: bloq ? "default" : "pointer", opacity: bloq ? .55 : 1 }}>{on ? "✓ " : ""}{m}{bloq ? " · compra" : ""}</button>; })}
+          return <button key={m} disabled={bloq || lo} onClick={() => tog(m)} aria-pressed={on} style={{ padding: "8px 12px", fontSize: 13, borderRadius: "var(--r-ctl)", fontWeight: on ? 700 : 500, border: `1px solid ${on ? S.acc : S.inpBdr}`, background: on ? S.acc + "22" : S.inp, color: bloq ? S.td : on ? S.acc : S.t2, cursor: bloq ? "default" : "pointer", opacity: bloq ? .55 : 1 }}>{on ? "✓ " : ""}{m}{bloq ? " · compra" : ""}</button>; })}
       </div>
       {lote ? <>
         <p style={{ margin: "0 0 10px", fontSize: 11.5, color: S.td }}>Quem já compra a marca fica de fora automaticamente. "Encerrar" tira a prospecção dessas marcas das empresas selecionadas.</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
-          <button onClick={() => ir("rem")} disabled={lo || !sel.size} style={{ padding: "10px 14px", fontSize: 13, borderRadius: 4, border: `1px solid ${S.dng}66`, background: "transparent", color: S.dng, cursor: "pointer", opacity: sel.size ? 1 : .5 }}>Encerrar prospecção</button>
-          <button onClick={() => ir("add")} disabled={lo || !sel.size} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: 4, border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer", opacity: sel.size ? 1 : .5 }}>{lo ? "Gravando…" : "Marcar prospecção"}</button>
+          <button onClick={() => ir("rem")} disabled={lo || !sel.size} style={{ padding: "10px 14px", fontSize: 13, borderRadius: "var(--r-ctl)", border: `1px solid ${S.dng}66`, background: "transparent", color: S.dng, cursor: "pointer", opacity: sel.size ? 1 : .5 }}>Encerrar prospecção</button>
+          <button onClick={() => ir("add")} disabled={lo || !sel.size} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: "var(--r-ctl)", border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer", opacity: sel.size ? 1 : .5 }}>{lo ? "Gravando…" : "Marcar prospecção"}</button>
         </div>
       </> : <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-        <button onClick={onFechar} disabled={lo} style={{ padding: "10px 14px", fontSize: 13, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Cancelar</button>
-        <button onClick={() => ir("set")} disabled={lo || !muda} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: 4, border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer", opacity: muda ? 1 : .5 }}>{lo ? "Gravando…" : "Salvar"}</button>
+        <button onClick={onFechar} disabled={lo} style={{ padding: "10px 14px", fontSize: 13, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Cancelar</button>
+        <button onClick={() => ir("set")} disabled={lo || !muda} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: "var(--r-ctl)", border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer", opacity: muda ? 1 : .5 }}>{lo ? "Gravando…" : "Salvar"}</button>
       </div>}
     </div>
   </div>, document.body);
@@ -1045,19 +1045,19 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       <p style={{ margin: 0, fontSize: 12.5, color: S.ts }}>Exibindo <b style={{ color: S.txt }}>{Math.min(vc, lista.length)}</b> de <b style={{ color: S.txt }}>{lista.length}</b> empresas</p>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <ColunasMenu cols={COLS_E} ocultas={ocultas} setOcultas={setOcultas} nomeW={nomeW} setNomeW={setNomeW} quebra={quebra} setQuebra={setQuebra} nLarg={Object.keys(larg).filter(k => k !== "nome").length} onRestaurar={() => { setOcultas([]); setLarg({}); setQuebra(false); }} />
-        <button onClick={onNovaEmpresa} style={{ display: "flex", alignItems: "center", gap: 5, background: S.sol.pri, color: "#fff", border: "none", borderRadius: 4, padding: "8px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}><Plus size={14}/>Adicionar empresa</button>
+        <button onClick={onNovaEmpresa} style={{ display: "flex", alignItems: "center", gap: 5, background: S.sol.pri, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "8px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}><Plus size={14}/>Adicionar empresa</button>
       </div>
     </div>
     {rota && <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
       <select value={ordKey} onChange={e => { setOrdKey(e.target.value); setOrdem(e.target.value === "nome" ? 1 : -1); }} aria-label="Ordenar" style={{ fontSize: 12.5, padding: "6px 8px", height: 34 }}>
         <option value="prio">Ordenar: prioridade</option><option value="perto">Ordenar: mais perto da partida</option><option value="nome">Ordenar: A → Z</option><option value="uv">Ordenar: última visita</option><option value="uc">Ordenar: última compra</option>
       </select>
-      {(() => { const CV = ["Cuiabá", "Várzea Grande"]; const on = fCid.length === 2 && CV.every(c => fCid.includes(c)); return <button onClick={() => { setFCid(on ? [] : CV); setVc(60); }} aria-pressed={on} style={{ height: 34, padding: "0 12px", borderRadius: 4, fontSize: 12.5, fontWeight: 600, border: `1px solid ${on ? S.txt : S.inpBdr}`, background: on ? S.txt : "transparent", color: on ? S.bg : S.txt, cursor: "pointer" }}>Cuiabá + VG</button>; })()}
-      <button onClick={() => rota.setOcultaDist(v => !v)} aria-pressed={!!rota.ocultaDist} title="Clientes cujo retorno não cobre visita presencial" style={{ height: 34, padding: "0 12px", borderRadius: 4, fontSize: 12.5, fontWeight: 600, border: `1px solid ${rota.ocultaDist ? S.txt : S.inpBdr}`, background: rota.ocultaDist ? S.txt : "transparent", color: rota.ocultaDist ? S.bg : S.txt, cursor: "pointer" }}>{rota.ocultaDist ? "Ocultando \"atender a distância\"" : "Mostrando \"atender a distância\""}</button>
+      {(() => { const CV = ["Cuiabá", "Várzea Grande"]; const on = fCid.length === 2 && CV.every(c => fCid.includes(c)); return <button onClick={() => { setFCid(on ? [] : CV); setVc(60); }} aria-pressed={on} style={{ height: 34, padding: "0 12px", borderRadius: "var(--r-ctl)", fontSize: 12.5, fontWeight: 600, border: `1px solid ${on ? S.txt : S.inpBdr}`, background: on ? S.txt : "transparent", color: on ? S.bg : S.txt, cursor: "pointer" }}>Cuiabá + VG</button>; })()}
+      <button onClick={() => rota.setOcultaDist(v => !v)} aria-pressed={!!rota.ocultaDist} title="Clientes cujo retorno não cobre visita presencial" style={{ height: 34, padding: "0 12px", borderRadius: "var(--r-ctl)", fontSize: 12.5, fontWeight: 600, border: `1px solid ${rota.ocultaDist ? S.txt : S.inpBdr}`, background: rota.ocultaDist ? S.txt : "transparent", color: rota.ocultaDist ? S.bg : S.txt, cursor: "pointer" }}>{rota.ocultaDist ? "Ocultando \"atender a distância\"" : "Mostrando \"atender a distância\""}</button>
       {rota.aviso && <span style={{ fontSize: 12, color: S.ts }}>{rota.aviso}</span>}
     </div>}
     {/* v85: busca + "Filtros · N" + etiquetas — mesmo padrão de PDVs e Análise */}
-    <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "0 12px", height: 46, marginBottom: 10 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "0 12px", height: 46, marginBottom: 14 , boxShadow: "var(--card-shadow)"}}>
       <Search size={17} strokeWidth={1.8} color="var(--t3)" style={{ flexShrink: 0 }} />
       <input value={q} onChange={e => { setQ(e.target.value); setVc(60); }} placeholder="Nome, CNPJ, bairro, cidade, e-mail ou telefone" aria-label="Buscar empresa" style={{ flex: 1, minWidth: 0, border: "none", background: "transparent", padding: 0, fontSize: 15 }} />
       {q && <button onClick={() => { setQ(""); setVc(60); }} aria-label="Limpar busca" style={{ border: "none", padding: 4, color: S.ts, display: "flex", background: "transparent" }}><X size={16} /></button>}
@@ -1067,8 +1067,8 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       const limpar = () => { grupos.forEach(([, set]) => set([])); setVc(60); };
       return (<>
         <div style={{ display: "flex", gap: 6, alignItems: "center", overflowX: "auto", paddingBottom: 2, marginBottom: filtAberto ? 10 : 8 }}>
-          <button onClick={() => setFiltAberto(v => !v)} aria-expanded={filtAberto} style={{ flexShrink: 0, height: 36, padding: "0 12px", borderRadius: 4, display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, border: `1px solid ${filtAberto || chips.length ? S.txt : S.inpBdr}`, background: filtAberto || chips.length ? S.txt : "transparent", color: filtAberto || chips.length ? S.bg : S.txt, cursor: "pointer" }}><SlidersHorizontal size={14} strokeWidth={2} />Filtros{chips.length ? ` · ${chips.length}` : ""}</button>
-          {chips.map(c => <button key={c.k} onClick={c.tira} title="Remover filtro" style={{ flexShrink: 0, height: 36, padding: "0 10px 0 12px", borderRadius: 4, display: "flex", alignItems: "center", gap: 6, fontSize: 13, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.txt, whiteSpace: "nowrap", cursor: "pointer" }}>{c.l}<X size={12} strokeWidth={2.2} color="var(--t3)" /></button>)}
+          <button onClick={() => setFiltAberto(v => !v)} aria-expanded={filtAberto} style={{ flexShrink: 0, height: 36, padding: "0 12px", borderRadius: "var(--r-ctl)", display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, border: `1px solid ${filtAberto || chips.length ? S.txt : S.inpBdr}`, background: filtAberto || chips.length ? S.txt : "transparent", color: filtAberto || chips.length ? S.bg : S.txt, cursor: "pointer" }}><SlidersHorizontal size={14} strokeWidth={2} />Filtros{chips.length ? ` · ${chips.length}` : ""}</button>
+          {chips.map(c => <button key={c.k} onClick={c.tira} title="Remover filtro" style={{ flexShrink: 0, height: 36, padding: "0 10px 0 12px", borderRadius: "var(--r-ctl)", display: "flex", alignItems: "center", gap: 6, fontSize: 13, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.txt, whiteSpace: "nowrap", cursor: "pointer" }}>{c.l}<X size={12} strokeWidth={2.2} color="var(--t3)" /></button>)}
           {chips.length > 1 && <button onClick={limpar} style={{ flexShrink: 0, height: 36, padding: "0 8px", border: "none", background: "transparent", color: S.ts, fontSize: 13, cursor: "pointer" }}>Limpar</button>}
           {/* v133: "Íris" — abre a Íris com o cliente MARCADO na lista (só lê a seleção; um cliente por vez) */}
           {!rota && onIris && (() => {
@@ -1076,10 +1076,10 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
             const temCnpj = o1 && String(o1.cnpj || "").replace(/\D/g, "");
             const dica = !ids.length ? "Marque um cliente para abrir na Íris" : ids.length > 1 ? "Marque só um cliente" : !temCnpj ? "Este cliente não tem CNPJ" : "Abrir a Íris já com este cliente";
             const ok = !!temCnpj; const soIcone = typeof window !== "undefined" && window.innerWidth < 640;
-            return <button onClick={() => { if (ok) onIris(o1); }} disabled={!ok} aria-disabled={!ok} title={dica} aria-label="Íris" style={{ flexShrink: 0, height: 36, padding: soIcone ? "0 10px" : "0 14px", borderRadius: 4, display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, border: `1px solid ${ok ? S.pri : S.inpBdr}`, background: ok ? S.pri : "transparent", color: ok ? "#fff" : S.td, opacity: ok ? 1 : 0.6, cursor: ok ? "pointer" : "default", whiteSpace: "nowrap" }}><Sparkles size={15} strokeWidth={2} />{!soIcone && "Íris"}</button>;
+            return <button onClick={() => { if (ok) onIris(o1); }} disabled={!ok} aria-disabled={!ok} title={dica} aria-label="Íris" style={{ flexShrink: 0, height: 36, padding: soIcone ? "0 10px" : "0 14px", borderRadius: "var(--r-ctl)", display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, border: `1px solid ${ok ? S.pri : S.inpBdr}`, background: ok ? S.pri : "transparent", color: ok ? "#fff" : S.td, opacity: ok ? 1 : 0.6, cursor: ok ? "pointer" : "default", whiteSpace: "nowrap" }}><Sparkles size={15} strokeWidth={2} />{!soIcone && "Íris"}</button>;
           })()}
         </div>
-        {filtAberto && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: 12, marginBottom: 12, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(160px,100%),1fr))", gap: 8 }}>
+        {filtAberto && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: 12, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(160px,100%),1fr))", gap: 8 , boxShadow: "var(--card-shadow)"}}>
           <MultiSelect values={fCat} onChange={v => { setFCat(v); setVc(60); }} placeholder="Categoria" allLabel="Todas" colorFor={c => CC[c] || S.pri} options={[...CATS, "Excluido"]} />
           <MultiSelect values={fSeg} onChange={v => { setFSeg(v); setVc(60); }} placeholder="Segmento" allLabel="Todos" options={segsE} />
           <MultiSelect values={fResp} onChange={v => { setFResp(v); setVc(60); }} placeholder="Responsável" allLabel="Todos" options={resps} />
@@ -1100,7 +1100,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       onSalvar={salvarP} onFechar={() => setPModal(null)} />}
     {pMsg && <p style={{ margin: "0 0 8px", fontSize: 12.5, color: pMsg.startsWith("✓") ? S.ok : S.gold }}>{pMsg}</p>}
     {rd && createPortal(<div className="jc-ov" onMouseDown={e => { if (e.target === e.currentTarget && !rd.lo) setRd(null); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9990, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
-      <div className="jc-sheet" role="dialog" aria-label="Colocar em rota" style={{ width: "100%", maxWidth: 520, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
+      <div className="jc-sheet" role="dialog" aria-label="Colocar em rota" style={{ width: "100%", maxWidth: 520, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}><CalendarPlus size={18} color={S.pl} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: S.txt }}>Colocar em rota</span>
           <button onClick={() => setRd(null)} disabled={rd.lo} aria-label="Fechar" style={{ padding: 6, border: "none", display: "flex" }}><X size={17} color={S.ts} /></button></div>
         {!rd.feito ? <>
@@ -1109,7 +1109,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
             <DateField value={rd.dia} onChange={d => d && setRd(r => ({ ...r, dia: d }))} today={todayLocal()} placeholder="Dia da rota" style={{ minWidth: 200, flex: 1 }} />
             <select value={rd.uid} onChange={e => setRd(r => ({ ...r, uid: e.target.value }))} aria-label="Responsável" style={{ flex: 1, minWidth: 160, fontSize: 13 }}>{USERS.map(u => <option key={u.id} value={String(u.id)}>{u.n}</option>)}</select>
           </div>
-          <div style={{ maxHeight: 230, overflowY: "auto", border: `1px solid ${S.brd}`, borderRadius: 4, padding: "4px 10px", marginBottom: 10 }}>
+          <div style={{ maxHeight: 230, overflowY: "auto", border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "4px 10px", marginBottom: 10 }}>
             {rd.orgs.map(o => { const gps = plocs?.[o.id]?.lat != null; const ag = rd.avisos?.[o.id] || []; const v = uvDe(o); const dv = v ? diasAte(v.d) : null;
               return <div key={o.id} style={{ padding: "6px 0", borderBottom: `1px solid ${S.cl}`, fontSize: 12.5 }}>
                 <b style={{ color: gps ? S.txt : S.td }}>{o.nickname || o.name}</b> <span style={{ color: S.ts }}>· {o.addr?.city_name || o.addr?.city || ""}</span>
@@ -1120,8 +1120,8 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
           </div>
           {rd.msg && <p style={{ margin: "0 0 8px", fontSize: 12.5, color: S.gold }}>{rd.msg}</p>}
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <button onClick={() => setRd(null)} disabled={rd.lo} style={{ padding: "10px 14px", fontSize: 13, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Cancelar</button>
-            <button onClick={colocarRota} disabled={rd.lo || !rd.orgs.some(o => plocs?.[o.id]?.lat != null)} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: 4, border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}>{rd.lo ? "Calculando a rota…" : `Colocar na rota de ${rd.dia.slice(8, 10)}/${rd.dia.slice(5, 7)}`}</button>
+            <button onClick={() => setRd(null)} disabled={rd.lo} style={{ padding: "10px 14px", fontSize: 13, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Cancelar</button>
+            <button onClick={colocarRota} disabled={rd.lo || !rd.orgs.some(o => plocs?.[o.id]?.lat != null)} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: "var(--r-ctl)", border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}>{rd.lo ? "Calculando a rota…" : `Colocar na rota de ${rd.dia.slice(8, 10)}/${rd.dia.slice(5, 7)}`}</button>
           </div>
         </> : <>
           <p style={{ margin: "0 0 6px", fontSize: 13.5, color: S.ok, fontWeight: 700 }}>✓ Roteiro de {rd.dia.slice(8, 10)}/{rd.dia.slice(5, 7)} ({rd.feito.resp}): {rd.feito.n} visita(s) na Agenda{rd.feito.antes ? `, junto com as ${rd.feito.antes} que já estavam` : ""}.</p>
@@ -1129,14 +1129,14 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
           <ol style={{ margin: "0 0 10px", paddingLeft: 22, fontSize: 12.5, color: S.t2, maxHeight: 200, overflowY: "auto" }}>{rd.feito.ordem.map((n, i) => <li key={i}>{n}</li>)}</ol>
           {rd.feito.semGps.length > 0 && <p style={{ margin: "0 0 8px", fontSize: 12, color: S.gold }}>Ficaram fora (sem GPS): {rd.feito.semGps.join(", ")}.</p>}
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
-            <button onClick={() => setRd(null)} style={{ padding: "10px 14px", fontSize: 13, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Fechar</button>
-            {rd.feito.meu && onIrRotas && <button onClick={() => { try { localStorage.setItem("jc:abrirRoteiroDia", JSON.stringify({ dia: rd.dia })); } catch {} setRd(null); onIrRotas(); }} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: 4, border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}>Abrir em Rotas para ajustar a ordem</button>}
+            <button onClick={() => setRd(null)} style={{ padding: "10px 14px", fontSize: 13, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Fechar</button>
+            {rd.feito.meu && onIrRotas && <button onClick={() => { try { localStorage.setItem("jc:abrirRoteiroDia", JSON.stringify({ dia: rd.dia })); } catch {} setRd(null); onIrRotas(); }} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: "var(--r-ctl)", border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}>Abrir em Rotas para ajustar a ordem</button>}
           </div>
         </>}
       </div>
     </div>, document.body)}
     {pUp && createPortal(<div className="jc-ov" onMouseDown={e => { if (e.target === e.currentTarget && !pUpLo) setPUp(null); }} style={{ position: "fixed", inset: 0, background: "rgba(4,10,18,.66)", zIndex: 9998, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
-      <div className="jc-sheet" role="dialog" aria-label="Carregar prospecção" style={{ width: "100%", maxWidth: 560, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
+      <div className="jc-sheet" role="dialog" aria-label="Carregar prospecção" style={{ width: "100%", maxWidth: 560, maxHeight: "calc(100vh - 24px)", overflowY: "auto", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: 16, boxShadow: "var(--shadow-dropdown)" }}>
         {(() => { const nAdd = pUp.itens.reduce((t, x) => t + x.add.length, 0), nRem = pUp.itens.reduce((t, x) => t + x.rem.length, 0); const nEmp = pUp.itens.filter(x => x.add.length || (pUp.encerrar && x.rem.length)).length;
           const linha = (x, k) => <div key={k} style={{ fontSize: 12.5, color: S.t2, padding: "5px 0", borderBottom: `1px solid ${S.cl}` }}><b style={{ color: S.txt }}>{x.o.nickname || x.o.name}</b>{x.add.length ? <span style={{ color: S.ok }}> · + {x.add.join(", ")}</span> : null}{pUp.encerrar && x.rem.length ? <span style={{ color: S.dng }}> · − {x.rem.join(", ")}</span> : null}</div>;
           return <>
@@ -1144,30 +1144,30 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
               <button onClick={() => setPUp(null)} disabled={pUpLo} aria-label="Fechar" style={{ padding: 6, border: "none", display: "flex" }}><X size={17} color={S.ts} /></button></div>
             <p style={{ margin: "0 0 10px 26px", fontSize: 12, color: S.ts }}>{pUp.arq} · formato {pUp.formato} · {pUp.lidas} empresa(s) reconhecida(s) · {pUp.marc} marca(s) marcada(s)</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginBottom: 10 }}>
-              {[["Novas", nAdd, S.ok], ["Encerrar", pUp.encerrar ? nRem : 0, S.dng], ["Empresas", nEmp, S.pl]].map(([l, v, c]) => <div key={l} style={{ border: `1px solid ${S.brd}`, borderRadius: 4, padding: "8px 10px" }}><div style={{ fontSize: 11, color: S.ts }}>{l}</div><div className="num" style={{ fontSize: 20, fontWeight: 800, color: c }}>{v}</div></div>)}
+              {[["Novas", nAdd, S.ok], ["Encerrar", pUp.encerrar ? nRem : 0, S.dng], ["Empresas", nEmp, S.pl]].map(([l, v, c]) => <div key={l} style={{ border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "8px 10px" }}><div style={{ fontSize: 11, color: S.ts }}>{l}</div><div className="num" style={{ fontSize: 20, fontWeight: 800, color: c }}>{v}</div></div>)}
             </div>
             {nRem > 0 && <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: S.t2, marginBottom: 8, cursor: "pointer" }}><input type="checkbox" checked={pUp.encerrar} onChange={e => setPUp(p => ({ ...p, encerrar: e.target.checked }))} style={{ width: 16, height: 16 }} /> Encerrar as {nRem} prospecção(ões) que não estão marcadas na planilha</label>}
             {pUp.naoRec?.length > 0 && <p style={{ margin: "0 0 6px", fontSize: 12, color: S.gold }}>Marca(s) não reconhecida(s), ignorada(s): {pUp.naoRec.slice(0, 8).join(", ")}{pUp.naoRec.length > 8 ? "…" : ""}</p>}
             {pUp.ignor > 0 && <p style={{ margin: "0 0 6px", fontSize: 12, color: S.ts }}>{pUp.ignor} marcação(ões) ignorada(s): o cliente já compra a marca.</p>}
             {pUp.nao.length > 0 && <p style={{ margin: "0 0 6px", fontSize: 12, color: S.gold }}>{pUp.nao.length} CNPJ não encontrado(s) no cadastro: {pUp.nao.slice(0, 6).join(", ")}{pUp.nao.length > 6 ? "…" : ""}</p>}
-            <div style={{ maxHeight: 260, overflowY: "auto", margin: "6px 0 12px", border: `1px solid ${S.brd}`, borderRadius: 4, padding: "4px 10px" }}>
+            <div style={{ maxHeight: 260, overflowY: "auto", margin: "6px 0 12px", border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "4px 10px" }}>
               {nEmp ? pUp.itens.filter(x => x.add.length || (pUp.encerrar && x.rem.length)).map(linha) : <p style={{ fontSize: 12.5, color: S.ts, margin: "8px 0" }}>Nada a alterar: a planilha está igual ao que já está gravado.</p>}
             </div>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-              <button onClick={() => setPUp(null)} disabled={pUpLo} style={{ padding: "10px 14px", fontSize: 13, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Cancelar</button>
-              <button onClick={gravarUp} disabled={pUpLo || !nEmp} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: 4, border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer", opacity: nEmp ? 1 : .5 }}>{pUpLo ? "Gravando…" : `Gravar em ${nEmp} empresa(s)`}</button>
+              <button onClick={() => setPUp(null)} disabled={pUpLo} style={{ padding: "10px 14px", fontSize: 13, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.t2, cursor: "pointer" }}>Cancelar</button>
+              <button onClick={gravarUp} disabled={pUpLo || !nEmp} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 800, borderRadius: "var(--r-ctl)", border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer", opacity: nEmp ? 1 : .5 }}>{pUpLo ? "Gravando…" : `Gravar em ${nEmp} empresa(s)`}</button>
             </div>
           </>; })()}
       </div>
     </div>, document.body)}
-    {selE.size > 0 && <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", background: S.acc + "14", border: `1px solid ${S.acc}55`, borderRadius: 4, padding: "8px 12px", marginBottom: 8 }}>
+    {selE.size > 0 && <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", background: S.acc + "14", border: `1px solid ${S.acc}55`, borderRadius: "var(--r-card)", padding: "8px 12px", marginBottom: 8 }}>
       <span style={{ flex: 1, minWidth: 160, fontSize: 13, color: S.txt }}><b>{selE.size}</b> empresa(s) selecionada(s){rota ? " para o roteiro" : ""}</span>
-      <button onClick={() => { setPMsg(""); setPModal({ lote: true, orgs: [...(allOrgs || []), ...(excl || [])].filter(o => selE.has(o.id)) }); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", fontSize: 12.5, fontWeight: 700, borderRadius: 4, border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer" }}><Target size={14} /> Prospecção…</button>
-      <button onClick={abrirRd} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", fontSize: 12.5, fontWeight: 700, borderRadius: 4, border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}><CalendarPlus size={14} /> Colocar em rota…</button>
-      <button onClick={limparSel} style={{ padding: "8px 10px", fontSize: 12.5, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.ts, cursor: "pointer" }}>Limpar seleção</button>
+      <button onClick={() => { setPMsg(""); setPModal({ lote: true, orgs: [...(allOrgs || []), ...(excl || [])].filter(o => selE.has(o.id)) }); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", fontSize: 12.5, fontWeight: 700, borderRadius: "var(--r-ctl)", border: "none", background: S.sol.acc, color: "#fff", cursor: "pointer" }}><Target size={14} /> Prospecção…</button>
+      <button onClick={abrirRd} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 12px", fontSize: 12.5, fontWeight: 700, borderRadius: "var(--r-ctl)", border: "none", background: "#0578A6", color: "#fff", cursor: "pointer" }}><CalendarPlus size={14} /> Colocar em rota…</button>
+      <button onClick={limparSel} style={{ padding: "8px 10px", fontSize: 12.5, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.ts, cursor: "pointer" }}>Limpar seleção</button>
     </div>}
     <p className="jc-dica-rola">Deslize a tabela para o lado para ver todas as colunas →</p>
-    <div className="jc-rola-x jc-fixa2" style={{ overflow: "auto", maxHeight: "calc(100vh - 260px)", background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4 }}>
+    <div className="jc-rola-x jc-fixa2" style={{ overflow: "auto", maxHeight: "calc(100vh - 260px)", background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)" , boxShadow: "var(--card-shadow)"}}>
       <table style={{ borderCollapse: "collapse", width: "100%", minWidth: 120 + nomeW + Object.entries(LARG_PAD).reduce((t, [k, w]) => t + (V(k) ? (Number(larg[k]) || w) : 0), 0) }}>
         <thead><tr>
           <th style={{ ...th, width: 34, padding: "10px 4px 10px 10px" }}><label className="jc-caixa"><input type="checkbox" aria-label="Selecionar todas as empresas filtradas" title={rota ? "Selecionar os filtrados com GPS (até o máximo de paradas)" : undefined} checked={lista.length > 0 && lista.every(o => selE.has(o.id))} onChange={e => { if (rota) { e.target.checked ? rota.onAddMany(lista) : rota.onRemoveMany(lista); return; } setSelE(e.target.checked ? new Set(lista.map(o => o.id)) : new Set()); }} style={{ width: 16, height: 16, cursor: "pointer" }} /></label></th>
@@ -1196,40 +1196,40 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
             {V("seg") && <td style={{ ...td, fontSize: 13, maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", ...wSt("seg") }} title={o.sector || ""}>{segCanon(o.sector) || <span style={{ color: S.td }}>—</span>}</td>}
             {V("bairro") && <td style={{ ...td, maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", ...wSt("bairro") }} title={o.addr?.district || ""}>{o.addr?.district || "—"}</td>}
             {V("cidade") && <td style={{ ...td, fontSize: 13, ...wSt("cidade") }}>{o.addr?.city_name || o.addr?.city || "—"}{o.addr?.state ? <span style={{ color: S.ts }}>/{o.addr.state}</span> : null}</td>}
-            {V("rfv") && <td style={{ ...td, ...wSt("rfv") }}>{(() => { const r = rfvDe(o); if (!r) return "—"; const rc = { "Campeão": S.gold, "Leal": S.ok, "Em Crescimento": S.pri, "Em Risco": "#E76F51", "Inativo": S.td }[r.rfv] || S.ts; return <span style={{ fontSize: 11, color: rc, border: `1px solid ${rc}66`, background: rc + "18", padding: "2px 7px", borderRadius: 4, fontWeight: 700 }}>{r.rfv}</span>; })()}</td>}
+            {V("rfv") && <td style={{ ...td, ...wSt("rfv") }}>{(() => { const r = rfvDe(o); if (!r) return "—"; const rc = { "Campeão": S.gold, "Leal": S.ok, "Em Crescimento": S.pri, "Em Risco": "#E76F51", "Inativo": S.td }[r.rfv] || S.ts; return <span style={{ fontSize: 11, color: rc, border: `1px solid ${rc}66`, background: rc + "18", padding: "2px 7px", borderRadius: "var(--r-tag)", fontWeight: 700 }}>{r.rfv}</span>; })()}</td>}
             {V("uv") && <td style={{ ...td, ...wSt("uv") }} title={(() => { const v = uvDe(o); return v ? `Última visita ${dmy(v.d)}${v.u ? " por " + v.u : ""}${v.n12 != null ? ` · ${v.n12} visita(s) em 12 meses` : ""}` : "Sem visita registrada"; })()}>{(() => { const v = uvDe(o); if (!v) return uvSrv ? <span style={{ fontSize: 12, color: S.td }}>sem visita</span> : <span style={{ color: S.td }}>…</span>; const n = diasAte(v.d); const c = n > 90 ? S.dng : n > 45 ? S.gold : S.ts;
               return <><span className="num" style={{ display: "block", fontSize: 13 }}>{dmy(v.d)}</span><span style={{ display: "block", fontSize: 11.5, color: c }}>{haDias(n)}{v.u ? ` · ${v.u.split(" ")[0]}` : ""}</span></>; })()}</td>}
             {V("uc") && <td style={{ ...td, ...wSt("uc") }}>{(() => { const d = ucDe(o); if (!d) return <span style={{ fontSize: 12, color: S.td }}>{rfv ? "sem compra" : "…"}</span>; const st = rfvDe(o)?.status; const c = st === "Atrasado" ? S.dng : st === "Momento de Recompra" ? S.gold : S.ts;
               return <span title={st ? `Recompra: ${st}` : ""}><span className="num" style={{ display: "block", fontSize: 13 }}>{dmy(d)}</span><span style={{ display: "block", fontSize: 11.5, color: c }}>{haDias(diasAte(d))}</span></span>; })()}</td>}
             {V("prosp") && <td style={{ ...td, whiteSpace: "normal", minWidth: 150, maxWidth: 230, ...wSt("prosp") }}>{(() => { const ps = prospDe ? prospDe(o) : [];
               return <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
-                {ps.map(x => <span key={x.industria} title={`Em prospecção${x.user_nome ? " · " + x.user_nome : ""}${(x.atualizado_em || x.criado_em) ? " · desde " + dmy(String(x.criado_em || x.atualizado_em).slice(0, 10)) : ""}`} style={{ fontSize: 11, fontWeight: 700, color: S.acc, background: S.acc + "18", border: `1px solid ${S.acc}55`, borderRadius: 4, padding: "2px 6px", whiteSpace: "nowrap" }}>{x.industria}</span>)}
-                <button onClick={() => { setPMsg(""); setPModal({ lote: false, orgs: [o] }); }} title="Marcar / desmarcar marcas em prospecção" aria-label={`Prospecção de ${o.nickname || o.name}`} style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 7px", fontSize: 11, borderRadius: 4, border: `1px dashed ${S.acc}88`, background: "transparent", color: S.acc, cursor: "pointer" }}><Target size={12} />{ps.length ? "" : " Marcar"}</button>
+                {ps.map(x => <span key={x.industria} title={`Em prospecção${x.user_nome ? " · " + x.user_nome : ""}${(x.atualizado_em || x.criado_em) ? " · desde " + dmy(String(x.criado_em || x.atualizado_em).slice(0, 10)) : ""}`} style={{ fontSize: 11, fontWeight: 700, color: S.acc, background: S.acc + "18", border: `1px solid ${S.acc}55`, borderRadius: "var(--r-tag)", padding: "2px 6px", whiteSpace: "nowrap" }}>{x.industria}</span>)}
+                <button onClick={() => { setPMsg(""); setPModal({ lote: false, orgs: [o] }); }} title="Marcar / desmarcar marcas em prospecção" aria-label={`Prospecção de ${o.nickname || o.name}`} style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 7px", fontSize: 11, borderRadius: "var(--r-ctl)", border: `1px dashed ${S.acc}88`, background: "transparent", color: S.acc, cursor: "pointer" }}><Target size={12} />{ps.length ? "" : " Marcar"}</button>
               </div>; })()}</td>}
             {V("resp") && <td style={{ ...td, fontSize: 13, ...wSt("resp") }} title={o.owner || ""}>{o.owner ? o.owner.split(" ")[0] : "—"}</td>}
             {V("ctt") && <td style={{ ...td, maxWidth: 175, overflow: "hidden", textOverflow: "ellipsis", ...wSt("ctt") }} title={[o.phone, o.email].filter(Boolean).join(" · ")}>
               {o.phone ? <a href={`https://wa.me/55${String(o.phone).replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="num" style={{ display: "block", fontSize: 13, color: S.ok, textDecoration: "none", fontWeight: 600 }}>{o.phone}</a> : null}
               {o.email ? <a href={`mailto:${o.email}`} style={{ display: "block", fontSize: 12, color: S.pl, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis" }}>{o.email}</a> : null}
               {!o.phone && !o.email ? <span style={{ color: S.ts }}>—</span> : null}</td>}
-            <td style={td}><button onClick={() => onEdit(o)} title="Editar empresa" style={{ background: "transparent", border: `1px solid ${S.gold}66`, color: S.gold, borderRadius: 4, padding: "5px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}><Pencil size={14}/></button></td>
+            <td style={td}><button onClick={() => onEdit(o)} title="Editar empresa" style={{ background: "transparent", border: `1px solid ${S.gold}66`, color: S.gold, borderRadius: "var(--r-ctl)", padding: "5px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}><Pencil size={14}/></button></td>
           </tr>); })}
         </tbody>
       </table>
     </div>
     {/* Barra de planilhas: exportar (CNPJ na 1ª coluna, como texto) e importar/cadastrar em massa */}
-    {plEscolha && <div style={{ marginTop: 10, background: S.card, border: `1px solid ${S.gold}66`, borderRadius: 4, padding: 12 }}>
+    {plEscolha && <div style={{ marginTop: 10, background: S.card, border: `1px solid ${S.gold}66`, borderRadius: "var(--r-card)", padding: 12 , boxShadow: "var(--card-shadow)"}}>
       <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: S.txt }}>Formato da planilha de prospecção (carteira inteira, inclusive excluídos)</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(240px,100%),1fr))", gap: 8 }}>
-        <button onClick={() => baixarProsp("colunas")} style={{ textAlign: "left", padding: "10px 12px", borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer" }}><b style={{ display: "block", fontSize: 13, color: S.txt }}>Uma coluna por marca</b><span style={{ fontSize: 11.5, color: S.ts }}>Marque X em cada marca. Funciona em qualquer programa (Excel, Google, LibreOffice).</span></button>
-        <button onClick={() => baixarProsp("celula")} style={{ textAlign: "left", padding: "10px 12px", borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer" }}><b style={{ display: "block", fontSize: 13, color: S.txt }}>Várias marcas na mesma célula</b><span style={{ fontSize: 11.5, color: S.ts }}>Google Planilhas: seleção múltipla na lista. Excel: escolha uma e digite as outras separadas por vírgula.</span></button>
+        <button onClick={() => baixarProsp("colunas")} style={{ textAlign: "left", padding: "10px 12px", borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer" }}><b style={{ display: "block", fontSize: 13, color: S.txt }}>Uma coluna por marca</b><span style={{ fontSize: 11.5, color: S.ts }}>Marque X em cada marca. Funciona em qualquer programa (Excel, Google, LibreOffice).</span></button>
+        <button onClick={() => baixarProsp("celula")} style={{ textAlign: "left", padding: "10px 12px", borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer" }}><b style={{ display: "block", fontSize: 13, color: S.txt }}>Várias marcas na mesma célula</b><span style={{ fontSize: 11.5, color: S.ts }}>Google Planilhas: seleção múltipla na lista. Excel: escolha uma e digite as outras separadas por vírgula.</span></button>
       </div>
     </div>}
     <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-      <button onClick={() => setPlEscolha(v => !v)} aria-expanded={plEscolha} title="Excel com TODA a carteira (inclusive excluídos), uma coluna por marca: marque X nas prospectadas" style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.gold + "1c", border: `1px solid ${S.gold}66`, color: S.gold, fontWeight: 600, borderRadius: 4, cursor: "pointer" }}>Planilha de prospecção ({new Set([...(allOrgs || []), ...(excl || [])].filter(o => soDig(o.cnpj)).map(o => o.id)).size})</button>
-      <button onClick={() => upRef.current && upRef.current.click()} disabled={pUpLo} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.gold + "1c", border: `1px solid ${S.gold}66`, color: S.gold, fontWeight: 600, borderRadius: 4, cursor: "pointer" }}>{pUpLo ? "Lendo…" : "Carregar prospecção (Excel/CSV)"}</button>
+      <button onClick={() => setPlEscolha(v => !v)} aria-expanded={plEscolha} title="Excel com TODA a carteira (inclusive excluídos), uma coluna por marca: marque X nas prospectadas" style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.gold + "1c", border: `1px solid ${S.gold}66`, color: S.gold, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>Planilha de prospecção ({new Set([...(allOrgs || []), ...(excl || [])].filter(o => soDig(o.cnpj)).map(o => o.id)).size})</button>
+      <button onClick={() => upRef.current && upRef.current.click()} disabled={pUpLo} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.gold + "1c", border: `1px solid ${S.gold}66`, color: S.gold, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>{pUpLo ? "Lendo…" : "Carregar prospecção (Excel/CSV)"}</button>
       <input ref={upRef} type="file" accept=".xlsx,.csv,.txt" style={{ display: "none" }} onChange={e => lerProsp(e.target.files?.[0])} />
-      <button onClick={exportar} disabled={!!impMsg} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.pri + "22", border: `1px solid ${S.pri}55`, color: S.pl, fontWeight: 600, borderRadius: 4, cursor: "pointer" }}>Exportar {lista.length} empresas (Excel)</button>
-      <button onClick={() => setImportar(v => !v)} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: importar ? S.acc : S.acc + "18", border: `1px solid ${S.acc}66`, color: importar ? "#fff" : S.acc, fontWeight: 600, borderRadius: 4, cursor: "pointer" }}>Cadastrar empresas por planilha</button>
+      <button onClick={exportar} disabled={!!impMsg} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.pri + "22", border: `1px solid ${S.pri}55`, color: S.pl, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>Exportar {lista.length} empresas (Excel)</button>
+      <button onClick={() => setImportar(v => !v)} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: importar ? S.acc : S.acc + "18", border: `1px solid ${S.acc}66`, color: importar ? "#fff" : S.acc, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>Cadastrar empresas por planilha</button>
     </div>
 
     {importar && <Crd style={{ marginTop: 10, borderColor: S.acc + "66" }}>
@@ -1238,15 +1238,15 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
         O <b>CNPJ é sempre a 1ª coluna</b> — mesmo padrão do arquivo exportado. Linhas com CNPJ que <b>já existe</b> são <b>atualizadas</b>; CNPJ novo <b>cria</b> a empresa.
         Campos em branco não apagam o que já está no cadastro. Colunas lidas: CNPJ · Nome Fantasia · Razão Social · Grupo · UF · Cidade · Bairro · Endereço · CEP · Categoria · Canal · Responsável · Telefone · E-mail.
       </p>
-      <button onClick={() => baixarModelo()} style={{ width: "100%", marginBottom: 8, padding: "9px", fontSize: 12, fontWeight: 600, background: S.pri + "18", border: `1px solid ${S.pri}66`, color: S.pl, borderRadius: 4, cursor: "pointer" }}>Baixar modelo (cabeçalho + carteira atual)</button>
+      <button onClick={() => baixarModelo()} style={{ width: "100%", marginBottom: 8, padding: "9px", fontSize: 12, fontWeight: 600, background: S.pri + "18", border: `1px solid ${S.pri}66`, color: S.pl, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>Baixar modelo (cabeçalho + carteira atual)</button>
       <input type="file" accept=".csv,text/csv" disabled={!!impMsg} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importarArquivo(f); }} style={{ width: "100%", fontSize: 11, padding: 6 }} />
       {impMsg && <p style={{ margin: "8px 0 0", fontSize: 12, color: S.pri, fontWeight: 600 }}>{impMsg}</p>}
-      {impLog.length > 0 && <div style={{ marginTop: 8, maxHeight: 180, overflowY: "auto", background: S.cl, borderRadius: 4, padding: "8px 10px" }}>
+      {impLog.length > 0 && <div style={{ marginTop: 8, maxHeight: 180, overflowY: "auto", background: S.cl, borderRadius: "var(--r-card)", padding: "8px 10px" }}>
         {impLog.map((l, i) => <p key={i} style={{ margin: 0, fontSize: 11, color: S.ts, fontFamily: "monospace", wordBreak: "break-word" }}>{l}</p>)}
       </div>}
     </Crd>}
 
-    {vc < lista.length && <button onClick={() => setVc(v => v + 60)} style={{ width: "100%", marginTop: 10, padding: 12, fontSize: 13, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: 4, color: S.txt, cursor: "pointer" }}>Ver mais ({lista.length - vc})</button>}
+    {vc < lista.length && <button onClick={() => setVc(v => v + 60)} style={{ width: "100%", marginTop: 10, padding: 12, fontSize: 13, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", color: S.txt, cursor: "pointer" }}>Ver mais ({lista.length - vc})</button>}
   </div>);
 }
 
@@ -1315,14 +1315,14 @@ export function CrmTab({ visible, secao = "inicio", bump, focus, onCrmChange, to
     {secao === "pessoas" && <PessoasView token={token} allOrgs={allOrgs} excl={excl} onOpenOrg={o => setSel(o)} onPerson={onPerson} q0={pessoasQ} />}
     {secao === "inicio" && <div>
     <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
-      <button onClick={() => setShowTarefa(true)} style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--chrome)", color: "#fff", border: "none", borderRadius: 4, padding: "9px 15px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><Calendar size={15}/> Nova tarefa</button>
+      <button onClick={() => setShowTarefa(true)} style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--chrome)", color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "9px 15px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><Calendar size={15}/> Nova tarefa</button>
     </div>
     <TarefaModal open={showTarefa} onClose={() => setShowTarefa(false)} token={token} user={user} allOrgs={allOrgs} onCreated={() => { carregaFeed(); onCrmChange && onCrmChange(); }} />
     {/* Busca de cliente */}
     <div style={{ position: "relative", marginBottom: 10 }}>
       <Search size={16} color={S.td} style={{ position: "absolute", left: 12, top: 12 }} />
       <input value={q} onChange={e => setQ(e.target.value)} placeholder="Abrir cliente: nome, CNPJ ou cidade..." style={{ ...inp, paddingLeft: 36 }} />
-      {achados.length > 0 && <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 20, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, marginTop: 4, boxShadow: "var(--shadow-dropdown)", overflow: "hidden" }}>
+      {achados.length > 0 && <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 20, background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", marginTop: 4, boxShadow: "var(--shadow-dropdown)", overflow: "hidden" }}>
         {achados.map(o => <button key={o.id} onClick={() => { setSel(o); setQ(""); }} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", borderBottom: `1px solid ${S.cl}`, padding: "10px 12px", cursor: "pointer" }}>
           <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: S.txt }}>{o.nickname || o.name}</p>
           <p style={{ margin: 0, fontSize: 11, color: S.ts }}>{[o.addr?.city_name || o.addr?.city, o.cat].filter(Boolean).join(" · ")}</p>
@@ -1338,14 +1338,14 @@ export function CrmTab({ visible, secao = "inicio", bump, focus, onCrmChange, to
     <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center", flexWrap: "wrap" }}>
       <MultiSelect values={fUser} onChange={setFUser} placeholder="Equipe" allLabel="toda" style={{ flex: "1 1 110px" }} options={USERS.map(u => [String(u.id), u.n.split(" ")[0]])} />
       <SearchSelect value={String(fDias)} onChange={v => setFDias(+v)} placeholder="Período" style={{ flex: "1 1 110px" }} options={[["7", "7 dias"], ["30", "30 dias"], ["90", "3 meses"], ["180", "6 meses"], ["365", "12 meses"]]} />
-      <button onClick={carregaFeed} style={{ width: 38, height: 38, borderRadius: 4, background: S.sol.pri, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}><RefreshCw size={16} color="#fff" className={ld ? "spin" : ""} /></button>
+      <button onClick={carregaFeed} style={{ width: 38, height: 38, borderRadius: "var(--r-ctl)", background: S.sol.pri, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}><RefreshCw size={16} color="#fff" className={ld ? "spin" : ""} /></button>
     </div>
 
     <p style={{ fontSize: 12, color: S.ts, margin: "0 0 8px" }}>{ld ? "Carregando atividades..." : `${feedF.length} atividade(s) no período`}</p>
     {erro && <Crd style={{ borderColor: S.dng + "66" }}><p style={{ margin: 0, fontSize: 12.5, color: S.dng }}>Erro ao carregar o feed: {erro}</p><p style={{ margin: "4px 0 0", fontSize: 11.5, color: S.ts }}>Verifique se o Dashboard está no ar (rotas CRM) e se você está logado.</p></Crd>}
     {!ld && !erro && !feedF.length && <Crd><p style={{ margin: 0, fontSize: 13, color: S.ts, textAlign: "center" }}>Sem atividades no período. Elas aparecem aqui a cada check-out, ligação, WhatsApp ou registro manual na tela do cliente.</p></Crd>}
     {feedF.slice(0, fVc).map(a => <AtvCard key={a.id} a={a} onOrg={abrePorFeed} onFinish={async (x) => { if (!confirm("Finalizar esta tarefa?")) return; try { await crm(token, "/api/crm/tarefa-concluir", { method: "PUT", body: JSON.stringify({ id: x.id }) }); setFeed(p => p.map(y => y.id === x.id ? { ...y, concluida: 1 } : y)); onCrmChange && onCrmChange(); } catch (e) { alert("Erro: " + e.message); } }} canDel={user?.role === "admin" || a.user_id === user?.id} onDel={async (x) => { if (!confirm("Excluir esta atividade do CRM?")) return; try { await crm(token, `/api/crm/atividades?id=${x.id}`, { method: "DELETE" }); setFeed(p => p.filter(y => y.id !== x.id)); } catch (e) { alert("Erro: " + e.message); } }} />)}
-    {fVc < feedF.length && <button onClick={() => setFVc(v => v + 50)} style={{ width: "100%", marginTop: 8, padding: 12, fontSize: 13, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, color: S.pl, cursor: "pointer" }}>Ver mais {Math.min(50, feedF.length - fVc)} de {feedF.length - fVc}</button>}
+    {fVc < feedF.length && <button onClick={() => setFVc(v => v + 50)} style={{ width: "100%", marginTop: 8, padding: 12, fontSize: 13, background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", color: S.pl, cursor: "pointer" }}>Ver mais {Math.min(50, feedF.length - fVc)} de {feedF.length - fVc}</button>}
   </div>}
   </div>);
 }

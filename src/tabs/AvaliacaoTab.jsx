@@ -48,10 +48,10 @@ function indicadores(visits, nome, data) {
 const fichaNova = (vend, data) => ({ modelo: MODELO, vendedor: vend, data, regiao: "", pdvs: [], resp: {}, fortes: "", desenvolver: "", obsPdv: "", obsVend: "",
   grow: { meta: "", realidade: "", opcoes: "", acao: "", prazo: "" }, proxima: "", ciente: "" });
 
-const card = { background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px", marginBottom: 14 };
+const card = { background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "12px 14px", marginBottom: 14 , boxShadow: "var(--card-shadow)"};
 const rotulo = { fontSize: 11, fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase", color: S.ts, margin: "0 0 6px" };
-const inp = { width: "100%", padding: "7px 9px", border: `1px solid ${S.inpBdr}`, borderRadius: 3, background: S.inp, color: S.txt, fontSize: 13 };
-const btn = (prim) => ({ padding: "7px 14px", borderRadius: 3, border: prim ? "none" : `1px solid ${S.inpBdr}`, background: prim ? S.sol.pri : S.card, color: prim ? "#fff" : S.txt, fontSize: 13, fontWeight: 600, cursor: "pointer" });
+const inp = { width: "100%", padding: "7px 9px", border: `1px solid ${S.inpBdr}`, borderRadius: "var(--r-ctl)", background: S.inp, color: S.txt, fontSize: 13 };
+const btn = (prim) => ({ padding: "7px 14px", borderRadius: "var(--r-ctl)", border: prim ? "none" : `1px solid ${S.inpBdr}`, background: prim ? S.sol.pri : S.card, color: prim ? "#fff" : S.txt, fontSize: 13, fontWeight: 600, cursor: "pointer" });
 const RESP = [["s", "Sim"], ["n", "Não"], ["na", "N/A"]];
 const corResp = { s: S.sol.acc, n: S.sol.dng, na: "#5A6B7C" };
 
@@ -171,7 +171,7 @@ ${ETAPAS.map((e) => `<div>${esc(e.nome)}<b>${pct(c.etapas[e.id])}</b></div>`).jo
       </div>
       {erro && <div style={{ ...card, borderLeft: `3px solid ${S.sol.dng}`, color: S.txt }}><b>Não carregou as avaliações.</b> <i style={{ color: S.ts }}>{erro}</i></div>}
       {vencidas.length > 0 && <div style={{ ...card, borderLeft: `3px solid ${S.sol.gold}` }}><b>Reavaliação vencida</b> <i style={{ color: S.ts }}>— {vencidas.map((a) => `${a.vendedor_nome} (prevista para ${ddmmaa(a.proxima_em)})`).join(", ")}</i></div>}
-      <div className="jc-kpis" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(160px,100%),1fr))", gap: 10, marginBottom: 14 }}>
+      <div className="jc-kpis" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(160px,100%),1fr))", gap: 14, marginBottom: 14 }}>
         {[["Avaliações (90 dias)", ult90.length], ["Nota média (90 dias)", pct(media)], ["Última nota", l[0] ? pct(l[0].nota) : "—"], ["Última avaliação", l[0] ? ddmmaa(l[0].data) : "—"]].map(([k, v]) =>
           <div key={k} style={{ ...card, marginBottom: 0, borderTop: `3px solid ${S.sol.pri}` }}><div style={rotulo}>{k}</div><div style={{ fontSize: 22, fontWeight: 700, color: S.txt, fontVariantNumeric: "tabular-nums" }}>{v}</div></div>)}
       </div>
@@ -179,7 +179,7 @@ ${ETAPAS.map((e) => `<div>${esc(e.nome)}<b>${pct(c.etapas[e.id])}</b></div>`).jo
         <div style={rotulo}>Evolução da nota da rota</div>
         <div style={{ height: 220 }}><ResponsiveContainer><LineChart data={serie} margin={{ top: 6, right: 12, left: -18, bottom: 0 }}>
           <CartesianGrid stroke="var(--border-subtle)" vertical={false} /><XAxis dataKey="d" tick={{ fontSize: 11, fill: "var(--text-muted)" }} /><YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "var(--text-muted)" }} />
-          <Tooltip contentStyle={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)", borderRadius: 4, fontSize: 12 }} formatter={(v) => pct(v)} /><Legend wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip contentStyle={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)", borderRadius: "var(--r-ctl)", fontSize: 12 }} formatter={(v) => pct(v)} /><Legend wrapperStyle={{ fontSize: 12 }} />
           {Object.keys(porVend).map((n, i) => <Line key={n} type="monotone" dataKey={n} stroke={PC[i % PC.length]} strokeWidth={2} dot={{ r: 3 }} connectNulls />)}
         </LineChart></ResponsiveContainer></div>
       </div>}
@@ -192,7 +192,7 @@ ${ETAPAS.map((e) => `<div>${esc(e.nome)}<b>${pct(c.etapas[e.id])}</b></div>`).jo
               <td style={{ padding: "6px 8px", fontWeight: 600, color: S.txt }}><button type="button" onClick={(e) => { e.stopPropagation(); abrir(a); }} style={{ background: "none", border: 0, padding: 0, color: S.pl, fontWeight: 600, cursor: "pointer", font: "inherit" }}>{ddmmaa(a.data)}</button></td>
               <td style={{ padding: "6px 8px", color: S.txt }}>{a.vendedor_nome}</td>
               <td style={{ padding: "6px 8px", fontWeight: 700, color: S.txt, fontVariantNumeric: "tabular-nums" }}>{pct(a.nota)}</td>
-              <td style={{ padding: "6px 8px" }}><span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 2, background: corFaixa(fx) + "22", color: corFaixa(fx), fontWeight: 600 }}>{a.faixa || "—"}</span></td>
+              <td style={{ padding: "6px 8px" }}><span style={{ fontSize: 11, padding: "2px 6px", borderRadius: "var(--r-tag)", background: corFaixa(fx) + "22", color: corFaixa(fx), fontWeight: 600 }}>{a.faixa || "—"}</span></td>
               <td style={{ padding: "6px 8px", color: S.t2, fontVariantNumeric: "tabular-nums" }}>{a.pontos_2024 ?? "—"}</td>
               <td style={{ padding: "6px 8px", color: S.t2 }}>{(a.j.pdvs || []).length}</td>
               <td style={{ padding: "6px 8px", color: a.proxima_em && a.proxima_em < todayLocal() ? S.dng : S.t2 }}>{ddmmaa(a.proxima_em)}</td>
@@ -255,16 +255,16 @@ ${ETAPAS.map((e) => `<div>${esc(e.nome)}<b>${pct(c.etapas[e.id])}</b></div>`).jo
       <div style={rotulo}>PDVs da rota ({f.pdvs.length})</div>
       {!f.pdvs.length && <p style={{ fontSize: 13, color: S.ts, fontStyle: "italic", margin: "0 0 8px" }}>Nenhum check-in de {f.vendedor.nome} em {ddmmaa(f.data)}. Inclua os PDVs acompanhados pela busca.</p>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
-        {f.pdvs.map((p, i) => { const b = c.blindagem.find((x) => x.k === p.k); return <div key={p.k} style={{ display: "flex", alignItems: "center", gap: 6, border: `1px solid ${S.brd}`, borderRadius: 3, padding: "4px 6px 4px 10px", background: S.card, maxWidth: "100%" }}>
+        {f.pdvs.map((p, i) => { const b = c.blindagem.find((x) => x.k === p.k); return <div key={p.k} style={{ display: "flex", alignItems: "center", gap: 6, border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", padding: "4px 6px 4px 10px", background: S.card, maxWidth: "100%" }}>
           <span style={{ fontSize: 13, color: S.txt, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><b>{i + 1}.</b> {p.nome}{p.hora != null && <i style={{ color: S.ts }}> {hhmm(p.hora)}</i>}</span>
-          {b && b.blindado != null && <span style={{ fontSize: 11, fontWeight: 600, padding: "1px 5px", borderRadius: 2, background: (b.blindado ? S.acc : S.dng) + "22", color: b.blindado ? S.acc : S.dng }}>{b.blindado ? "blindado" : "exposto"}</span>}
+          {b && b.blindado != null && <span style={{ fontSize: 11, fontWeight: 600, padding: "1px 5px", borderRadius: "var(--r-tag)", background: (b.blindado ? S.acc : S.dng) + "22", color: b.blindado ? S.acc : S.dng }}>{b.blindado ? "blindado" : "exposto"}</span>}
           <label className="jc-caixa" title="PDV foco de blindagem" style={{ fontSize: 11, color: S.ts, gap: 3 }}><input type="checkbox" checked={!!p.foco} onChange={(e) => upd((x) => ({ pdvs: x.pdvs.map((q) => (q.k === p.k ? { ...q, foco: e.target.checked } : q)) }))} />foco</label>
           <button type="button" onClick={() => remPdv(p.k)} aria-label={"Tirar " + p.nome} style={{ border: 0, background: "none", color: S.ts, cursor: "pointer", padding: "0 4px" }}>×</button>
         </div>; })}
       </div>
       <div style={{ position: "relative", maxWidth: 420 }}>
         <input value={buscaPdv} onChange={(e) => setBuscaPdv(e.target.value)} placeholder="Incluir PDV acompanhado (nome, cidade)" style={inp} aria-label="Buscar PDV" />
-        {orgsBusca.length > 0 && <div style={{ position: "absolute", zIndex: 20, left: 0, right: 0, top: "100%", background: S.card, border: `1px solid ${S.bdrForte}`, borderRadius: 4, boxShadow: "var(--shadow-dropdown)" }}>
+        {orgsBusca.length > 0 && <div style={{ position: "absolute", zIndex: 20, left: 0, right: 0, top: "100%", background: S.card, border: `1px solid ${S.bdrForte}`, borderRadius: "var(--r-card)", boxShadow: "var(--shadow-dropdown)" }}>
           {orgsBusca.map((o) => <button type="button" key={o.id} onClick={() => addPdv(o)} style={{ display: "block", width: "100%", textAlign: "left", padding: "8px 10px", border: 0, borderRadius: 0, background: "transparent", color: S.txt, fontSize: 13, cursor: "pointer" }}>{o.nickname || o.name} <i style={{ color: S.ts }}>{o.city}</i></button>)}
         </div>}
       </div>
@@ -287,11 +287,11 @@ ${ETAPAS.map((e) => `<div>${esc(e.nome)}<b>${pct(c.etapas[e.id])}</b></div>`).jo
         {its.map((it) => { const v = (f.resp[it.id] || {})[chave] || ""; return <div key={it.id} data-item={it.id} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: "7px 0", borderTop: `1px solid ${S.brd}` }}>
           <div style={{ flex: "1 1 280px", minWidth: 0, fontSize: 13.5, color: S.txt, lineHeight: 1.35 }}>
             <span style={{ fontSize: 11, color: S.ts, marginRight: 6 }}>{it.passo}</span>{it.txt}
-            {it.novo && <span style={{ fontSize: 11, fontWeight: 600, marginLeft: 6, padding: "1px 5px", borderRadius: 2, background: S.pri + "1c", color: S.pl }}>novo</span>}
+            {it.novo && <span style={{ fontSize: 11, fontWeight: 600, marginLeft: 6, padding: "1px 5px", borderRadius: "var(--r-tag)", background: S.pri + "1c", color: S.pl }}>novo</span>}
             {it.blind && <span style={{ fontSize: 11, marginLeft: 6, color: S.ts, fontStyle: "italic" }}>blindagem</span>}
           </div>
           <div style={{ display: "flex", gap: 4 }} role="group" aria-label={"Resposta: " + it.id}>
-            {RESP.map(([k, l]) => <button type="button" key={k} aria-pressed={v === k} onClick={() => marcar(it.id, chave, k)} style={{ minWidth: 52, padding: "6px 8px", borderRadius: 3, fontSize: 13, fontWeight: 600, cursor: "pointer",
+            {RESP.map(([k, l]) => <button type="button" key={k} aria-pressed={v === k} onClick={() => marcar(it.id, chave, k)} style={{ minWidth: 52, padding: "6px 8px", borderRadius: "var(--r-ctl)", fontSize: 13, fontWeight: 600, cursor: "pointer",
               border: `1px solid ${v === k ? corResp[k] : S.inpBdr}`, background: v === k ? corResp[k] : S.card, color: v === k ? "#fff" : S.t2 }}>{l}</button>)}
           </div>
         </div>; })}
@@ -343,7 +343,7 @@ ${ETAPAS.map((e) => `<div>${esc(e.nome)}<b>${pct(c.etapas[e.id])}</b></div>`).jo
           {[["Visitas", ia.visitas, ib?.visitasDia != null ? ib.visitasDia.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : null], ["Tempo médio no PDV", ia.tempoMedio != null ? Math.round(ia.tempoMedio) + " min" : "—", ib?.tempoMedio != null ? Math.round(ib.tempoMedio) + " min" : null],
             ["Com anotação útil", pct(ia.pctNota * 100), ib ? pct(ib.pctNota * 100) : null], ["Com venda registrada", pct(ia.pctVenda * 100), ib ? pct(ib.pctVenda * 100) : null],
             ["1º check-in", hhmm(ia.primeiro), ib?.primeiro != null ? hhmm(ib.primeiro) : null], ["Jornada × ideal", `${hm(ia.jornada)} / ${hm(ia.ideal)}`, ib?.jornada != null ? hm(ib.jornada) : null]].map(([k, v, b]) =>
-            <div key={k} style={{ border: `1px solid ${S.brd}`, borderRadius: 4, padding: "8px 10px" }}><div style={{ fontSize: 11, color: S.ts }}>{k}</div><div style={{ fontSize: 17, fontWeight: 700, color: S.txt, fontVariantNumeric: "tabular-nums" }}>{v}</div>{b != null && <i style={{ fontSize: 11.5, color: S.ts }}>média: {b}</i>}</div>)}
+            <div key={k} style={{ border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "8px 10px" }}><div style={{ fontSize: 11, color: S.ts }}>{k}</div><div style={{ fontSize: 17, fontWeight: 700, color: S.txt, fontVariantNumeric: "tabular-nums" }}>{v}</div>{b != null && <i style={{ fontSize: 11.5, color: S.ts }}>média: {b}</i>}</div>)}
         </div>}
     </div>
 
@@ -381,6 +381,6 @@ ${ETAPAS.map((e) => `<div>${esc(e.nome)}<b>${pct(c.etapas[e.id])}</b></div>`).jo
 
 function Cel({ v, onClick, largo }) {
   const t = v === "s" ? "✓" : v === "n" ? "X" : v === "na" ? "N/A" : "";
-  return <button type="button" onClick={onClick} aria-label={t || "vazio"} style={{ width: largo ? "100%" : 36, height: 26, padding: 0, borderRadius: 2, fontSize: 11, fontWeight: 700, cursor: "pointer",
+  return <button type="button" onClick={onClick} aria-label={t || "vazio"} style={{ width: largo ? "100%" : 36, height: 26, padding: 0, borderRadius: "var(--r-tag)", fontSize: 11, fontWeight: 700, cursor: "pointer",
     border: `1px solid ${v ? corResp[v] : S.inpBdr}`, background: v ? corResp[v] : "transparent", color: v ? "#fff" : S.ts }}>{t}</button>;
 }

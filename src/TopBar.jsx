@@ -95,28 +95,28 @@ export function BarraCelular({ itens, ativo, onIr, menuAberto, onMenu, painel })
 export const CSS_TOPO = `
 .jc-app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:var(--bg-canvas);color:var(--text-primary)}
 .tb{position:relative;flex:none;z-index:45;height:calc(var(--height-topbar) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)!important;display:flex;align-items:center;gap:8px;padding:0 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));background:var(--bg-topbar);border-bottom:1px solid rgba(255,255,255,.16);color:var(--text-topbar)}
-.tb-logo{width:148px;height:36px;flex:none;margin-right:6px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;border-radius:3px;min-height:0;min-width:0}
+.tb-logo{width:148px;height:36px;flex:none;margin-right:6px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;border-radius:var(--r-ctl);min-height:0;min-width:0}
 .tb-logo img{max-width:100%;max-height:100%;object-fit:contain;object-position:left center;display:block}
 .tb-grupos{display:flex;gap:2px;flex:none}
 .tb-mob{display:none}
-.tb-gat{height:34px;padding:0 11px;border:0;border-radius:3px;background:transparent;color:#FFFFFF;font-size:13px;font-weight:400;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb-gat{height:34px;padding:0 13px;border:0;border-radius:var(--r-pill);background:transparent;color:#FFFFFF;font-size:13px;font-weight:400;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .tb-gat:hover{background:var(--bg-topbar-hover)}
-.tb-gat[aria-expanded="true"]{background:var(--bg-topbar-hover);box-shadow:inset 0 -2px 0 #FFFFFF}
+.tb-gat[aria-expanded="true"]{background:var(--bg-topbar-hover);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 .tb-gat.tb-ativo{background:var(--bg-topbar-active);font-weight:600}
 .tb .tb-gat:focus-visible,.tb .tb-acao:focus-visible,.tb .tb-logo:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px}
-.tb-lista{position:absolute;top:40px;left:0;min-width:245px;z-index:150;background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:4px;box-shadow:var(--shadow-dropdown);padding:5px 0;color:var(--text-primary)}
+.tb-lista{position:absolute;top:40px;left:0;min-width:245px;z-index:150;background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:var(--r-menu);box-shadow:var(--shadow-dropdown);padding:6px;color:var(--text-primary)}
 .tb-sec{padding:9px 14px 3px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}
-.tb-item{width:100%;text-decoration:none;min-height:34px;display:flex;align-items:center;gap:8px;padding:7px 14px;border:0;border-radius:0;border-left:3px solid transparent;background:transparent;color:var(--text-primary);font-size:13px;line-height:19px;cursor:pointer;white-space:nowrap}
+.tb-item{width:100%;text-decoration:none;min-height:34px;display:flex;align-items:center;gap:8px;padding:7px 11px;border:0;border-radius:var(--r-menu-item);border-left:3px solid transparent;background:transparent;color:var(--text-primary);font-size:13px;line-height:19px;cursor:pointer;white-space:nowrap}
 .tb-item:hover,.tb-item:focus-visible{background:var(--bg-surface-hover);border-left-color:var(--brand-primary);outline:none}
 .tb-item.tb-atual{background:var(--bg-surface-subtle);border-left-color:var(--brand-primary);font-weight:600;color:var(--brand-primary)}
 .tb-tag{font-size:11px;color:var(--text-muted)}
-.tb-acao{position:relative;text-decoration:none;height:34px;min-width:34px;padding:0 10px;border:1px solid rgba(255,255,255,.28);border-radius:3px;background:transparent;color:#FFFFFF;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none}
+.tb-acao{position:relative;text-decoration:none;height:34px;min-width:34px;padding:0 10px;border:1px solid rgba(255,255,255,.28);border-radius:var(--r-pill);background:transparent;color:#FFFFFF;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none}
 .tb-acao:hover{background:var(--bg-topbar-hover)}
 .tb-acao:disabled{opacity:.7}
 .tb-acao-cheio{background:rgba(255,255,255,.14)}
 .tb-ponto{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#FFB8B8}
 .tb-user{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;padding:0 4px}
-.tb-badge{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:2px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.tb-badge{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
 .tb-painel-rodape{border-top:1px solid var(--border-subtle);margin-top:6px;padding:10px 14px 6px;display:flex;flex-direction:column;gap:8px}
 .bb{display:none}
 .tb-veu{display:contents}
@@ -139,7 +139,7 @@ export const CSS_TOPO = `
   .tb-painel-baixo{top:auto;bottom:calc(var(--height-bottombar) + env(safe-area-inset-bottom) + 6px)}
   .tb-painel .tb-item{min-height:44px;font-size:15px;white-space:normal}
   .bb{flex:none;position:relative;z-index:45;display:flex;gap:2px;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:var(--bg-topbar);border-top:1px solid rgba(255,255,255,.16)}
-  .bb-item{flex:1 1 0;min-width:0;min-height:50px;border:0;border-radius:3px;background:transparent;color:var(--text-topbar);padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:13px}
+  .bb-item{flex:1 1 0;min-width:0;min-height:50px;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--text-topbar);padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:13px}
   .bb-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bb-item.bb-ativo{background:var(--bg-topbar-active);font-weight:600}
 }

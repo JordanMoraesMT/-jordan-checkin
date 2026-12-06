@@ -71,7 +71,7 @@ export function JornadaIdealCard({ visitasUsuario, sd, ed }) {
     <td style={{ ...td, fontWeight: 600, color: corDif(r.t - r.ih) }}>{dif(r.t - r.ih)}</td>
   </tr>;
 
-  return <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px", marginBottom: 16 }} data-jornada-ideal>
+  return <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "12px 14px", marginBottom: 16 , boxShadow: "var(--card-shadow)"}} data-jornada-ideal>
     <div style={{ fontSize: 14, fontWeight: 600, color: S.txt }}>Jornada × ideal</div>
     <div style={{ fontSize: 12, color: S.ts, fontStyle: "italic", margin: "2px 0 12px" }} data-carga>
       Carga vigente: <b style={{ fontStyle: "normal", color: S.t2 }}>{horasSemana(c.min)} por semana</b> ({descreverDias(c.dias)})

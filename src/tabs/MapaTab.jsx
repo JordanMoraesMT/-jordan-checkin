@@ -155,15 +155,15 @@ function MapaTab({ visible, orgs, plocs, onOpenFicha, onIris, user, rfv, excl })
 
   return (<div style={{ display: visible ? "block" : "none", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box" }}>
     {/* ── Card de filtros (mesmo padrão de PDVs) ── */}
-    <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "14px 14px 12px", marginBottom: 14 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.inp, border: `1px solid ${S.inpBdr}`, borderRadius: 4, padding: "2px 12px", marginBottom: 11 }}>
+    <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "14px 14px 12px", marginBottom: 14 , boxShadow: "var(--card-shadow)"}}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: S.inp, border: `1px solid ${S.inpBdr}`, borderRadius: "var(--r-card)", padding: "2px 12px", marginBottom: 11 }}>
         <Search size={16} strokeWidth={1.9} color="var(--t4)" style={{ flexShrink: 0 }} />
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Nome, razão social, CNPJ, cidade, segmento…" style={{ flex: 1, border: "none", background: "transparent", padding: "9px 0" }} />
       </div>
       <div style={{ display: "flex", gap: 8, marginBottom: 11, alignItems: "center", flexWrap: "wrap" }}>
         <MultiSelect values={catSel} onChange={setCatSel} placeholder="Status" allLabel="Todos" style={{ flex: 1, minWidth: mob ? 130 : 200 }} colorFor={c => CC[c] || S.pri} options={CATS} />
-        <button onClick={ondeEstou} disabled={locLo} style={{ display: "flex", alignItems: "center", gap: 6, background: S.sol.pri, color: "#fff", border: "none", borderRadius: 4, padding: "9px 13px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}><Crosshair size={15} />{locLo ? "Localizando..." : "Onde estou"}</button>
-        <button onClick={limparTudo} style={{ padding: "8px 13px", fontSize: 12, border: `1px solid ${S.dng}44`, color: S.dng, borderRadius: 4, background: "transparent", whiteSpace: "nowrap", cursor: "pointer" }}>✕ Limpar</button>
+        <button onClick={ondeEstou} disabled={locLo} style={{ display: "flex", alignItems: "center", gap: 6, background: S.sol.pri, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "9px 13px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}><Crosshair size={15} />{locLo ? "Localizando..." : "Onde estou"}</button>
+        <button onClick={limparTudo} style={{ padding: "8px 13px", fontSize: 12, border: `1px solid ${S.dng}44`, color: S.dng, borderRadius: "var(--r-ctl)", background: "transparent", whiteSpace: "nowrap", cursor: "pointer" }}>✕ Limpar</button>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(150px,100%),1fr))", gap: 8, marginBottom: 11 }}>
         <MultiSelect values={ufSel} onChange={v => { setUfSel(v); setCitySel([]); }} placeholder="UF" allLabel="Todas" options={states} />
@@ -176,27 +176,27 @@ function MapaTab({ visible, orgs, plocs, onOpenFicha, onIris, user, rfv, excl })
         <MultiSelect values={fInd} onChange={setFInd} placeholder="Indústria" allLabel="Todas" options={["TRAMONTINA", "PADO", "Zagonel", "Ruvolo", "Santana", "Festcolor", "Plastilit", "Hiper Têxtil"]} />
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <button onClick={() => setSoGps(v => !v)} style={{ padding: "6px 12px", borderRadius: 4, fontSize: 11.5, fontWeight: soGps ? 600 : 400, border: `1px solid ${soGps ? S.acc : S.inpBdr}`, background: soGps ? S.acc + "18" : S.inp, color: soGps ? S.acc : S.ts, cursor: "pointer" }}>Só GPS exato</button>
-        <button onClick={() => setComExcluidos(v => !v)} style={{ padding: "6px 12px", borderRadius: 4, fontSize: 11.5, fontWeight: comExcluidos ? 600 : 400, border: `1px solid ${comExcluidos ? S.dng : S.inpBdr}`, background: comExcluidos ? S.dng + "18" : S.inp, color: comExcluidos ? S.dng : S.ts, cursor: "pointer" }}>Mostrar excluídos{comExcluidos && excl ? ` (${(excl || []).length})` : ""}</button>
+        <button onClick={() => setSoGps(v => !v)} style={{ padding: "6px 12px", borderRadius: "var(--r-ctl)", fontSize: 11.5, fontWeight: soGps ? 600 : 400, border: `1px solid ${soGps ? S.acc : S.inpBdr}`, background: soGps ? S.acc + "18" : S.inp, color: soGps ? S.acc : S.ts, cursor: "pointer" }}>Só GPS exato</button>
+        <button onClick={() => setComExcluidos(v => !v)} style={{ padding: "6px 12px", borderRadius: "var(--r-ctl)", fontSize: 11.5, fontWeight: comExcluidos ? 600 : 400, border: `1px solid ${comExcluidos ? S.dng : S.inpBdr}`, background: comExcluidos ? S.dng + "18" : S.inp, color: comExcluidos ? S.dng : S.ts, cursor: "pointer" }}>Mostrar excluídos{comExcluidos && excl ? ` (${(excl || []).length})` : ""}</button>
         <span style={{ fontSize: 11.5, color: S.ts, marginLeft: mob ? 0 : "auto", flexBasis: mob ? "100%" : "auto" }}>Exibindo <b style={{ color: S.txt }}>{nPins}</b> de {orgs.length} no mapa · <b style={{ color: S.txt }}>{Object.keys(plocs || {}).length}</b> com GPS exato</span>
       </div>
     </div>
 
     {/* ── Mapa (tela cheia: botão ou duplo clique) ── */}
-    <div style={fs ? { position: "fixed", inset: 0, zIndex: 80, background: "var(--bg)" } : { position: "relative", borderRadius: 4, overflow: "hidden", border: `1px solid ${S.brd}` }}>
+    <div style={fs ? { position: "fixed", inset: 0, zIndex: 80, background: "var(--bg)" } : { position: "relative", borderRadius: "var(--r-card)", overflow: "hidden", border: `1px solid ${S.brd}` }}>
       <div ref={divRef} style={{ height: fs ? "100vh" : "min(56vh, 520px)", minHeight: fs ? undefined : 320, background: "#111a28" }} />
-      <button onClick={() => setFs(v => !v)} title={fs ? "Sair da tela cheia (Esc)" : "Tela cheia (ou duplo clique no mapa)"} style={{ position: "absolute", right: 12, bottom: fs ? 18 : 12, zIndex: 1001, width: 42, height: 42, borderRadius: 4, background: "var(--card-solid)", border: `1px solid ${S.brd}`, color: S.txt, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "var(--shadow-dropdown)" }}>{fs ? <Minimize2 size={19} /> : <Maximize2 size={19} />}</button>
+      <button onClick={() => setFs(v => !v)} title={fs ? "Sair da tela cheia (Esc)" : "Tela cheia (ou duplo clique no mapa)"} style={{ position: "absolute", right: 12, bottom: fs ? 18 : 12, zIndex: 1001, width: 42, height: 42, borderRadius: "var(--r-ctl)", background: "var(--card-solid)", border: `1px solid ${S.brd}`, color: S.txt, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "var(--shadow-dropdown)" }}>{fs ? <Minimize2 size={19} /> : <Maximize2 size={19} />}</button>
       {sel && <div style={
         /* SEMPRE dentro do contêiner do mapa (absolute): imune ao zoom do body no iPhone
            (position:fixed + zoom posiciona errado no Safari e o card caía atrás da barra de navegação) */
-        { position: "absolute", left: 10, right: 10, bottom: fs ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 10, zIndex: 1000, maxHeight: fs ? "42vh" : "min(46%, 300px)", overflowY: "auto", WebkitOverflowScrolling: "touch", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px", boxShadow: "var(--shadow-dropdown)" }
+        { position: "absolute", left: 10, right: 10, bottom: fs ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 10, zIndex: 1000, maxHeight: fs ? "42vh" : "min(46%, 300px)", overflowY: "auto", WebkitOverflowScrolling: "touch", background: "var(--card-solid)", border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "12px 14px", boxShadow: "var(--shadow-dropdown)" }
       }>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <span style={{ fontSize: 14.5, fontWeight: 700, color: S.txt }}>{sel.o.nickname || sel.o.name}</span>
-              <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: CC[sel.o.cat] || "#78716C", padding: "2px 8px", borderRadius: 4 }}>{sel.o.cat || "—"}</span>
-              {sel.o._exc && <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: "#57534E", padding: "2px 8px", borderRadius: 4 }}>EXCLUÍDO</span>}{!sel.exato && <span style={{ fontSize: 11, color: S.gold, border: `1px solid ${S.gold}55`, padding: "1px 7px", borderRadius: 4 }}>local aproximado</span>}{sel.exato && sel.geo && <span style={{ fontSize: 11, color: S.pl, border: `1px solid ${S.pri}55`, padding: "1px 7px", borderRadius: 4 }} title="Localizado pelo endereço do cadastro — o primeiro check-in no local ajusta automaticamente">por endereço</span>}
+              <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: CC[sel.o.cat] || "#78716C", padding: "2px 8px", borderRadius: "var(--r-tag)" }}>{sel.o.cat || "—"}</span>
+              {sel.o._exc && <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: "#57534E", padding: "2px 8px", borderRadius: "var(--r-tag)" }}>EXCLUÍDO</span>}{!sel.exato && <span style={{ fontSize: 11, color: S.gold, border: `1px solid ${S.gold}55`, padding: "1px 7px", borderRadius: "var(--r-tag)" }}>local aproximado</span>}{sel.exato && sel.geo && <span style={{ fontSize: 11, color: S.pl, border: `1px solid ${S.pri}55`, padding: "1px 7px", borderRadius: "var(--r-tag)" }} title="Localizado pelo endereço do cadastro — o primeiro check-in no local ajusta automaticamente">por endereço</span>}
             </div>
             <div style={{ fontSize: 12, color: S.ts, marginTop: 4 }}>
               {[sel.o.addr?.street, sel.o.addr?.number].filter(Boolean).join(", ")}{sel.o.addr?.district ? ` · ${sel.o.addr.district}` : ""} · {sel.o.addr?.city_name || sel.o.addr?.city || ""}
@@ -206,15 +206,15 @@ function MapaTab({ visible, orgs, plocs, onOpenFicha, onIris, user, rfv, excl })
           <button onClick={() => setSel(null)} style={{ background: "transparent", border: "none", color: S.td, cursor: "pointer", padding: 2, flexShrink: 0 }}><X size={17} /></button>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-          <a href={`https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lng}`} target="_blank" rel="noopener" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: S.sol.pri, color: "#fff", borderRadius: 4, padding: "10px 8px", fontSize: 13, fontWeight: 600, textDecoration: "none" }}><Navigation size={15} />Traçar rota</a>
-          <button onClick={() => onOpenFicha && onOpenFicha(sel.o)} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: S.sol.acc, color: "#fff", border: "none", borderRadius: 4, padding: "10px 8px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><ContactRound size={15} />Ficha</button>
-          {onIris && String(sel.o?.cnpj || "").replace(/\D/g, "") && <button onClick={() => onIris(sel.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: "transparent", color: S.pl, border: `1px solid ${S.pri}`, borderRadius: 4, padding: "10px 8px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><Sparkles size={15} />Íris</button>}
+          <a href={`https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lng}`} target="_blank" rel="noopener" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: S.sol.pri, color: "#fff", borderRadius: "var(--r-ctl)", padding: "10px 8px", fontSize: 13, fontWeight: 600, textDecoration: "none" }}><Navigation size={15} />Traçar rota</a>
+          <button onClick={() => onOpenFicha && onOpenFicha(sel.o)} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: S.sol.acc, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "10px 8px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><ContactRound size={15} />Ficha</button>
+          {onIris && String(sel.o?.cnpj || "").replace(/\D/g, "") && <button onClick={() => onIris(sel.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: "transparent", color: S.pl, border: `1px solid ${S.pri}`, borderRadius: "var(--r-ctl)", padding: "10px 8px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><Sparkles size={15} />Íris</button>}
         </div>
       </div>}
     </div>
 
     {/* ── Principais clientes do filtro (matriz RFV) ── */}
-    {ranking.length > 0 && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 14px", marginTop: 12 }}>
+    {ranking.length > 0 && <div style={{ background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "12px 14px", marginTop: 12 , boxShadow: "var(--card-shadow)"}}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
         <Trophy size={15} color={S.gold} />
         <span style={{ fontSize: 13.5, fontWeight: 700, color: S.txt }}>Principais clientes do filtro</span>
@@ -226,7 +226,7 @@ function MapaTab({ visible, orgs, plocs, onOpenFicha, onIris, user, rfv, excl })
           <div style={{ fontSize: 13, fontWeight: 600, color: S.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{o.nickname || o.name}</div>
           <div style={{ fontSize: 11, color: S.ts }}>{o.addr?.city_name || o.addr?.city || ""}{o.owner ? ` · ${o.owner.split(" ")[0]}` : ""}</div>
         </div>
-        <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: RFV_CORES[r.rfv] || S.td, padding: "3px 8px", borderRadius: 4, flexShrink: 0 }}>{r.rfv}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: RFV_CORES[r.rfv] || S.td, padding: "3px 8px", borderRadius: "var(--r-tag)", flexShrink: 0 }}>{r.rfv}</span>
         {pontoPorId[o.id] && <span style={{ fontSize: 11, color: S.pl, flexShrink: 0 }}>ver no mapa ›</span>}
       </div>)}
     </div>}

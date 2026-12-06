@@ -3,7 +3,8 @@
    (INSTRUCAO_TEAMCHECK_design_enterprise_e_celular.md).
    Tokens copiados do theme.js do Dashboard. Os nomes antigos (--bg, --card, --alt, --bdr, --t1…)
    continuam valendo: apontam para os tokens novos, então as telas não mudam de código.
-   Sem vidro, sem degradê, sem sombra em cartão; cantos de 3–4 px; Segoe UI com números tabulares.
+   Sem vidro, sem degradê; Segoe UI com números tabulares.
+   v140: cantos e sombra suave dos cartões pelos tokens --r-* e --card-shadow (INSTRUCAO_TEAMCHECK_visual_cartoes_arredondados.md).
    ============================================================ */
 :root, :root[data-theme="light"]{
   --font-family:"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -19,8 +20,12 @@
   --status-neutral-bg:#E3EEF5; --status-neutral-text:#2B4C65;
   --status-info-bg:#D6E7F2;    --status-info-text:#045678;
   --state-disabled-bg:#E8EFF4; --state-disabled-text:#8BA3B5;
-  --shadow-dropdown:0 4px 12px rgba(4,59,84,0.14);
-  --radius-sm:3px; --radius-md:4px;
+  --shadow-dropdown:0 14px 34px -10px rgba(4,59,84,.24);
+  --radius-sm:10px; --radius-md:12px;
+  /* v140 — cartões arredondados (INSTRUCAO_TEAMCHECK_visual_cartoes_arredondados.md, igual ao Dashboard) */
+  --r-card:12px; --r-ctl:10px; --r-tag:6px; --r-check:4px; --r-pill:999px; --r-menu:14px; --r-menu-item:9px;
+  --card-shadow:0 1px 2px rgba(4,59,84,.05),0 10px 26px -14px rgba(4,59,84,.20);
+  --card-shadow-hover:0 2px 6px rgba(4,59,84,.08),0 18px 34px -16px rgba(4,59,84,.28);
   --height-topbar:48px; --height-bottombar:58px;
   --ind-1:#0578A6; --ind-2:#2A9D8F; --ind-3:#C8964E; --ind-4:#D95D39; --ind-5:#3B5B92; --ind-6:#5C8001;
   --ind-7:#8C4A7E; --ind-8:#008080; --ind-9:#B56576; --cat-10:#5A6B7C; --cat-11:#8C6239; --cat-12:#24477A;
@@ -30,7 +35,7 @@
   --t1:var(--text-primary); --t2:var(--text-secondary); --t3:var(--text-muted); --t4:var(--text-muted);
   --link:var(--brand-primary); --scroll:var(--border-strong); --hair:var(--border-subtle);
   --alt-rgb:227,238,245; --bdr-rgb:198,220,235; --t3-rgb:76,107,130;
-  --card-hi:transparent; --card-shadow:none; --card-shadow-hover:none;
+  --card-hi:transparent;
   --track:#D6E7F2; --seam-shadow:transparent; --content-shadow:transparent;
   --chrome:var(--bg-topbar); --chrome-top:var(--bg-topbar); --chrome-fg:var(--text-topbar); --chrome-bdr:rgba(255,255,255,.16);
   --nav-fg:var(--text-topbar); --nav-grp:var(--text-topbar-muted);
@@ -48,7 +53,9 @@
   --status-neutral-bg:#055175; --status-neutral-text:#CBE6F5;
   --status-info-bg:#065A82;    --status-info-text:#7DD3FC;
   --state-disabled-bg:#033B54; --state-disabled-text:#5B89A6;
-  --shadow-dropdown:0 6px 16px rgba(1,20,31,0.45);
+  --shadow-dropdown:0 16px 36px -10px rgba(0,0,0,.6);
+  --card-shadow:0 1px 2px rgba(0,0,0,.28),0 12px 28px -16px rgba(0,0,0,.65);
+  --card-shadow-hover:0 2px 6px rgba(0,0,0,.34),0 20px 36px -18px rgba(0,0,0,.75);
   --ind-1:#38BDF8; --ind-2:#34D399; --ind-3:#FBBF24; --ind-4:#FB7185; --ind-5:#818CF8; --ind-6:#A3E635;
   --ind-7:#E879F9; --ind-8:#2DD4BF; --ind-9:#F472B6; --cat-10:#94A3B8; --cat-11:#D6A26C; --cat-12:#60A5FA;
   --alt-rgb:5,81,117; --bdr-rgb:11,99,140; --t3-rgb:152,198,223;
@@ -77,11 +84,14 @@ input, select, textarea {
   color: var(--text-primary);
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   padding: 6px 8px;
   outline: none;
   width: auto;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
 }
+input[type="checkbox"]{border-radius:var(--r-check)}
+input[type="radio"]{border-radius:50%}
 input::placeholder, textarea::placeholder { color: var(--text-muted); }
 input:focus, select:focus, textarea:focus { border-color: var(--border-focus); }
 option { background: var(--bg-surface); color: var(--text-primary); }
@@ -92,15 +102,19 @@ button {
   color: var(--text-primary);
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   padding: 6px 12px;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
 button:disabled { opacity: .55; cursor: not-allowed; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
-:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px;border-radius:3px}
+:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}
+/* v140 — indicadores sobem 2 px ao passar o mouse (só onde há mouse) */
+.jc-kpi{transition:transform .15s ease, box-shadow .15s ease}
+@media (hover:hover) and (pointer:fine){.jc-kpi:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover)!important}}
+@media (prefers-reduced-motion:reduce){.jc-kpi,.jc-kpi:hover,button,input,select,textarea{transition:none!important;transform:none!important}}
 
 .jc-main{position:relative;background:var(--bg-canvas);}
 .jc-main>*{position:relative;z-index:1}
@@ -159,7 +173,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     padding-top:env(safe-area-inset-top)!important}
   .jc-ov{height:var(--vvh,100dvh)!important;bottom:auto!important;top:var(--vvt,0px)!important}
   .jc-sheet{width:100%!important;max-width:100%!important;max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 8px)!important;
-    border-radius:4px 4px 0 0!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;
+    border-radius:var(--r-card) var(--r-card) 0 0!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;
     padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
   /* o último bloco da folha (os botões) fica preso embaixo — sempre à vista */
   .jc-sheet>:last-child:not(:first-child){position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));z-index:3;background:inherit;

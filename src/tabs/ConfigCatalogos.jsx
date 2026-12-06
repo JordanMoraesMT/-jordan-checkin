@@ -120,15 +120,15 @@ function ConfigCatalogos({ token }) {
           </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={carregar} disabled={lo} style={{ width: 38, height: 38, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, fontSize: 14, padding: 0 }}>{lo ? "…" : ""}</button>
-          <button onClick={abrirNovo} style={{ display: "flex", alignItems: "center", gap: 7, background: "var(--chrome)", color: "#fff", border: "none", borderRadius: 4, padding: "9px 16px", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>+ Adicionar</button>
+          <button onClick={carregar} disabled={lo} style={{ width: 38, height: 38, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, fontSize: 14, padding: 0 }}>{lo ? "…" : ""}</button>
+          <button onClick={abrirNovo} style={{ display: "flex", alignItems: "center", gap: 7, background: "var(--chrome)", color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "9px 16px", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>+ Adicionar</button>
         </div>
       </div>
 
       {/* Abas dos tipos (segmentado padrão) */}
-      <div style={{ display: "flex", gap: 5, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: 4, padding: 4, marginBottom: 16, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 5, background: S.cl, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: 4, marginBottom: 16, flexWrap: "wrap" }}>
         {TIPOS.map(t => (
-          <button key={t.id} onClick={() => { setTab(t.id); setNovo(false); }} style={{ flex: "1 1 120px", textAlign: "center", padding: "9px 6px", borderRadius: 4, fontSize: 13, fontWeight: tab === t.id ? 600 : 500, background: tab === t.id ? "var(--card-solid)" : "transparent", color: tab === t.id ? S.pl : S.ts, boxShadow: "none", border: "none", cursor: "pointer" }}>
+          <button key={t.id} onClick={() => { setTab(t.id); setNovo(false); }} style={{ flex: "1 1 120px", textAlign: "center", padding: "9px 6px", borderRadius: "var(--r-ctl)", fontSize: 13, fontWeight: tab === t.id ? 600 : 500, background: tab === t.id ? "var(--card-solid)" : "transparent", color: tab === t.id ? S.pl : S.ts, boxShadow: "none", border: "none", cursor: "pointer" }}>
             {t.emo} {t.l}
           </button>
         ))}
@@ -136,7 +136,7 @@ function ConfigCatalogos({ token }) {
 
       {/* Formulário novo/editar */}
       {novo && (
-        <div style={{ background: S.card, border: `1px solid ${S.pri}55`, borderRadius: 4, padding: "16px 18px", marginBottom: 16 }}>
+        <div style={{ background: S.card, border: `1px solid ${S.pri}55`, borderRadius: "var(--r-card)", padding: "16px 18px", marginBottom: 16 , boxShadow: "var(--card-shadow)"}}>
           <div style={{ fontSize: 14, fontWeight: 600, color: S.txt, marginBottom: 12 }}>{edit ? "Editar" : "Novo"} — {meta.l.replace(/s$/, "")}</div>
           <div style={{ display: "grid", gridTemplateColumns: meta.temEmail ? "1fr 1fr" : "1fr", gap: 12 }}>
             <div>
@@ -161,14 +161,14 @@ function ConfigCatalogos({ token }) {
               <label style={{ fontSize: 11, color: S.ts, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".05em" }}>Cor</label>
               <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
                 {PALETA.map(c => (
-                  <button key={c} onClick={() => setForm(f => ({ ...f, cor: c }))} style={{ width: 30, height: 30, borderRadius: 4, background: c, border: form.cor === c ? "3px solid var(--t1)" : `1px solid ${S.brd}`, cursor: "pointer", padding: 0 }} />
+                  <button key={c} onClick={() => setForm(f => ({ ...f, cor: c }))} style={{ width: 30, height: 30, borderRadius: "var(--r-ctl)", background: c, border: form.cor === c ? "3px solid var(--t1)" : `1px solid ${S.brd}`, cursor: "pointer", padding: 0 }} />
                 ))}
               </div>
             </div>
           )}
           <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-            <button onClick={() => { setNovo(false); setEdit(null); }} style={{ flex: 1, padding: 10, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.t2, fontSize: 13 }}>Cancelar</button>
-            <button onClick={salvar} style={{ flex: 2, padding: 10, borderRadius: 4, border: "none", background: S.sol.acc, color: "#fff", fontSize: 13, fontWeight: 600 }}>{edit ? "Salvar alterações" : "Adicionar"}</button>
+            <button onClick={() => { setNovo(false); setEdit(null); }} style={{ flex: 1, padding: 10, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: "transparent", color: S.t2, fontSize: 13 }}>Cancelar</button>
+            <button onClick={salvar} style={{ flex: 2, padding: 10, borderRadius: "var(--r-ctl)", border: "none", background: S.sol.acc, color: "#fff", fontSize: 13, fontWeight: 600 }}>{edit ? "Salvar alterações" : "Adicionar"}</button>
           </div>
         </div>
       )}
@@ -180,22 +180,22 @@ function ConfigCatalogos({ token }) {
         {doTipo.map(it => {
           let ex = {}; try { ex = it.extra ? JSON.parse(it.extra) : {}; } catch {}
           return (
-            <div key={it.id} style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, background: S.card, border: `1px solid ${S.brd}`, borderRadius: 4, padding: "12px 16px", opacity: it.ativo ? 1 : 0.5 }}>
+            <div key={it.id} style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "12px 16px", opacity: it.ativo ? 1 : 0.5 , boxShadow: "var(--card-shadow)"}}>
               {meta.temCor && <span style={{ width: 14, height: 14, borderRadius: 4, background: it.cor || S.td, flexShrink: 0 }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: S.txt, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   {it.nome}
-                  {ex.admin ? <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 4, background: S.gold + "33", color: S.gold, fontWeight: 700 }}>ADMIN</span> : null}
-                  {!it.ativo && <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 4, background: "#8BA3B5" + "33", color: S.td, fontWeight: 700 }}>INATIVO</span>}
+                  {ex.admin ? <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: "var(--r-tag)", background: S.gold + "33", color: S.gold, fontWeight: 700 }}>ADMIN</span> : null}
+                  {!it.ativo && <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: "var(--r-tag)", background: "#8BA3B5" + "33", color: S.td, fontWeight: 700 }}>INATIVO</span>}
                 </div>
                 <div style={{ fontSize: 11.5, color: S.td, marginTop: 2 }}>
                   {ex.email ? ex.email + " · " : ""}{it.agendor_id ? `ID origem #${it.agendor_id}` : "cadastro próprio"}
                 </div>
               </div>
-              {meta.temEmail && <button onClick={() => convidar(it)} disabled={convLo === it.id} title="Enviar convite de acesso por e-mail" style={{ height: 32, borderRadius: 4, border: `1px solid ${S.acc}55`, background: S.inp, color: S.acc, cursor: "pointer", fontSize: 12, fontWeight: 600, padding: "0 10px" }}>{convLo === it.id ? "..." : "Convidar"}</button>}
-              <button onClick={() => abrirEdit(it)} title="Editar" style={{ width: 32, height: 32, borderRadius: 4, border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", fontSize: 13, padding: 0 }}><Pencil size={15} strokeWidth={1.8}/></button>
-              <button onClick={() => alternarAtivo(it)} title={it.ativo ? "Desativar" : "Reativar"} style={{ width: 32, height: 32, borderRadius: 4, border: `1px solid ${it.ativo ? S.dng : S.acc}55`, background: S.inp, color: it.ativo ? S.dng : S.acc, cursor: "pointer", fontSize: 14, padding: 0 }}>{it.ativo ? <Power size={15} strokeWidth={1.8}/> : <RotateCcw size={15} strokeWidth={1.8}/>}</button>
-              <button onClick={() => { setDelIt(it); setDelTxt(""); setDelAcesso(false); }} title="Excluir de vez" style={{ width: 32, height: 32, borderRadius: 4, border: `1px solid ${S.dng}55`, background: S.dng + "12", color: S.dng, cursor: "pointer", fontSize: 13, padding: 0 }}><Trash2 size={15} strokeWidth={1.8}/></button>
+              {meta.temEmail && <button onClick={() => convidar(it)} disabled={convLo === it.id} title="Enviar convite de acesso por e-mail" style={{ height: 32, borderRadius: "var(--r-ctl)", border: `1px solid ${S.acc}55`, background: S.inp, color: S.acc, cursor: "pointer", fontSize: 12, fontWeight: 600, padding: "0 10px" }}>{convLo === it.id ? "..." : "Convidar"}</button>}
+              <button onClick={() => abrirEdit(it)} title="Editar" style={{ width: 32, height: 32, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", fontSize: 13, padding: 0 }}><Pencil size={15} strokeWidth={1.8}/></button>
+              <button onClick={() => alternarAtivo(it)} title={it.ativo ? "Desativar" : "Reativar"} style={{ width: 32, height: 32, borderRadius: "var(--r-ctl)", border: `1px solid ${it.ativo ? S.dng : S.acc}55`, background: S.inp, color: it.ativo ? S.dng : S.acc, cursor: "pointer", fontSize: 14, padding: 0 }}>{it.ativo ? <Power size={15} strokeWidth={1.8}/> : <RotateCcw size={15} strokeWidth={1.8}/>}</button>
+              <button onClick={() => { setDelIt(it); setDelTxt(""); setDelAcesso(false); }} title="Excluir de vez" style={{ width: 32, height: 32, borderRadius: "var(--r-ctl)", border: `1px solid ${S.dng}55`, background: S.dng + "12", color: S.dng, cursor: "pointer", fontSize: 13, padding: 0 }}><Trash2 size={15} strokeWidth={1.8}/></button>
             </div>
           );
         })}
@@ -204,7 +204,7 @@ function ConfigCatalogos({ token }) {
       {delIt && (() => { let ex = {}; try { ex = delIt.extra ? JSON.parse(delIt.extra) : {}; } catch {}
         return (
         <div className="jc-ov" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 60, padding: 16 }}>
-          <div className="jc-sheet" style={{ background: S.cardSolid, borderRadius: 4, padding: 22, width: "100%", maxWidth: 440, border: `1px solid ${S.dng}55` }}>
+          <div className="jc-sheet" style={{ background: S.cardSolid, borderRadius: "var(--r-card)", padding: 22, width: "100%", maxWidth: 440, border: `1px solid ${S.dng}55` }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: S.dng, marginBottom: 6 }}>Excluir de vez?</div>
             <p style={{ fontSize: 13, color: S.txt, margin: "0 0 8px", lineHeight: 1.5 }}>
               Você vai apagar <b>{delIt.nome}</b> de <b>{meta.l}</b>. Isso <b>não tem volta</b>.
