@@ -7,6 +7,7 @@
 // Função pura (sem React/fetch) — conferível fora do app.
 
 import { marcaFora } from "./lib.js";
+import { cnpjLimpo, cnpjChave } from "./cnpj.js";
 
 export const INDUSTRIAS = ["TRAMONTINA", "PADO", "Zagonel", "Plastilit", "Santana", "Festcolor", "Ruvolo", "Hiper Têxtil"];
 // Plastilit tem taxa por linha: tubos (categoria "Tubos") × conexões e demais — vira duas "contas" no cálculo
@@ -36,7 +37,7 @@ export const PREMISSAS_PADRAO = {
 
 const DIA_MS = 86400000;
 const soDig = x => String(x || "").replace(/\D/g, "");
-const k14 = x => soDig(x).padStart(14, "0");
+const k14 = x => cnpjChave(x); // v141: aceita CNPJ com letras
 export const msD1 = s => { const t = String(s || ""); if (!t) return NaN; return Date.parse(/[zZ]$|[+-]\d\d:\d\d$/.test(t) ? t : t.replace(" ", "T") + "Z"); };
 export const diaCba = ms => new Date(ms - 4 * 3600000).toISOString().slice(0, 10);
 export const horaCba = ms => new Date(ms - 4 * 3600000).toISOString().slice(11, 16);
@@ -80,9 +81,9 @@ export function analisar({ visitas, carteira, carteiraValor, ultimaEquipe, vendI
   // carteiraValor: clientes do vendedor para o valor da hora (padrão = carteira).
   // ultimaEquipe: {orgId: "AAAA-MM-DD"} última visita de QUALQUER usuário — conta para "aguardar" (cliente já atendido).
   const P = { ...PREMISSAS_PADRAO, ...prem, taxas: { ...PREMISSAS_PADRAO.taxas, ...(prem?.taxas || {}) } };
-  const esc = soDig(P.cnpjEscritorio), ini = P.inicio, ateV = dataVendas && dataVendas < hoje ? dataVendas : hoje;
+  const esc = cnpjLimpo(P.cnpjEscritorio), ini = P.inicio, ateV = dataVendas && dataVendas < hoje ? dataVendas : hoje;
   const vs = (visitas || []).map(v => { const ms = msD1(v.criado_em); if (isNaN(ms)) return null; /* v113: data inválida não derruba a análise */ return { ...v, ms, dia: diaCba(ms), cn: k14(v.cnpj),
-      escritorio: soDig(v.cnpj) === esc || /JORDAN REPRESENTA/i.test(v.org_nome || "") }; })
+      escritorio: cnpjLimpo(v.cnpj) === esc || /JORDAN REPRESENTA/i.test(v.org_nome || "") }; })
     .filter(v => v && !isNaN(v.ms) && v.dia >= ini && v.dia <= hoje).sort((a, b) => a.ms - b.ms);
 
   // ── jornada por dia (1º → último check-out; o do escritório fecha a jornada, mas não é visita) ──
@@ -127,7 +128,7 @@ export function analisar({ visitas, carteira, carteiraValor, ultimaEquipe, vendI
   const taxaMedia = fB > 0 ? cB / fB : ((+P.taxas.TRAMONTINA || 0) + (+P.taxas.PADO || 0)) / 200;
   const linhas = (carteira || []).map(o => {
     const cn = k14(o.cnpj);
-    const mv = vCli.filter(v => (v.org_id && String(v.org_id) === String(o.id)) || (soDig(o.cnpj) && v.cn === cn));
+    const mv = vCli.filter(v => (v.org_id && String(v.org_id) === String(o.id)) || (cnpjLimpo(o.cnpj) && v.cn === cn));
     const f12 = fat12Ind?.[cn] || {}; const fat12m = Object.values(f12).reduce((s, v) => s + (+v || 0), 0) || (+rfvDe(o)?.fat12m || 0);
     const fatMes = fat12m / 12; const k = classeDe(fatMes, P);
     const nVis = mv.length, porMes = nVis / meses;

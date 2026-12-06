@@ -2,8 +2,9 @@
 // Uma só leitura (com cache de 10 min) serve a Análise, o Rotas › Planejar, o cartão da semana e o balão "perto daqui".
 import { API, DASH, USERS, syncFetch } from "./lib";
 import { INDUSTRIAS, PREMISSAS_PADRAO, setTramTaxas } from "./analiseVisitas.js";
+import { cnpjChave } from "./cnpj.js";
 
-const k14 = x => String(x || "").replace(/\D/g, "").padStart(14, "0");
+const k14 = x => cnpjChave(x); // v141: aceita CNPJ com letras
 const mesMenos = (ym, n) => { const [y, m] = ym.split("-").map(Number); const t = y * 12 + (m - 1) - n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };
 const DEZ_MIN = 10 * 60 * 1000;
 let cacheBase = null, cachePrem = null;

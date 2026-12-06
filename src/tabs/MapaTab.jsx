@@ -9,6 +9,7 @@ import "leaflet.markercluster";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import { S, CC, CATS, USERS, SECTORS, hav, gps, geoEstimate, fixMojibake, normBusca } from "../lib";
 import { MultiSelect } from "../components";
+import { cnpjLimpo } from "../cnpj.js";
 
 // Jitter determinístico (por id) p/ separar pins estimados que caem no mesmo ponto (bairro/cidade)
 function jit(id, amp = 0.004) {
@@ -58,7 +59,7 @@ function MapaTab({ visible, orgs, plocs, onOpenFicha, onIris, user, rfv, excl })
   const [ownerSel, setOwnerSel] = useState(() => user?.name ? [user.name] : []); // pré-seleção pelo usuário
   const [fRfv, setFRfv] = useState([]); const [fSr, setFSr] = useState([]); const [fInd, setFInd] = useState([]);
 
-  const rfvDe = useCallback(o => { if (!rfv) return null; const k = (o.cnpj || "").replace(/\D/g, ""); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[o.id] || null; }, [rfv]);
+  const rfvDe = useCallback(o => { if (!rfv) return null; const k = cnpjLimpo(o.cnpj || ""); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[o.id] || null; }, [rfv]);
   const cities = useMemo(() => { const s = new Set(); orgs.forEach(o => { const c = o.addr?.city_name || o.addr?.city; if (c) s.add(c); }); return [...s].sort(); }, [orgs]);
   const states = useMemo(() => { const s = new Set(); orgs.forEach(o => { if (o.addr?.state) s.add(o.addr.state); }); return [...s].sort(); }, [orgs]);
   const segments = useMemo(() => { const s = new Set(SECTORS.map(x => x.n)); orgs.forEach(o => { if (o.sector) s.add(o.sector); }); return [...s].sort(); }, [orgs]);
@@ -208,7 +209,7 @@ function MapaTab({ visible, orgs, plocs, onOpenFicha, onIris, user, rfv, excl })
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
           <a href={`https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lng}`} target="_blank" rel="noopener" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: S.sol.pri, color: "#fff", borderRadius: "var(--r-ctl)", padding: "10px 8px", fontSize: 13, fontWeight: 600, textDecoration: "none" }}><Navigation size={15} />Traçar rota</a>
           <button onClick={() => onOpenFicha && onOpenFicha(sel.o)} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: S.sol.acc, color: "#fff", border: "none", borderRadius: "var(--r-ctl)", padding: "10px 8px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><ContactRound size={15} />Ficha</button>
-          {onIris && String(sel.o?.cnpj || "").replace(/\D/g, "") && <button onClick={() => onIris(sel.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: "transparent", color: S.pl, border: `1px solid ${S.pri}`, borderRadius: "var(--r-ctl)", padding: "10px 8px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><Sparkles size={15} />Íris</button>}
+          {onIris && cnpjLimpo(sel.o?.cnpj || "") && <button onClick={() => onIris(sel.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, background: "transparent", color: S.pl, border: `1px solid ${S.pri}`, borderRadius: "var(--r-ctl)", padding: "10px 8px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}><Sparkles size={15} />Íris</button>}
         </div>
       </div>}
     </div>

@@ -17,6 +17,7 @@ import { PdvsTab } from "./tabs/PdvsTab";
 const MapaTab=lazy(()=>import("./tabs/MapaTab").then(m=>({default:m.MapaTab})));// leaflet só carrega ao abrir o Mapa
 import { CrmTab } from "./tabs/CrmTab";
 import { TopBar, BarraCelular, PainelMenu, CSS_TOPO } from "./TopBar";
+import { cnpjLimpo, cnpjChave } from "./cnpj.js";
 
 // ─── CRM próprio (D1 via Worker do Dashboard) — registro em segundo plano ───
 const DASH_CRM = "https://dashboard.jordanmt.com";
@@ -98,7 +99,7 @@ export default function App(){
   // SSO: sem sessão local mas com cookie "ses" (ex.: logou no Dashboard) → entra sozinho
   useEffect(()=>{if(token&&user)return;const c=readCookie("ses");if(!c)return;(async()=>{try{const r=await fetch(`${API}/me`,{headers:{"X-Session":c}});const d=await r.json().catch(()=>({}));if(r.ok&&d&&d.ok){setToken(c);const u={id:d.userId,name:d.name,role:d.role,email:d.email};setUser(u);sS("jc:session",c);sS("jc:user",u);}}catch{}})();},[]);
   // Auto-clear cache once after v13.5 upgrade to remove old corrupted cached responses
-  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v140")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v140","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
+  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v141")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v141","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
   // Auto-atualização v19: PWAs antigos seguram o service worker velho e mostram o app desatualizado.
   // Uma única vez por aparelho: limpa caches, desregistra o SW e recarrega — o servidor já serve a v19.
   useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v19")){(async()=>{localStorage.setItem("jc:cleaned_v19","1");try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}location.reload();}catch{}})();}},[]);
@@ -136,16 +137,16 @@ export default function App(){
   useEffect(()=>{if(token&&user)loadRfv();},[token,user]);
   // ─── v93: PROSPECÇÃO por marca (D1 crm_prospeccao, Dashboard v337). Fila local se a gravação falhar. ───
   const[prospMap,setProspMap]=useState({});
-  const k14p=x=>String(x||"").replace(/\D/g,"").padStart(14,"0");
-  const chaveProsp=o=>{const c=String(o?.cnpj||"").replace(/\D/g,"");return c?k14p(c):"org:"+o?.id;};
-  const prospDe=useMemo(()=>o=>{if(!o)return [];const c=String(o?.cnpj||"").replace(/\D/g,"");const a=prospMap[c?c.padStart(14,"0"):"org:"+o?.id]||[];if(!a.length)return a;const compra=new Set(String(rfvMap?.byCnpj?.[c.padStart(14,"0")]?.inds||"").split(",").map(chaveMarca).filter(Boolean));return a.filter(x=>!compra.has(chaveMarca(x.industria)));},[prospMap,rfvMap]);
+  const k14p=x=>cnpjChave(x);
+  const chaveProsp=o=>{const c=cnpjLimpo(o?.cnpj||"");return c?k14p(c):"org:"+o?.id;};
+  const prospDe=useMemo(()=>o=>{if(!o)return [];const c=cnpjLimpo(o?.cnpj||"");const a=prospMap[c?c.padStart(14,"0"):"org:"+o?.id]||[];if(!a.length)return a;const compra=new Set(String(rfvMap?.byCnpj?.[c.padStart(14,"0")]?.inds||"").split(",").map(chaveMarca).filter(Boolean));return a.filter(x=>!compra.has(chaveMarca(x.industria)));},[prospMap,rfvMap]);
   const marcasCompraDe=o=>String((o&&rfvMap?.byCnpj?.[k14p(o.cnpj)]?.inds)||"").split(",").map(x=>x.trim()).filter(Boolean);
   const loadProsp=async()=>{try{
       const fila=sL("jc:prospFila",[]);if(fila.length){const resto=[];for(const b of fila){try{const r=await fetch(`${DASH_CRM}/api/crm/prospeccoes`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)resto.push(b);}catch{resto.push(b);}}sS("jc:prospFila",resto);}
       const r=await fetch(`${DASH_CRM}/api/crm/prospeccoes`,{headers:{"X-Session":token},cache:"no-store"});if(!r.ok)return;const d=await r.json();if(!d||!d.ok)return;
       const m={};(d.prospeccoes||[]).forEach(x=>{(m[x.chave]=m[x.chave]||[]).push(x);});setProspMap(m);}catch(e){console.warn("prospecção:",e);}};
   useEffect(()=>{if(token&&user)loadProsp();},[token,user]);
-  const gravaProsp=(o,marcas)=>{if(!o||!marcas||!marcas.length)return;const cn=String(o.cnpj||"").replace(/\D/g,"")||null;
+  const gravaProsp=(o,marcas)=>{if(!o||!marcas||!marcas.length)return;const cn=cnpjLimpo(o.cnpj||"")||null;
     const body={org_id:o.id||null,cnpj:cn,industrias:marcas,user_id:user?.id||null,user_nome:user?.name||null};
     const k=chaveProsp(o);const agora=new Date().toISOString().replace("T"," ").slice(0,19);
     setProspMap(p=>{const a=(p[k]||[]).filter(x=>!marcas.includes(x.industria));return{...p,[k]:[...marcas.map(m=>({chave:k,industria:m,user_nome:user?.name||"",atualizado_em:agora})),...a]};});
@@ -155,7 +156,7 @@ export default function App(){
   const salvarProsp=async(lista)=>{let ok=0,falha=0;const H={"X-Session":token,"Content-Type":"application/json"};
     let atuais=[];if(lista.some(x=>x.rem&&x.rem.length)){try{const r=await fetch(`${DASH_CRM}/api/crm/prospeccoes`,{headers:{"X-Session":token},cache:"no-store"});const d=await r.json();atuais=(d&&d.prospeccoes)||[];}catch{falha++;}}
     for(const {o,add=[],rem=[]} of lista){let ok1=true;const k=chaveProsp(o);
-      if(add.length){try{const r=await fetch(`${DASH_CRM}/api/crm/prospeccoes`,{method:"POST",headers:H,body:JSON.stringify({org_id:o.id||null,cnpj:String(o.cnpj||"").replace(/\D/g,"")||null,industrias:add,user_id:user?.id||null,user_nome:user?.name||null})});if(!r.ok)throw new Error(r.status);}catch{ok1=false;}}
+      if(add.length){try{const r=await fetch(`${DASH_CRM}/api/crm/prospeccoes`,{method:"POST",headers:H,body:JSON.stringify({org_id:o.id||null,cnpj:cnpjLimpo(o.cnpj||"")||null,industrias:add,user_id:user?.id||null,user_nome:user?.name||null})});if(!r.ok)throw new Error(r.status);}catch{ok1=false;}}
       for(const m of rem){const it=atuais.find(x=>x.chave===k&&chaveMarca(x.industria)===chaveMarca(m));if(!it)continue;try{const r=await fetch(`${DASH_CRM}/api/crm/prospeccoes?id=${it.id}`,{method:"DELETE",headers:{"X-Session":token}});if(!r.ok)throw new Error(r.status);}catch{ok1=false;}}
       ok1?ok++:falha++;}
     await loadProsp();return{ok,falha};};
@@ -230,7 +231,7 @@ export default function App(){
   // v134: a Íris abre na PÁGINA PRÓPRIA (iris.jordanmt.com), sempre na mesma aba nomeada "iris" — o 2º clique reaproveita a aba
   // e troca o cliente. Sem noopener para o nome da aba funcionar (endereço nosso). Login: cookie "ses" em .jordanmt.com.
   const urlIris=(cn)=>`${IRIS_ORIGEM}/?${cn?"cliente="+cn+"&":""}tema=${tema==="light"?"claro":"escuro"}`;
-  const abrirIris=useCallback(o=>{const cn=String(o?.cnpj||"").replace(/\D/g,"");if(!cn)return;window.open(urlIris(cn),"iris");},[tema]);// eslint-disable-line
+  const abrirIris=useCallback(o=>{const cn=cnpjLimpo(o?.cnpj||"");if(!cn)return;window.open(urlIris(cn),"iris");},[tema]);// eslint-disable-line
   const abrirIrisMenu=()=>{window.open(urlIris(""),"iris");};
   useEffect(()=>{if(tab==="juvina"||tab==="iris")setTab("pdvs");},[tab]);// a aba embutida da Íris (e a Juvina /voz) saíram
 
@@ -348,9 +349,9 @@ export default function App(){
       // guarda a lista (só nomes, local e dias — nada de valores) para o e-mail de segunda-feira (worker v7)
       try{syncFetch(`semana_${user.id}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({active:{gerado:hoje,total:itensEmail.length,atrasados:atr.length,itens:itensEmail.slice(0,15)}})}).catch(()=>{});}catch{}
     }catch(e){console.warn("análise em segundo plano:",e);}},6000);return()=>{vivo=false;clearTimeout(t);};},[token,user,allOrgs.length,!!rfvMap]);// eslint-disable-line
-  const quickAction=(org)=>{if(!org)return;const cn=(org.cnpj||"").replace(/\D/g,"");setRemTarget({org,pend:[],lo:true});
+  const quickAction=(org)=>{if(!org)return;const cn=cnpjLimpo(org.cnpj||"");setRemTarget({org,pend:[],lo:true});
     pendenciasDe(token,org.id,cn).then(pl=>setRemTarget(t=>t&&t.org.id===org.id?{...t,pend:pl,lo:false}:t)).catch(()=>setRemTarget(t=>t?{...t,lo:false}:t));};
-  const remoteSave=(note,type,next,sale,extra)=>{const t=remTarget;if(!t)return;const o=t.org;const cn=(o.cnpj||"").replace(/\D/g,"")||null;const nome=o.nickname||o.name;
+  const remoteSave=(note,type,next,sale,extra)=>{const t=remTarget;if(!t)return;const o=t.org;const cn=cnpjLimpo(o.cnpj||"")||null;const nome=o.nickname||o.name;
     const resolv=(extra?.resolvidas)||[],novas=(extra?.novas)||[],prosp=(extra?.prosp)||[];const quem={user_id:user?.id||null,user_nome:user?.name||null};
     if(prosp.length)gravaProsp(o,prosp);
     crmLog({org_id:o.id,cnpj:cn,org_nome:nome,tipo:type,texto:note+(sale?.brand&&sale?.value?`\n[Venda ${sale.brand} R$ ${sale.value}]`:"")+resolv.map(x=>`\n✓ Pendência resolvida: ${x.txt}`).join("")+(prosp.length?`\n🎯 Prospecção: ${prosp.join(", ")}`:""),origem:"teamcheck",...quem});
@@ -360,7 +361,7 @@ export default function App(){
     setRemTarget(null);setTimeout(()=>setCrmBump(b=>b+1),800);
     const m=["Atendimento registrado."];if(resolv.length)m.push(`${resolv.length} pendência(s) resolvida(s).`);if(novas.length)m.push(`${novas.length} pendência(s) nova(s) para o próximo atendimento.`);if(next?.nextDate)m.push("Próximo contato agendado.");setTimeout(()=>alert(m.join("\n")),100);};
 
-  const checkin=async(org)=>{ensureBase();if(org.cat==="Online - B2B"&&!confirm(`${org.name} e Online/B2B.\nRegistrar visita?`))return;if(org.cat==="Inativo"&&!confirm(`${org.name} esta Inativo.\nContinuar?`))return;if(org.cat==="Excluido"&&!confirm(`${org.name} esta Excluido.\nContinuar?`))return;setLdId(org.id);setGeoErr("");try{const g=await gps();if(plocs[org.id]&&!plocs[org.id].geo){const d=hav(plocs[org.id].lat,plocs[org.id].lng,g.lat,g.lng)*1000;if(d>800&&(g.acc==null||g.acc<=120)){setDivTarget({org,dist:Math.round(d),geo:g});setLdId(null);return;}else if(d>800){/* GPS impreciso: não bloqueia, mas corrige a posição salva */const np={...plocs,[org.id]:{lat:g.lat,lng:g.lng}};setPlocs(np);syncPlocs(np);crmGps(org.id,(org.cnpj||"").replace(/\D/g,""),g);}}else{/* sem GPS OU só geocodificado por endereço: o check-in real assume a localização */const np={...plocs,[org.id]:{lat:g.lat,lng:g.lng}};setPlocs(np);syncPlocs(np);crmGps(org.id,(org.cnpj||"").replace(/\D/g,""),g);}const v={orgId:org.id,orgName:org.name||org.nickname,city:org.addr?.city_name||"",checkinTime:new Date().toISOString(),lat:g.lat,lng:g.lng,accuracy:g.acc,checkoutTime:null,note:"",taskType:"VISITA",synced:true,userName:user?.name||""};setActive(v);syncPush(v);}catch{setGeoErr("GPS indisponivel.");}setLdId(null);};
+  const checkin=async(org)=>{ensureBase();if(org.cat==="Online - B2B"&&!confirm(`${org.name} e Online/B2B.\nRegistrar visita?`))return;if(org.cat==="Inativo"&&!confirm(`${org.name} esta Inativo.\nContinuar?`))return;if(org.cat==="Excluido"&&!confirm(`${org.name} esta Excluido.\nContinuar?`))return;setLdId(org.id);setGeoErr("");try{const g=await gps();if(plocs[org.id]&&!plocs[org.id].geo){const d=hav(plocs[org.id].lat,plocs[org.id].lng,g.lat,g.lng)*1000;if(d>800&&(g.acc==null||g.acc<=120)){setDivTarget({org,dist:Math.round(d),geo:g});setLdId(null);return;}else if(d>800){/* GPS impreciso: não bloqueia, mas corrige a posição salva */const np={...plocs,[org.id]:{lat:g.lat,lng:g.lng}};setPlocs(np);syncPlocs(np);crmGps(org.id,cnpjLimpo(org.cnpj||""),g);}}else{/* sem GPS OU só geocodificado por endereço: o check-in real assume a localização */const np={...plocs,[org.id]:{lat:g.lat,lng:g.lng}};setPlocs(np);syncPlocs(np);crmGps(org.id,cnpjLimpo(org.cnpj||""),g);}const v={orgId:org.id,orgName:org.name||org.nickname,city:org.addr?.city_name||"",checkinTime:new Date().toISOString(),lat:g.lat,lng:g.lng,accuracy:g.acc,checkoutTime:null,note:"",taskType:"VISITA",synced:true,userName:user?.name||""};setActive(v);syncPush(v);}catch{setGeoErr("GPS indisponivel.");}setLdId(null);};
   const handleDivAction=(action,type)=>{if(!divTarget)return;const{org,geo}=divTarget;if(action==="checkin"){const v={orgId:org.id,orgName:org.name,city:org.addr?.city_name||"",checkinTime:new Date().toISOString(),lat:geo.lat,lng:geo.lng,accuracy:geo.acc,checkoutTime:null,note:"",taskType:"VISITA",synced:true,userName:user?.name||""};setActive(v);syncPush(v);}else if(action==="remote"&&type)setCoTarget({...org,remoteType:type});setDivTarget(null);};
   const checkout=async(note,type="VISITA",next=null,sale=null,extra=null)=>{if(!active||ldId)return;setLdId(active.orgId);let g=null;try{g=await gps();}catch{}
     // Checkout: só sinaliza divergência se a referência for GPS REAL (não geocodificada por endereço)
@@ -373,7 +374,7 @@ export default function App(){
     const done={...active,checkoutTime:new Date().toISOString(),checkoutLat:g?.lat,checkoutLng:g?.lng,note,taskType:type,sale,divergent,divDist};
     // SEMPRE grava (D1 + KV). A visita conta no relatório; "divergent" é só um selo de conferência.
     done.synced=true;
-    const oRef=(allOrgs||[]).find(o=>o.id===active.orgId);const cnpjRef=oRef?(oRef.cnpj||"").replace(/\D/g,""):null;
+    const oRef=(allOrgs||[]).find(o=>o.id===active.orgId);const cnpjRef=oRef?cnpjLimpo(oRef.cnpj||""):null;
     const resolv=(extra?.resolvidas)||[],novas=(extra?.novas)||[],prosp=(extra?.prosp)||[];
     if(prosp.length)gravaProsp(oRef||{id:active.orgId,cnpj:cnpjRef},prosp);
     crmLog({org_id:active.orgId,cnpj:cnpjRef,org_nome:done.orgName,tipo:type,texto:note+(sale?.brand&&sale?.value?`\n[Venda ${sale.brand} R$ ${sale.value}]`:"")+resolv.map(x=>`\n✓ Pendência resolvida: ${x.txt}`).join("")+(prosp.length?`\n🎯 Prospecção: ${prosp.join(", ")}`:""),lat:g?.lat,lng:g?.lng,origem:"checkout",checkin_em:active.checkinTime||null});
@@ -384,7 +385,7 @@ export default function App(){
     setVisits(p=>[done,...p]);setActive(null);syncClear();setCoTarget(null);setLdId(null);
     // v91: balão da próxima visita — mesma CIDADE do cliente recém-visitado (onde o vendedor está), ordem da Matriz RFV
     // e, dentro da mesma classe, o mais próximo (até 17h, dispensável no dia). Check-out no escritório não sugere.
-    try{const oVis=(allOrgs||[]).find(o=>o.id===active.orgId);const escrit=/^44185799000103$/.test(String(oVis?.cnpj||"").replace(/\D/g,""))||/JORDAN REPRESENTA/i.test(done.orgName||"");
+    try{const oVis=(allOrgs||[]).find(o=>o.id===active.orgId);const escrit=/^44185799000103$/.test(cnpjLimpo(oVis?.cnpj||""))||/JORDAN REPRESENTA/i.test(done.orgName||"");
       if(!escrit&&new Date().getHours()<17&&sL("jc:semSugestao","")!==todayLocal()){const ref=g&&g.lat!=null?{lat:g.lat,lng:g.lng}:plocs[active.orgId];
       const cidade=oVis?.addr?.city_name||oVis?.addr?.city||null;
       const meus=(allOrgs||[]).filter(o=>(o.owner||"")===user?.name);
@@ -400,11 +401,11 @@ export default function App(){
   useEffect(()=>{
     if(dlRef.current||!token||!user||!(allOrgs||[]).length)return;
     dlRef.current=true;
-    let q="",pq="";try{const sp=new URL(window.location.href).searchParams;q=(sp.get("cliente")||"").replace(/\D/g,"");pq=sp.get("pessoa")||"";}catch{}
+    let q="",pq="";try{const sp=new URL(window.location.href).searchParams;q=cnpjLimpo(sp.get("cliente")||"");pq=sp.get("pessoa")||"";}catch{}
     if(!q&&!pq)return;
     try{const u=new URL(window.location.href);u.searchParams.delete("cliente");u.searchParams.delete("pessoa");window.history.replaceState({},"",u.pathname+(u.search||""));}catch{}
     if(!q)return; // ?pessoa: a aba Pessoas já abre com a busca preenchida (pessoaQ0)
-    const org=(allOrgs||[]).find(x=>String(x.cnpj||"").replace(/\D/g,"")===q);
+    const org=(allOrgs||[]).find(x=>cnpjLimpo(x.cnpj||"")===q);
     if(!org)return;
     setCrmFocus({org,t:Date.now()});setTab("crm_empresas");
   },[allOrgs,token,user]);

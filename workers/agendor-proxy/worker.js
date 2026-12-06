@@ -1,4 +1,10 @@
-// agendor-proxy — v16 (01/dez/2026)
+// agendor-proxy — v17 (06/dez/2026)
+// Novidade da v17 — CNPJ com letras (Receita, inscrições desde 31/07/2026), igual ao TeamCheck v141:
+//   cnpjLimpo(): maiúsculas e só 0-9/A-Z (CNPJ só de números fica exatamente como antes; texto que não forma
+//   CNPJ de 14 posições cai na regra antiga, só números). ?cnpj= aceita 12 posições alfanuméricas + 2 dígitos
+//   e confere o dígito verificador (módulo 11, ASCII − 48) antes de chamar a BrasilAPI (que já valida o formato novo).
+//   Etiquetas (GET/POST) usam a mesma chave. Login, sessão, sync e o resto não mudam.
+// --- v16 (01/dez/2026) ---
 // Novidade da v16 — Avaliação de rota (coaching de campo) do TeamCheck v139, SÓ ADMINISTRADOR:
 //   Tabela crm_avaliacao_rota no D1 (criada sozinha na 1ª chamada, como o log_acesso; nada existente é alterado).
 //   GET    /api/crm/avaliacoes-rota?vendedor_id=&de=&ate=   → lista (mais recentes primeiro, até 500), com o JSON da ficha
@@ -44,7 +50,7 @@
 //   2. ?sync= e ?cnpj= — chave SYNC_EXIGE_SESSAO (variável do Worker):
 //        · ausente/0 (TRANSIÇÃO): sem sessão ainda funciona (compatível com o app atual); COM sessão, ela é conferida.
 //        · "1" (FECHADO): sem sessão válida → 401. Ligar DEPOIS que o TeamCheck passar a mandar X-Session nessas chamadas.
-//      Nome da chave do sync limitado a [A-Za-z0-9_.:-] e corpo do PUT a 5 MB. ?cnpj= só aceita 14 dígitos.
+//      Nome da chave do sync limitado a [A-Za-z0-9_.:-] e corpo do PUT a 5 MB. ?cnpj= só aceita CNPJ (v17: com letras também).
 //   3. Limite de tentativas (tabela auth_tentativa no D1, criada sozinha):
 //        · /login: 6 erros do mesmo e-mail na mesma conexão, 30 do e-mail no total ou 25 da conexão, em 15 min → 429
 //          (um estranho não consegue travar o seu login de casa só errando a sua senha de outro lugar)
@@ -97,6 +103,19 @@
 
 // v9: fluxo das etiquetas BAZAR (Tramontina, Ruvolo, Festcolor, Hiper Têxtil) / MATCON (Santana, Pado, Zagonel,
 // Plastilit, Dacar). Ao colocar a chave, encerra as etiquetas ativas listadas. Igual ao agente-whatsapp/src/etiquetas.js.
+// v17 — CNPJ com letras (mesma regra do src/cnpj.js do TeamCheck)
+const CNPJ_FORMATO = /^[0-9A-Z]{12}[0-9]{2}$/;
+function cnpjLimpo(x) {
+  const s = String(x ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (/[A-Z]/.test(s) && !CNPJ_FORMATO.test(s)) return s.replace(/\D/g, "");
+  return s;
+}
+function cnpjValido(x) {
+  const c = cnpjLimpo(x);
+  if (!CNPJ_FORMATO.test(c) || /^(.)\1{13}$/.test(c)) return false;
+  const dv = (n) => { let soma = 0, peso = 2; for (let i = n - 1; i >= 0; i--) { soma += (c.charCodeAt(i) - 48) * peso; peso = peso === 9 ? 2 : peso + 1; } const r = soma % 11; return r < 2 ? 0 : 11 - r; };
+  return dv(12) === Number(c[12]) && dv(13) === Number(c[13]);
+}
 const ETQ_COT = ["BAZAR COTAÇÃO", "MATCON - COTAÇÃO"];
 const ETQ_AGU = ["BAZAR AGUARD APROV", "MATCON AGUARD APROV"];
 const TRANSICOES_ETQ = {
@@ -454,7 +473,7 @@ export default {
           return json({ ok: true, etiquetas: results || [] }, cors);
         }
         if (path === "/api/crm/etiquetas" && request.method === "GET") {
-          const cnpj = (url.searchParams.get("cnpj") || "").replace(/\D/g, "");
+          const cnpj = cnpjLimpo(url.searchParams.get("cnpj") || "");
           const cid = parseInt(url.searchParams.get("contato_id") || "0", 10) || 0;
           const ids = (url.searchParams.get("ids") || "").split(",").map(x => parseInt(x, 10)).filter(n => n > 0).slice(0, 200);
           if (!cnpj && !cid && !ids.length) return json({ error: "informe cnpj, contato_id ou ids" }, cors, 400);
@@ -472,7 +491,7 @@ export default {
           if (!contatoId || !nomeIn) return json({ error: "informe contato_id e etiqueta" }, cors, 400);
           const ctt = await DB.prepare("SELECT id, cnpj FROM crm_contato WHERE id=?").bind(contatoId).first();
           if (!ctt) return json({ error: "contato nao encontrado" }, cors, 404);
-          const cnpj = String(b.cnpj || ctt.cnpj || "").replace(/\D/g, "") || null;
+          const cnpj = cnpjLimpo(b.cnpj || ctt.cnpj || "") || null;
           // v9: compara no JS (o UPPER do D1 não converte letras acentuadas: "cotação" ≠ "COTAÇÃO")
           const chave = x => String(x || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR");
           const { results: catLista } = await DB.prepare("SELECT nome, ativo FROM config_catalogo WHERE tipo='etiqueta'").all();
@@ -636,10 +655,10 @@ export default {
       }
     }
 
-    // ===== CNPJ (BrasilAPI) — v10: só 14 dígitos (antes repassava qualquer texto para a BrasilAPI) =====
+    // ===== CNPJ (BrasilAPI) — v10: só CNPJ (antes repassava qualquer texto); v17: aceita letras e confere o dígito =====
     if (url.searchParams.has("cnpj")) {
-      const cnpjQ = String(url.searchParams.get("cnpj") || "").replace(/\D/g, "");
-      if (cnpjQ.length !== 14) return json({ error: "cnpj invalido" }, cors, 400);
+      const cnpjQ = cnpjLimpo(url.searchParams.get("cnpj") || "");
+      if (!cnpjValido(cnpjQ)) return json({ error: "cnpj invalido" }, cors, 400);
       try {
         const r = await fetch("https://brasilapi.com.br/api/cnpj/v1/" + cnpjQ);
         const data = await r.text();

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Tag, X } from "lucide-react";
 import { S, API, etiquetasCat, corEtiqueta } from "./lib";
+import { cnpjLimpo } from "./cnpj.js";
 
 export const AGENTE = "Agente IA (WhatsApp)";
 // CT carregados pelo histórico de vendas (o agente atualiza todo dia 1º)
@@ -22,7 +23,7 @@ async function etq(token, path, body) {
 }
 export const etqDosContatos = (token, ids) => ids.length ? etq(token, "/api/crm/etiquetas?ids=" + ids.slice(0, 200).join(",")).then(d => d.etiquetas || []) : Promise.resolve([]);
 export const etqTodas = token => etq(token, "/api/crm/etiquetas-todas").then(d => d.etiquetas || []);
-export const etqMarcar = (token, contato, etiqueta, remover) => etq(token, "/api/crm/etiqueta", { contato_id: contato.id, cnpj: (contato.cnpj || "").replace(/\D/g, "") || undefined, etiqueta, ...(remover ? { remover: true } : {}) }).then(d => d.etiquetas || []);
+export const etqMarcar = (token, contato, etiqueta, remover) => etq(token, "/api/crm/etiqueta", { contato_id: contato.id, cnpj: cnpjLimpo(contato.cnpj || "") || undefined, etiqueta, ...(remover ? { remover: true } : {}) }).then(d => d.etiquetas || []);
 // agrupa a lista por contato_id
 export const porContato = lista => { const m = new Map(); (lista || []).forEach(e => { const a = m.get(e.contato_id) || []; a.push(e); m.set(e.contato_id, a); }); return m; };
 // criado_em do D1 é UTC sem sufixo → Cuiabá (UTC−4)

@@ -9,6 +9,7 @@ import { SearchSelect, MultiSelect, DateField, TarefaModal, ColunasMenu, ColFilt
 import { otimizar } from "./PlanejarRota";
 import { EtqChips, EtqModal, etqDosContatos, etqTodas, porContato, PARA_TRANSMITIR } from "../etiquetas";
 import { etiquetasCat } from "../lib";
+import { cnpjLimpo, cnpjChave, cnpjFormatoOk, cnpjMascara } from "../cnpj.js";
 
 const DASH = "https://dashboard.jordanmt.com";
 const TIPOS = [
@@ -22,7 +23,7 @@ const TIPOS = [
 ];
 const tipoDe = (id) => TIPOS.find(t => t.id === id) || TIPOS[0];
 const soDig = (x) => String(x || "").replace(/\D/g, "");
-const fCnpj = (c) => { const d = soDig(c).padStart(14, "0"); return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5"); };
+const fCnpj = (c) => cnpjMascara(cnpjChave(c)); // v141: máscara também para CNPJ com letras
 const fCep = (c) => { const d = soDig(c); return d.length === 8 ? d.slice(0, 5) + "-" + d.slice(5) : (c || ""); };
 
 // ─── Planilhas de EMPRESAS — padrão único: CNPJ é SEMPRE a 1ª coluna ───
@@ -65,7 +66,7 @@ const lojasDoGrupo = (org, allOrgs) => { const g = normBusca(grupoDe(org)).trim(
 async function vincularNoGrupo(token, contatos, lojas, onProg) { let ok = 0, falhas = 0, i = 0; const tot = contatos.length * lojas.length;
   for (const c of contatos) for (const l of lojas) { i++; onProg && onProg(i, tot);
     if (Number(c.org_id) === Number(l.id)) continue;
-    try { await crm(token, "/api/crm/contato-vincular", { method: "POST", body: JSON.stringify({ contato_id: c.id, org_id: l.id, cnpj: soDig(l.cnpj) || null }) }); ok++; }
+    try { await crm(token, "/api/crm/contato-vincular", { method: "POST", body: JSON.stringify({ contato_id: c.id, org_id: l.id, cnpj: cnpjLimpo(l.cnpj) || null }) }); ok++; }
     catch (e) { if (!/já pertence/.test(e.message || "")) falhas++; } }
   return { ok, falhas }; }
 const confirmaGrupo = (nomes, lojas, g) => confirm(`Vincular ${nomes} às ${lojas.length} outras lojas do grupo "${g}"?\n\n${lojas.slice(0, 12).map(l => "• " + (l.nickname || l.name)).join("\n")}${lojas.length > 12 ? `\n… e mais ${lojas.length - 12}` : ""}\n\nÉ a MESMA pessoa em todas: editar os dados dela em qualquer loja atualiza todas.`);
@@ -135,7 +136,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
   const [arqs, setArqs] = useState([]); const [ldF, setLdF] = useState(false);
   const [thumbs, setThumbs] = useState({});         // id -> objectURL
   const [msg, setMsg] = useState("");
-  const cnpjN = soDig(org.cnpj);
+  const cnpjN = cnpjLimpo(org.cnpj);
   const idQS = `org_id=${org.id}${cnpjN ? `&cnpj=${cnpjN}` : ""}`;
 
   const carregaInfo = async () => { try { const d = await crm(token, `/api/crm/cliente?${cnpjN ? "cnpj=" + cnpjN : "org_id=" + org.id}`); setInfo(d); } catch (e) { setInfo({ erro: e.message }); } };
@@ -312,7 +313,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
     } catch (e) { alert("Erro: " + (e.message || e)); } setAgLo(false); };
   const catCor = CC[org.cat] || S.ts;
   // Matriz RFV consolidada (mesma régua do Dashboard)
-  const rfvInfo = useMemo(() => { if (!rfv) return null; const k = soDig(org.cnpj); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[org.id] || null; }, [rfv, org.id, org.cnpj]);
+  const rfvInfo = useMemo(() => { if (!rfv) return null; const k = cnpjLimpo(org.cnpj); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[org.id] || null; }, [rfv, org.id, org.cnpj]);
   const RFVC = { "Campeão": S.gold, "Leal": S.ok, "Em Crescimento": S.pri, "Em Risco": "#E76F51", "Inativo": S.td };
   const SRC_ = { "Em Dia": S.ok, "Momento de Recompra": S.gold, "Atrasado": S.dng };
   const ultimaVisita = useMemo(() => (visits || []).filter(v => v.orgId === org.id && v.checkoutTime).sort((a, b) => b.checkinTime.localeCompare(a.checkinTime))[0], [visits, org.id]);
@@ -612,9 +613,9 @@ function PessoasView({ token, allOrgs, excl, onOpenOrg, onPerson, q0 }) {
   useEffect(() => { carrega(); }, []);
   const tudo = useMemo(() => [...(allOrgs || []), ...(excl || [])], [allOrgs, excl]);
   const porId = useMemo(() => new Map(tudo.map(o => [Number(o.id), o])), [tudo]);
-  const porCnpj = useMemo(() => new Map(tudo.filter(o => soDig(o.cnpj)).map(o => [soDig(o.cnpj), o])), [tudo]);
-  const achaOrg = (c) => (c.org_id && porId.get(Number(c.org_id))) || (soDig(c.cnpj) && porCnpj.get(soDig(c.cnpj))) || null;
-  const outras = useMemo(() => { const m = new Map(); vincs.forEach(v => { const o = (v.org_id && porId.get(Number(v.org_id))) || (soDig(v.cnpj) && porCnpj.get(soDig(v.cnpj))); if (!o) return; const a = m.get(v.contato_id) || []; if (!a.some(x => x.id === o.id)) a.push(o); m.set(v.contato_id, a); }); return m; }, [vincs, porId, porCnpj]);
+  const porCnpj = useMemo(() => new Map(tudo.filter(o => cnpjLimpo(o.cnpj)).map(o => [cnpjLimpo(o.cnpj), o])), [tudo]);
+  const achaOrg = (c) => (c.org_id && porId.get(Number(c.org_id))) || (cnpjLimpo(c.cnpj) && porCnpj.get(cnpjLimpo(c.cnpj))) || null;
+  const outras = useMemo(() => { const m = new Map(); vincs.forEach(v => { const o = (v.org_id && porId.get(Number(v.org_id))) || (cnpjLimpo(v.cnpj) && porCnpj.get(cnpjLimpo(v.cnpj))); if (!o) return; const a = m.get(v.contato_id) || []; if (!a.some(x => x.id === o.id)) a.push(o); m.set(v.contato_id, a); }); return m; }, [vincs, porId, porCnpj]);
   const contEtq = useMemo(() => { const m = new Map(); etqMap.forEach(arr => arr.forEach(e => m.set(e.etiqueta, (m.get(e.etiqueta) || 0) + 1))); return m; }, [etqMap]);
   const filtrada = useMemo(() => { if (!lista) return []; const n = normBusca(q.trim());
     const l0 = !fEtq.length ? lista : lista.filter(c => (etqMap.get(c.id) || []).some(e => fEtq.includes(e.etiqueta)));
@@ -743,7 +744,7 @@ function ProspModal({ titulo, sub, compra = [], atuais = [], lote = false, onSal
 // v117: a mesma tabela serve Rotas › Planejar (prop `rota`): a seleção vira a seleção do roteiro e entram
 //  ordenação por prioridade/distância, "ocultar atender a distância", Cuiabá + VG e os selos do roteiro.
 export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNovaEmpresa, user, onCrmChange, visits, prospDe, onProspSalvar, plocs, onIrRotas, rota, onIris }) {
-  const rfvDe = (o) => { if (!rfv) return null; const k = soDig(o.cnpj); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[o.id] || null; };
+  const rfvDe = (o) => { if (!rfv) return null; const k = cnpjLimpo(o.cnpj); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[o.id] || null; };
   const PREF = rota ? "jc:rotas-lista-prefs" : "jc:empresas-prefs";
   const p0 = sL(PREF, {});
   const arr = v => Array.isArray(v) ? v : [];
@@ -759,7 +760,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
   const [uvSrv, setUvSrv] = useState(null);
   useEffect(() => { if (!token) return; let vivo = true; crm(token, "/api/crm/ultimas-visitas").then(d => { if (vivo) setUvSrv(d.visitas || {}); }).catch(() => { if (vivo) setUvSrv({}); }); return () => { vivo = false; }; }, [token]);
   const uvLocal = useMemo(() => { const m = {}; (visits || []).forEach(v => { if (!v.checkoutTime || /JORDAN REPRESENTA/i.test(v.orgName || "")) return; const d = toLocalDate(v.checkinTime); if (!m[v.orgId] || d > m[v.orgId].d) m[v.orgId] = { d, u: v.userName || "" }; }); return m; }, [visits]);
-  const uvDe = o => { const k = soDig(o.cnpj); const a = k ? uvSrv?.[k.padStart(14, "0")] : null; const b = uvLocal[o.id]; if (a && b) return b.d > a.d ? { ...a, d: b.d, u: b.u || a.u } : a; return a || b || null; };
+  const uvDe = o => { const k = cnpjLimpo(o.cnpj); const a = k ? uvSrv?.[k.padStart(14, "0")] : null; const b = uvLocal[o.id]; if (a && b) return b.d > a.d ? { ...a, d: b.d, u: b.u || a.u } : a; return a || b || null; };
   const ucDe = o => rfvDe(o)?.ultima || null;
   // v105: colunas visíveis e largura do nome
   const CPREF = rota ? "jc:rotas-lista-cols" : "jc:empresas-cols"; const c0 = sL(CPREF, {});
@@ -807,7 +808,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       const { gerarPlanilhaProsp } = await import("../planilhaProsp.js");
       // v109: SEMPRE a carteira inteira (inclusive Excluídos), sem depender dos filtros da tela
       const vis = new Set(); const todos = [...(allOrgs || []), ...(excl || [])].filter(o => { if (vis.has(o.id)) return false; vis.add(o.id); return true; }).sort((a, b) => (a.nickname || a.name || "").localeCompare(b.nickname || b.name || ""));
-      const cl = todos.filter(o => soDig(o.cnpj)).map(o => ({ cnpj: soDig(o.cnpj).padStart(14, "0"), nome: o.nickname || o.name || "", razao: o.legalName || "", cidade: o.addr?.city_name || o.addr?.city || "", uf: o.addr?.state || "", resp: o.owner || "", cat: o.cat || "", compra: compraDe(o), prosp: prospDe ? prospDe(o).map(x => x.industria) : [] }));
+      const cl = todos.filter(o => cnpjLimpo(o.cnpj)).map(o => ({ cnpj: cnpjLimpo(o.cnpj).padStart(14, "0"), nome: o.nickname || o.name || "", razao: o.legalName || "", cidade: o.addr?.city_name || o.addr?.city || "", uf: o.addr?.state || "", resp: o.owner || "", cat: o.cat || "", compra: compraDe(o), prosp: prospDe ? prospDe(o).map(x => x.industria) : [] }));
       const blob = gerarPlanilhaProsp(cl, marcasCadastro(), chaveMarca, modo);
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `prospeccao-${modo === "celula" ? "1-celula-" : ""}${todayLocal()}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
       setPMsg(`✓ Planilha com ${cl.length} empresa(s) baixada (carteira inteira, inclusive excluídos). Marque X nas marcas e carregue em "Carregar prospecção".`);
@@ -827,10 +828,10 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       const iCel = colM.length ? -1 : cab.findIndex(h => /PROSPEC/.test(chaveMarca(h)));
       if (!colM.length && iCel < 0) throw new Error("nenhuma coluna de marca reconhecida (ex.: TRAMONTINA, PADO… ou \"Marcas em prospecção\").");
       const kCols = new Set((iCel >= 0 ? MARCAS : colM.map(([m]) => m)).map(chaveMarca)); const naoRec = new Set();
-      const porCnpj = new Map([...(allOrgs || []), ...(excl || [])].filter(o => soDig(o.cnpj)).map(o => [soDig(o.cnpj).padStart(14, "0"), o]));
+      const porCnpj = new Map([...(allOrgs || []), ...(excl || [])].filter(o => cnpjLimpo(o.cnpj)).map(o => [cnpjLimpo(o.cnpj).padStart(14, "0"), o]));
       const itens = [], nao = [], vistos = new Set(); let ignor = 0, marc = 0;
       for (const l of d.linhas) {
-        const cn = soDig(l[iC]); if (!cn) continue; const o = porCnpj.get(cn.padStart(14, "0"));
+        const cn = cnpjLimpo(l[iC]); if (!cn) continue; const o = porCnpj.get(cn.padStart(14, "0"));
         if (!o) { nao.push(cn); continue; } if (vistos.has(o.id)) continue; vistos.add(o.id);
         const kC = new Set(compraDe(o).map(chaveMarca)); const at = (prospDe ? prospDe(o) : []).map(x => x.industria); const kA = new Set(at.map(chaveMarca));
         let quer; if (iCel >= 0) { const r = marcasDaCelula(l[iCel], MARCAS, chaveMarca); quer = r.ok; r.nao.forEach(t => naoRec.add(t)); } else quer = colM.filter(([, i]) => marcado(l[i])).map(([m]) => m);
@@ -881,7 +882,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       let t = paraMinR(saida), ok = 0; const N = r.ordem.length;
       for (const [i, pt] of r.ordem.entries()) {
         t += r.legs[i]?.min || 0; const hh = hhmmR(t); t += mv; const o = orgPorId.get(pt.id);
-        await crm(token, "/api/crm/atividades", { method: "POST", body: JSON.stringify({ org_id: pt.id, cnpj: soDig(o?.cnpj) || null, org_nome: o ? (o.nickname || o.name) : "", tipo: "VISITA", texto: `Roteiro planejado — parada ${i + 1} de ${N}`, origem: "tarefa", due_em: `${dia}T${hh}:00-04:00`, agendor_id: null, user_id: Number(U.id) || null, user_nome: U.n }) });
+        await crm(token, "/api/crm/atividades", { method: "POST", body: JSON.stringify({ org_id: pt.id, cnpj: cnpjLimpo(o?.cnpj) || null, org_nome: o ? (o.nickname || o.name) : "", tipo: "VISITA", texto: `Roteiro planejado — parada ${i + 1} de ${N}`, origem: "tarefa", due_em: `${dia}T${hh}:00-04:00`, agendor_id: null, user_id: Number(U.id) || null, user_nome: U.n }) });
         ok++;
       }
       const km = r.legs.reduce((a, l) => a + l.km, 0);
@@ -893,7 +894,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
   // v85: quem tem pessoa de contato (carrega só quando o filtro de contato é usado)
   const [cttSet, setCttSet] = useState(null);
   useEffect(() => { if (!fCtt.length || cttSet || !token) return; let vivo = true;
-    crm(token, "/api/crm/contatos-todos?limit=5000").then(d => { if (!vivo) return; const ids = new Set(), cn = new Set(); (d.contatos || []).forEach(c => { if (c.org_id) ids.add(Number(c.org_id)); const k = soDig(c.cnpj); if (k) cn.add(k); }); setCttSet({ ids, cn }); }).catch(() => setCttSet({ ids: new Set(), cn: new Set() }));
+    crm(token, "/api/crm/contatos-todos?limit=5000").then(d => { if (!vivo) return; const ids = new Set(), cn = new Set(); (d.contatos || []).forEach(c => { if (c.org_id) ids.add(Number(c.org_id)); const k = cnpjLimpo(c.cnpj); if (k) cn.add(k); }); setCttSet({ ids, cn }); }).catch(() => setCttSet({ ids: new Set(), cn: new Set() }));
     return () => { vivo = false; }; }, [fCtt, cttSet, token]);
   const [ordem, setOrdem] = useState(1); // 1 = A→Z, -1 = Z→A
   const [ordKey, setOrdKey] = useState(() => rota ? (p0.ordKey || "prio") : "nome"); // v103: nome | uv | uc · v117 (Rotas): prio | perto
@@ -912,7 +913,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
   const lista = useMemo(() => {
     let l = (q.trim() || fCat.includes("Excluido")) ? [ ...(allOrgs || []), ...(excl || []) ] : (allOrgs || []);
     if (q.trim()) { const n = normBusca(q).replace(/[.\-\/]/g, "");
-      const casa = o => normBusca([o.name, o.nickname, o.legalName, soDig(o.cnpj), o.addr?.district, o.addr?.city_name, o.email, o.phone].filter(Boolean).join(" ")).replace(/[.\-\/]/g, "").includes(n);
+      const casa = o => normBusca([o.name, o.nickname, o.legalName, cnpjLimpo(o.cnpj), o.addr?.district, o.addr?.city_name, o.email, o.phone].filter(Boolean).join(" ")).replace(/[.\-\/]/g, "").includes(n);
       l = l.filter(casa); }
     if (fCat.length) l = l.filter(o => fCat.includes(o.cat));
     if (fResp.length) l = l.filter(o => fResp.includes(o.owner));
@@ -920,7 +921,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
     if (fSeg.length) l = l.filter(o => fSeg.includes(segDe(o)));
     if (fCid.length) l = l.filter(o => fCid.includes(o.addr?.city_name || o.addr?.city));
     if (fGrp.length) l = l.filter(o => fGrp.includes(((o.grupo || "").replace("Grupo: ", "")).trim()));
-    if (fCtt.length && cttSet) { const tem = o => cttSet.ids.has(Number(o.id)) || (soDig(o.cnpj) && cttSet.cn.has(soDig(o.cnpj)));
+    if (fCtt.length && cttSet) { const tem = o => cttSet.ids.has(Number(o.id)) || (cnpjLimpo(o.cnpj) && cttSet.cn.has(cnpjLimpo(o.cnpj)));
       l = l.filter(o => (fCtt.includes("Com pessoa de contato") && tem(o)) || (fCtt.includes("Sem pessoa de contato") && !tem(o))); }
     if (fRfv.length || fSr.length) l = l.filter(o => { const r = rfvDe(o); if (!r) return false;
       if (fRfv.length && !fRfv.includes(r.rfv)) return false; if (fSr.length && !fSr.includes(r.status)) return false; return true; });
@@ -975,17 +976,17 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
     const porId = new Map(ctts.map(c => [c.id, c]));
     const prio = (c) => { const g = (c.cargo || "").toLowerCase(); if (/comprad/.test(g)) return 0; if (/propriet|dono|s[oó]ci/.test(g)) return 1; return 2; };
     const deOrg = (o) => {
-      const k = soDig(o.cnpj);
-      const proprios = ctts.filter(c => (c.org_id && c.org_id === o.id) || (k && soDig(c.cnpj) === k));
+      const k = cnpjLimpo(o.cnpj);
+      const proprios = ctts.filter(c => (c.org_id && c.org_id === o.id) || (k && cnpjLimpo(c.cnpj) === k));
       const ids = new Set(proprios.map(c => c.id));
-      const ligados = vincs.filter(v => ((v.org_id && Number(v.org_id) === Number(o.id)) || (k && soDig(v.cnpj) === k)) && !ids.has(v.contato_id))
+      const ligados = vincs.filter(v => ((v.org_id && Number(v.org_id) === Number(o.id)) || (k && cnpjLimpo(v.cnpj) === k)) && !ids.has(v.contato_id))
         .map(v => porId.get(v.contato_id)).filter(Boolean);
       return [...proprios, ...ligados].sort((a, b) => prio(a) - prio(b));
     };
     const fmtP = (c) => c ? (c.nome + (c.cargo ? " (" + c.cargo + ")" : "")) : "";
     const rows = [COLS_EMP.slice()];
     lista.forEach(o => { const ps = deOrg(o); const p1 = ps[0];
-      rows.push([txtCel(soDig(o.cnpj)), o.nickname || o.name, o.legalName || "", (o.grupo || "").replace("Grupo: ", ""), o.addr?.state || "", o.addr?.city_name || o.addr?.city || "", o.addr?.district || "", o.addr?.street || "", txtCel(soDig(o.addr?.zip)),
+      rows.push([txtCel(cnpjLimpo(o.cnpj)), o.nickname || o.name, o.legalName || "", (o.grupo || "").replace("Grupo: ", ""), o.addr?.state || "", o.addr?.city_name || o.addr?.city || "", o.addr?.district || "", o.addr?.street || "", txtCel(soDig(o.addr?.zip)),
         o.cat || "", o.canal || "Presencial", o.owner || "",
         p1 ? p1.nome : "", p1 ? (p1.cargo || "") : "", txtCel(p1 ? (p1.telefone || p1.whatsapp || o.phone || "") : (o.phone || "")), p1 ? (p1.email || o.email || "") : (o.email || ""),
         fmtP(ps[1]), txtCel(ps[1] ? (ps[1].telefone || ps[1].whatsapp || "") : ""),
@@ -998,7 +999,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
   const baixarModelo = () => {
     const rows = [COLS_IMP.slice()];
     [...(allOrgs || [])].sort((a, b) => (a.nickname || a.name || "").localeCompare(b.nickname || b.name || "")).forEach(o =>
-      rows.push([txtCel(soDig(o.cnpj)), o.nickname || o.name || "", o.legalName || "", (o.grupo || "").replace("Grupo: ", ""), o.addr?.state || "", o.addr?.city_name || o.addr?.city || "", o.addr?.district || "", o.addr?.street || "", txtCel(soDig(o.addr?.zip)), o.cat || "", o.canal || "Presencial", o.owner || "", txtCel(o.phone || ""), o.email || ""]));
+      rows.push([txtCel(cnpjLimpo(o.cnpj)), o.nickname || o.name || "", o.legalName || "", (o.grupo || "").replace("Grupo: ", ""), o.addr?.state || "", o.addr?.city_name || o.addr?.city || "", o.addr?.district || "", o.addr?.street || "", txtCel(soDig(o.addr?.zip)), o.cat || "", o.canal || "Presencial", o.owner || "", txtCel(o.phone || ""), o.email || ""]));
     csv(rows, `Jordan_Modelo_Empresas_${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
@@ -1015,17 +1016,17 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       iCat = ix("categoria"), iCanal = ix("canal"), iResp = ix("responsavel"), iTel = ix("telefone"), iMail = ix("mail");
     const val = (cols, i) => (i >= 0 ? String(cols[i] ?? "").replace(/^="?|"?$/g, "").trim() : "");
     const body = linhas.slice(1).map(c => ({
-      cnpj: soDig(val(c, iCnpj).replace(/^=/, "")), fantasia: val(c, iFant), razao: val(c, iRaz), grupo: val(c, iGrp),
+      cnpj: cnpjLimpo(val(c, iCnpj).replace(/^=/, "")), fantasia: val(c, iFant), razao: val(c, iRaz), grupo: val(c, iGrp),
       uf: val(c, iUf), cidade: val(c, iCid), bairro: val(c, iBai), endereco: val(c, iEnd), cep: soDig(val(c, iCep)),
       categoria: val(c, iCat), canal: val(c, iCanal), responsavel: val(c, iResp), telefone: val(c, iTel), email: val(c, iMail),
-    })).filter(r => r.cnpj.length === 14);
-    if (!body.length) { alert("Nenhuma linha com CNPJ válido (14 dígitos) na 1ª coluna."); return; }
+    })).filter(r => cnpjFormatoOk(r.cnpj));
+    if (!body.length) { alert("Nenhuma linha com CNPJ válido (14 posições, números ou letras) na 1ª coluna."); return; }
     if (!confirm(`Processar ${body.length} empresa(s)?\nCNPJ existente = atualizar · CNPJ novo = cadastrar.`)) return;
     setImpLog([]); let ok = 0, novos = 0, falhas = 0; const log = [];
     for (let i = 0; i < body.length; i++) {
       const r = body[i];
       setImpMsg(`Processando ${i + 1} de ${body.length}...`);
-      const org = (allOrgs || []).find(o => soDig(o.cnpj) === r.cnpj) || (excl || []).find(o => soDig(o.cnpj) === r.cnpj);
+      const org = (allOrgs || []).find(o => cnpjLimpo(o.cnpj) === r.cnpj) || (excl || []).find(o => cnpjLimpo(o.cnpj) === r.cnpj);
       const corpo = { cnpj: r.cnpj, fantasia: r.fantasia || null, razao: r.razao || null, cidade: r.cidade || null, uf: r.uf || null,
         grupo: r.grupo || null, categoria_nome: r.categoria || null, vendedor: r.responsavel || null,
         endereco: r.endereco || null, bairro: r.bairro || null, cep: r.cep || null, telefone: r.telefone || null, email: r.email || null, canal: r.canal || null };
@@ -1073,7 +1074,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
           {/* v133: "Íris" — abre a Íris com o cliente MARCADO na lista (só lê a seleção; um cliente por vez) */}
           {!rota && onIris && (() => {
             const ids = [...selE]; const o1 = ids.length === 1 ? (allOrgs || []).find(x => x.id === ids[0]) : null;
-            const temCnpj = o1 && String(o1.cnpj || "").replace(/\D/g, "");
+            const temCnpj = o1 && cnpjLimpo(o1.cnpj || "");
             const dica = !ids.length ? "Marque um cliente para abrir na Íris" : ids.length > 1 ? "Marque só um cliente" : !temCnpj ? "Este cliente não tem CNPJ" : "Abrir a Íris já com este cliente";
             const ok = !!temCnpj; const soIcone = typeof window !== "undefined" && window.innerWidth < 640;
             return <button onClick={() => { if (ok) onIris(o1); }} disabled={!ok} aria-disabled={!ok} title={dica} aria-label="Íris" style={{ flexShrink: 0, height: 36, padding: soIcone ? "0 10px" : "0 14px", borderRadius: "var(--r-ctl)", display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, border: `1px solid ${ok ? S.pri : S.inpBdr}`, background: ok ? S.pri : "transparent", color: ok ? "#fff" : S.td, opacity: ok ? 1 : 0.6, cursor: ok ? "pointer" : "default", whiteSpace: "nowrap" }}><Sparkles size={15} strokeWidth={2} />{!soIcone && "Íris"}</button>;
@@ -1225,7 +1226,7 @@ export function EmpresasView({ token, allOrgs, excl, rfv, onOpen, onEdit, onNova
       </div>
     </div>}
     <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-      <button onClick={() => setPlEscolha(v => !v)} aria-expanded={plEscolha} title="Excel com TODA a carteira (inclusive excluídos), uma coluna por marca: marque X nas prospectadas" style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.gold + "1c", border: `1px solid ${S.gold}66`, color: S.gold, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>Planilha de prospecção ({new Set([...(allOrgs || []), ...(excl || [])].filter(o => soDig(o.cnpj)).map(o => o.id)).size})</button>
+      <button onClick={() => setPlEscolha(v => !v)} aria-expanded={plEscolha} title="Excel com TODA a carteira (inclusive excluídos), uma coluna por marca: marque X nas prospectadas" style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.gold + "1c", border: `1px solid ${S.gold}66`, color: S.gold, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>Planilha de prospecção ({new Set([...(allOrgs || []), ...(excl || [])].filter(o => cnpjLimpo(o.cnpj)).map(o => o.id)).size})</button>
       <button onClick={() => upRef.current && upRef.current.click()} disabled={pUpLo} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.gold + "1c", border: `1px solid ${S.gold}66`, color: S.gold, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>{pUpLo ? "Lendo…" : "Carregar prospecção (Excel/CSV)"}</button>
       <input ref={upRef} type="file" accept=".xlsx,.csv,.txt" style={{ display: "none" }} onChange={e => lerProsp(e.target.files?.[0])} />
       <button onClick={exportar} disabled={!!impMsg} style={{ flex: 1, minWidth: 200, padding: 12, fontSize: 13, background: S.pri + "22", border: `1px solid ${S.pri}55`, color: S.pl, fontWeight: 600, borderRadius: "var(--r-ctl)", cursor: "pointer" }}>Exportar {lista.length} empresas (Excel)</button>
@@ -1279,7 +1280,7 @@ export function CrmTab({ visible, secao = "inicio", bump, focus, onCrmChange, to
   useEffect(() => { setFVc(50); }, [feedF]);
 
   const achados = useMemo(() => { const t = normBusca(q.trim()); if (t.length < 2) return [];
-    const casa = o => normBusca(o.nickname || o.name || "").includes(t) || (soDig(t) && soDig(o.cnpj).includes(soDig(t))) || normBusca(o.addr?.city_name || "").includes(t);
+    const casa = o => normBusca(o.nickname || o.name || "").includes(t) || (soDig(t) && cnpjLimpo(o.cnpj).includes(soDig(t))) || normBusca(o.addr?.city_name || "").includes(t);
     return [ ...(allOrgs || []).filter(casa), ...(excl || []).filter(casa) ].slice(0, 12);
   }, [q, allOrgs, excl]);
 
@@ -1288,8 +1289,8 @@ export function CrmTab({ visible, secao = "inicio", bump, focus, onCrmChange, to
     // (2) atividade apontando para cliente EXCLUÍDO (não entra em allOrgs);
     // (3) diferença de tipo número/texto no org_id.
     const nid = a.org_id != null ? Number(a.org_id) : null;
-    const cn = soDig(a.cnpj || "");
-    const acha = (arr) => (arr || []).find(x => (nid != null && Number(x.id) === nid) || (cn && soDig(x.cnpj) === cn));
+    const cn = cnpjLimpo(a.cnpj || "");
+    const acha = (arr) => (arr || []).find(x => (nid != null && Number(x.id) === nid) || (cn && cnpjLimpo(x.cnpj) === cn));
     let o = acha(allOrgs) || acha(excl);
     if (!o) { // fallback: busca direto no D1 (independe da sincronização local)
       try {
@@ -1297,7 +1298,7 @@ export function CrmTab({ visible, secao = "inicio", bump, focus, onCrmChange, to
         if (q) {
           const r = await crm(token, `/api/crm/clientes?q=${encodeURIComponent(q)}&limit=6`);
           const arr = r.clientes || [];
-          o = arr.find(x => nid != null && Number(x.id) === nid) || arr.find(x => cn && soDig(x.cnpj) === cn) || (arr.length === 1 ? arr[0] : null);
+          o = arr.find(x => nid != null && Number(x.id) === nid) || arr.find(x => cn && cnpjLimpo(x.cnpj) === cn) || (arr.length === 1 ? arr[0] : null);
         }
       } catch {}
     }

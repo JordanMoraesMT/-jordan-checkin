@@ -1,4 +1,5 @@
 import { definirJornadaIdeal } from "./jornadaIdeal.js";
+import { cnpjLimpo, cnpjFormatoOk, cnpjValido } from "./cnpj.js";
 // TeamCheck — biblioteca: constantes e utilitários
 const API="https://agendor-proxy.administrativo-fc3.workers.dev";
 const OSRM="https://router.project-osrm.org/route/v1/driving";
@@ -116,7 +117,7 @@ const PEND_PREFIXO="📌 Próxima visita: ";
 const fD1=s=>{if(!s)return"";const t=String(s);return fD(/[zZ]$|[+-]\d\d:\d\d$/.test(t)?t:t.replace(" ","T")+(t.length>10?"Z":"T12:00:00Z"));};
 async function pendenciasDe(token,orgId,cnpj){
   const get=async q=>{try{const r=await fetch(`${DASH}/api/crm/atividades?${q}&limit=1000`,{headers:{"X-Session":token},cache:"no-store"});const d=await r.json();return (d&&d.atividades)||[];}catch{return[];}};
-  const l=orgId?await get(`org_id=${orgId}`):[];const c=String(cnpj||"").replace(/\D/g,"");
+  const l=orgId?await get(`org_id=${orgId}`):[];const c=cnpjLimpo(cnpj||"");
   if(c){const ids=new Set(l.map(a=>a.id));(await get(`cnpj=${c}`)).forEach(a=>{if(!ids.has(a.id))l.push(a);});}
   return l.filter(a=>a.origem==="tarefa"&&!a.concluida&&!a.excluido).map(a=>{const t=String(a.texto||"");const prox=t.startsWith(PEND_PREFIXO);return{...a,proxima:prox,txt:prox?t.slice(PEND_PREFIXO.length):t};})
     .sort((a,b)=>(b.proxima-a.proxima)||String(a.due_em||"9").localeCompare(String(b.due_em||"9")));
@@ -285,7 +286,8 @@ function fixMojibake(s){
   return best;
 }
 function strip(o){const a=o.address||{};const desc=fixMojibake(o.description||"");return{id:o.id,name:fixMojibake(o.name||""),nickname:fixMojibake(o.nickname||""),legalName:fixMojibake(o.legalName||""),cnpj:o.cnpj||"",cat:o.category?.name||"",sector:o.sector?.name||"",products:(o.products||[]).map(p=>p.name).join(", "),owner:o.ownerUser?.name||"",ownerId:o.ownerUser?.id||null,grupo:desc.startsWith("Grupo:")?desc:"",addr:{street:fixMojibake(a.streetName||a.street||""),number:a.streetNumber||a.number||"",district:fixMojibake(a.district||a.neighborhood||""),city:fixMojibake(a.city||""),city_name:fixMojibake(a.city_name||a.city||""),state:a.state||""},people:(o.people||[]).map(p=>p.name).join(", "),email:o.contact?.email||"",phone:o.contact?.whatsapp||o.contact?.work||o.contact?.mobile||"",ranking:o.ranking||0};}
-async function fetchCNPJ(cnpj){const clean=String(cnpj||"").replace(/\D/g,"");if(clean.length!==14)throw new Error("CNPJ precisa ter 14 dígitos");try{const r=await fetch(`https://brasilapi.com.br/api/cnpj/v1/${clean}`);if(r.ok)return r.json();}catch{}
+async function fetchCNPJ(cnpj){const clean=cnpjLimpo(cnpj||"");// v141: aceita CNPJ com letras e confere o dígito antes de consultar
+  if(!cnpjFormatoOk(clean))throw new Error("CNPJ precisa ter 14 posições (números; letras só nas 12 primeiras)");if(!cnpjValido(clean))throw new Error("CNPJ inválido: o dígito verificador não confere");try{const r=await fetch(`https://brasilapi.com.br/api/cnpj/v1/${clean}`);if(r.ok)return r.json();}catch{}
   // v120: reserva pelo agendor-proxy — com a sessão e só os 14 dígitos
   const tok=sessaoAtual();const r2=await fetch(`${API}?cnpj=${clean}`,{headers:tok?{"X-Session":tok}:{}});if(r2.status===401){avisaSessaoExpirada();throw erroSessao();}if(!r2.ok)throw new Error("CNPJ nao encontrado");return r2.json();}
 // ─── Base do dia (origem/destino) ───

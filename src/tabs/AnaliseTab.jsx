@@ -7,6 +7,7 @@ import { S, parCor, USERS, API, DASH, todayLocal, csv, CC, CATS, CANAIS, sL, sS,
 import { SearchSelect, MultiSelect, DateField, Kpi, ColunasMenu, ColFiltro } from "../components";
 import { analisar, PREMISSAS_PADRAO, CONTAS, ROTULO_CONTA, tramTaxasInfo } from "../analiseVisitas.js";
 import { carregarBase, carregarPremissas, salvarPremissas, premissasPadrao } from "../analiseDados.js";
+import { cnpjChave } from "../cnpj.js";
 
 const brl = v => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const n1 = v => (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -15,7 +16,7 @@ const hm = h => { const m = Math.round((h || 0) * 60); return `${Math.floor(m / 
 const tLoja = min => { const m = Math.round(min || 0); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
 const dBR = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "—";
 const dCurta = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "";
-const k14 = x => String(x || "").replace(/\D/g, "").padStart(14, "0");
+const k14 = x => cnpjChave(x); // v141: aceita CNPJ com letras
 const mesMenos = (ym, n) => { const [y, m] = ym.split("-").map(Number); const t = y * 12 + (m - 1) - n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };
 const SIT = [parCor("Em dia", "ok"), parCor("Visita atrasada", "gold"), parCor("Sem visita", "dng")];
 const VER = [parCor("Rentável visitar", "ok"), parCor("Aguardar", "gold"), ["Atender a distância", "#E28A5B"], ["Prospecção", "var(--t3)"]];

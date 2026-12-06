@@ -13,6 +13,7 @@ import { MultiSelect, Kpi, DateField } from "../components";
 import { analisar, chaveArea, rotuloArea } from "../analiseVisitas.js";
 import { carregarBase, carregarPremissas } from "../analiseDados.js";
 import { EmpresasView } from "./CrmTab";
+import { cnpjLimpo } from "../cnpj.js";
 const VER_COR = { "Rentável visitar": "#2A9D8F", "Aguardar": "#C8964E", "Atender a distância": "#E28A5B", "Prospecção": "#8C9CAE" };
 
 const TRIP = OSRM.replace("/route/", "/trip/");
@@ -289,7 +290,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
   useEffect(() => { sS(PREF, { outro, owner, cid, bai, cat, fRfv, fSr, canal, uf, seg, grp, fInd, fSit, dias, ordem, sel: [...sel], partidaTipo, voltar, saida, minVisita, dia, plano, ocultaDist }); },
     [outro, owner, cid, bai, cat, fRfv, fSr, canal, uf, seg, grp, fInd, fSit, dias, ordem, sel, partidaTipo, voltar, saida, minVisita, dia, plano, ocultaDist]); // eslint-disable-line
 
-  const rfvDe = useCallback(o => { if (!rfv) return null; const k = (o.cnpj || "").replace(/\D/g, ""); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[o.id] || null; }, [rfv]);
+  const rfvDe = useCallback(o => { if (!rfv) return null; const k = cnpjLimpo(o.cnpj || ""); if (k && rfv.byCnpj[k.padStart(14, "0")]) return rfv.byCnpj[k.padStart(14, "0")]; return rfv.byOrg[o.id] || null; }, [rfv]);
   // Última visita da EQUIPE (qualquer usuário) — a mesma que aparece no cartão do PDV
   const [ultVisita, ultQuem] = useMemo(() => { const m = {}, q = {}; (visits || []).forEach(v => { if (v.checkoutTime && (!m[v.orgId] || v.checkinTime > m[v.orgId])) { m[v.orgId] = v.checkinTime; q[v.orgId] = v.userName || ""; } }); return [m, q]; }, [visits]);
 
@@ -365,7 +366,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
     if (uf.length) l = l.filter(o => uf.includes(o.addr?.state));
     if (seg.length) l = l.filter(o => seg.includes(o.sector));
     if (grp.length) l = l.filter(o => grp.includes(grupoDe(o)));
-    if (busca.trim()) { const dg = busca.replace(/\D/g, ""); l = l.filter(o => contemBusca([o.nickname, o.name, o.legalName, cidadeDe(o), o.addr?.district, grupoDe(o)].join(" "), busca) || (dg.length >= 4 && String(o.cnpj || "").replace(/\D/g, "").includes(dg))); }
+    if (busca.trim()) { const dg = busca.replace(/\D/g, ""); l = l.filter(o => contemBusca([o.nickname, o.name, o.legalName, cidadeDe(o), o.addr?.district, grupoDe(o)].join(" "), busca) || (dg.length >= 4 && cnpjLimpo(o.cnpj || "").includes(dg))); }
     const mk = (fInd.length || fSit.length) ? new Set((fInd.length ? fInd : marcas).map(chaveMarca)) : null;
     const querC = !fSit.length || fSit.includes("Compra"), querP = !fSit.length || fSit.includes("Prospecção");
     const out = l.map(itemDe).filter(x => {
@@ -567,7 +568,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
     const out = [];
     for (const o of orgs) {
       if (noRot.has(o.id) || o.cat === "Excluido") continue;
-      if (q) { if (!(contemBusca([o.nickname, o.name, o.legalName, cidadeDe(o), o.addr?.district, grupoDe(o)].join(" "), q) || (dg.length >= 4 && String(o.cnpj || "").replace(/\D/g, "").includes(dg)))) continue; }
+      if (q) { if (!(contemBusca([o.nickname, o.name, o.legalName, cidadeDe(o), o.addr?.district, grupoDe(o)].join(" "), q) || (dg.length >= 4 && cnpjLimpo(o.cnpj || "").includes(dg)))) continue; }
       else {
         if (sgMinha && nrm(o.owner) !== eu) continue;
         if (sgCid && !areas.has(chaveArea(cidadeDe(o)))) continue;
@@ -607,7 +608,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
     for (const [i, p] of paradas.entries()) {
       try {
         const r = await fetch(`${DASH}/api/crm/atividades`, { method: "POST", headers: { "X-Session": token, "Content-Type": "application/json" },
-          body: JSON.stringify({ org_id: p.id, cnpj: (p.o.cnpj || "").replace(/\D/g, "") || null, org_nome: p.nome, tipo: "VISITA", texto: `Roteiro planejado — parada ${roteiro.paradas.indexOf(p) + 1} de ${roteiro.paradas.length}`, origem: "tarefa", due_em: `${dia}T${hhmm(p.chega)}:00-04:00`, agendor_id: null, user_id: Number(user?.id) || null, user_nome: user?.name || null }) });
+          body: JSON.stringify({ org_id: p.id, cnpj: cnpjLimpo(p.o.cnpj || "") || null, org_nome: p.nome, tipo: "VISITA", texto: `Roteiro planejado — parada ${roteiro.paradas.indexOf(p) + 1} de ${roteiro.paradas.length}`, origem: "tarefa", due_em: `${dia}T${hhmm(p.chega)}:00-04:00`, agendor_id: null, user_id: Number(user?.id) || null, user_nome: user?.name || null }) });
         if (r.ok) ok++;
       } catch {}
     }
@@ -666,7 +667,7 @@ function PlanejarRota({ onIris, orgs, plocs, visits, rfv, user, token, onOpenFic
           </div>
           <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`} target="_blank" rel="noopener" title="Abrir no Google Maps" style={{ padding: "7px 9px", borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, fontSize: 11.5, fontWeight: 700, textDecoration: "none" }}>Maps</a>
           <a href={`https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`} target="_blank" rel="noopener" title="Abrir no Waze" style={{ padding: "7px 9px", borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, color: S.pl, fontSize: 11.5, fontWeight: 700, textDecoration: "none" }}>Waze</a>
-          {onIris && String(p.o?.cnpj || "").replace(/\D/g, "") && <button onClick={() => onIris(p.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ padding: 6, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", display: "flex" }}><Sparkles size={15} color={S.pl} /></button>}
+          {onIris && cnpjLimpo(p.o?.cnpj || "") && <button onClick={() => onIris(p.o)} title="Abrir a Íris já com este cliente" aria-label="Íris" style={{ padding: 6, borderRadius: "var(--r-ctl)", border: `1px solid ${S.inpBdr}`, background: S.inp, cursor: "pointer", display: "flex" }}><Sparkles size={15} color={S.pl} /></button>}
           <button onClick={() => tirar(p.id)} disabled={lo} title="Tirar do roteiro" style={{ padding: 6, borderRadius: "var(--r-ctl)", border: `1px solid ${S.dng}44`, background: "transparent", cursor: "pointer", display: "flex" }}><X size={15} color={S.dng} /></button>
         </div>))}
         {roteiro.volta && <div style={{ fontSize: 12, color: S.pl, fontWeight: 600, padding: "10px 0 2px" }}>Volta · +{fmtKm(roteiro.volta.km)} km · {fmtMin(roteiro.volta.min)} · chega {hhmm(roteiro.fim)}</div>}

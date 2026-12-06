@@ -20,10 +20,12 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const dig = (s) => String(s || "").replace(/\D/g, "");
+  // v141 — CNPJ com letras: maiúsculas e só 0-9/A-Z; o que não forma CNPJ de 14 posições cai na regra antiga (só números)
+  const cnpjLimpo = (x) => { const t = String(x || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); return (/[A-Z]/.test(t) && !/^[0-9A-Z]{12}[0-9]{2}$/.test(t)) ? t.replace(/\D/g, "") : t; };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  const fichaUrl = (cnpj) => dig(cnpj) ? `${TC}/?cliente=${dig(cnpj)}` : TC;
+  const fichaUrl = (cnpj) => cnpjLimpo(cnpj) ? `${TC}/?cliente=${cnpjLimpo(cnpj)}` : TC;
 
   // ── mensageria resiliente com o service worker ──
   function sendOnce(msg) {
@@ -195,7 +197,7 @@
     }
     let atvs = [];
     try {
-      const da = await crm(`/api/crm/atividades?${pessoa.org_id ? "org_id=" + pessoa.org_id : "cnpj=" + dig(pessoa.cnpj || "")}&limit=6`);
+      const da = await crm(`/api/crm/atividades?${pessoa.org_id ? "org_id=" + pessoa.org_id : "cnpj=" + cnpjLimpo(pessoa.cnpj || "")}&limit=6`);
       atvs = da.atividades || [];
     } catch (e) { if (e.status === 401) { if (await trata401()) return atualiza(true); return; } }
     // + empresas VINCULADAS (crm_contato_vinculo) — rota nova do worker; falha silenciosa se o Dashboard for antigo
@@ -213,16 +215,16 @@
     // opções de empresa para NOTA e TAREFA (quando o contato atende mais de uma)
     const empOpts = lista.map((c, i) => ({
       org_id: c.org_id || (dets[i] && dets[i].id) || null,
-      cnpj: dig(c.cnpj || (dets[i] && dets[i].cnpj) || ""),
+      cnpj: cnpjLimpo(c.cnpj || (dets[i] && dets[i].cnpj) || ""),
       nome: c.empresa || (dets[i] && dets[i].name) || c.org_nome || "(sem nome)"
     }));
-    const cnpjPrincipal = dig(pessoa.cnpj || (dets[0] && dets[0].cnpj) || "");
+    const cnpjPrincipal = cnpjLimpo(pessoa.cnpj || (dets[0] && dets[0].cnpj) || "");
     const empHtml = lista.map((c, i) => {
       const o = dets[i] || {};
       const nome = c.empresa || o.name || c.org_nome || "(sem nome)";
       const cat = o.cat || "", cid = o.addr ? (o.addr.city_name || o.addr.city || "") : "";
       const marcas = o.products ? String(o.products).split(",").map(x => x.trim()).filter(Boolean) : [];
-      const cnpj = dig(c.cnpj || o.cnpj || "");
+      const cnpj = cnpjLimpo(c.cnpj || o.cnpj || "");
       return `<a class="tcx-emp${cnpj ? " tcx-emp-link" : ""}" ${cnpj ? `href="${fichaUrl(cnpj)}" target="_blank" title="Abrir a ficha de ${esc(nome)}"` : ""}>
         <p class="tcx-emp-nome">${esc(nome)} ${c.vinculado ? '<span class="tcx-vinc-tag">vínculo</span>' : ""} ${cnpj ? "›" : ""}</p>
         <p class="tcx-emp-sub">${cat ? `<span class="tcx-pill">${esc(cat)}</span>` : ""}${cid ? " " + esc(cid) : ""}</p>
@@ -260,7 +262,7 @@
         <a class="tcx-btn tcx-link" href="${fichaUrl(cnpjPrincipal)}" target="_blank">Abrir ficha completa ${cnpjPrincipal ? "de " + esc(pessoa.empresa || "") : "no TeamCheck"} ›</a>
       </div>`;
     ligaVoltar();
-    const empSel = () => { const sel = $("#tcx-nota-emp", corpo); const o = empOpts[Number(sel ? sel.value : 0)] || empOpts[0]; return o || { org_id: pessoa.org_id || null, cnpj: dig(pessoa.cnpj || ""), nome: pessoa.empresa || pessoa.nome }; };
+    const empSel = () => { const sel = $("#tcx-nota-emp", corpo); const o = empOpts[Number(sel ? sel.value : 0)] || empOpts[0]; return o || { org_id: pessoa.org_id || null, cnpj: cnpjLimpo(pessoa.cnpj || ""), nome: pessoa.empresa || pessoa.nome }; };
     $("#tcx-salvar", corpo).onclick = async () => {
       const t = $("#tcx-nota", corpo).value.trim(); if (!t) return;
       const emp = empSel();
@@ -429,7 +431,7 @@
           if (!nome) return alert("Informe o nome da pessoa.");
           res.innerHTML = `<div class="tcx-msg">Cadastrando…</div>`;
           try {
-            await crm("/api/crm/contatos", { method: "POST", body: JSON.stringify({ org_id: o.id || null, cnpj: dig(o.cnpj || "") || null, nome, telefone: telv || null, whatsapp: telv || null }) });
+            await crm("/api/crm/contatos", { method: "POST", body: JSON.stringify({ org_id: o.id || null, cnpj: cnpjLimpo(o.cnpj || "") || null, nome, telefone: telv || null, whatsapp: telv || null }) });
             contatos = null;
             telv ? mostraFichaTel(telv) : telaBusca(nome);
           } catch (e) { if (e.status === 401) { await trata401(); } else res.innerHTML = `<div class="tcx-msg">Erro: ${esc(e.message)}</div>`; }
@@ -444,7 +446,7 @@
     const hoje = new Date(); const amanha = new Date(hoje.getTime() + 86400000);
     const dIso = (d) => d.toISOString().slice(0, 10);
     const TIPOS = ["VISITA", "LIGACAO", "EMAIL", "REUNIAO", "WHATSAPP", "PROPOSTA", "NOTA"];
-    const opts = (empOpts && empOpts.length) ? empOpts : [{ org_id: pessoa.org_id || null, cnpj: dig(pessoa.cnpj || ""), nome: pessoa.empresa || pessoa.nome || "" }];
+    const opts = (empOpts && empOpts.length) ? empOpts : [{ org_id: pessoa.org_id || null, cnpj: cnpjLimpo(pessoa.cnpj || ""), nome: pessoa.empresa || pessoa.nome || "" }];
     corpo.innerHTML = `
       <div class="tcx-ficha">
         ${btnVoltarHtml()}
@@ -508,7 +510,7 @@
           const o = arr[Number(b.dataset.i)];
           res.innerHTML = `<div class="tcx-msg">Vinculando…</div>`;
           try {
-            await crm("/api/crm/contato-vincular", { method: "POST", body: JSON.stringify({ contato_id: pessoa.id, org_id: o.id || null, cnpj: dig(o.cnpj || "") || null }) });
+            await crm("/api/crm/contato-vincular", { method: "POST", body: JSON.stringify({ contato_id: pessoa.id, org_id: o.id || null, cnpj: cnpjLimpo(o.cnpj || "") || null }) });
             aoVoltar();
           } catch (e) { if (e.status === 401) { await trata401(); } else res.innerHTML = `<div class="tcx-msg">Erro: ${esc(e.message)}</div>`; }
         });
