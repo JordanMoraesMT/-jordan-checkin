@@ -257,7 +257,10 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
     .sort((x, y) => y.t.localeCompare(x.t)), [atvs, lotes]);
   const blocoLote = (l, naAbaFotos) => { const fotos = l.itens.filter(a => a.tipo === "foto"), outros = l.itens.filter(a => a.tipo !== "foto");
     const pl = (n, s) => `${n} ${s}${n > 1 ? "s" : ""}`;
-    const tit = fotos.length && outros.length ? `${pl(fotos.length, "foto")} e ${pl(outros.length, "arquivo")}` : fotos.length ? `${pl(fotos.length, "foto")} da loja` : pl(outros.length, "arquivo");
+    // v142 — cópia do pedido gravada pela Juvina (crm_arquivo.tipo = 'pedido') ganha rótulo próprio
+    const nPed = outros.filter(a => a.tipo === "pedido").length, nArq = outros.length - nPed;
+    const partes = [fotos.length && (nPed || nArq ? pl(fotos.length, "foto") : `${pl(fotos.length, "foto")} da loja`), nPed && (nPed > 1 ? `${nPed} cópias de pedido` : "cópia do pedido"), nArq && pl(nArq, "arquivo")].filter(Boolean);
+    const tit = partes.length > 1 ? partes.slice(0, -1).join(", ") + " e " + partes[partes.length - 1] : (partes[0] || "");
     return (<Crd key={"lote" + l.id} style={{ padding: "11px 12px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         {fotos.length ? <Camera size={15} color={S.pl} style={{ flexShrink: 0 }} /> : <Paperclip size={15} color={S.pl} style={{ flexShrink: 0 }} />}
@@ -278,7 +281,7 @@ function ClienteCRM({ org, token, user, visits, plocs, onBack, onEdit, onPerson,
         {outros.map(a => <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: fotos.length ? `1px solid ${S.cl}` : "none" }}>
           <FileText size={18} color={S.pri} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: S.txt, wordBreak: "break-all" }}>{a.nome}</p>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: S.txt, wordBreak: "break-all" }}>{a.tipo === "pedido" && <span style={{ display: "inline-block", marginRight: 6, padding: "1px 7px", borderRadius: "var(--r-tag)", background: "var(--status-success-bg)", color: "var(--status-success-text)", fontSize: 11, fontWeight: 600, verticalAlign: "1px", wordBreak: "normal" }}>Pedido</span>}{a.nome}</p>
             {a.descricao && <p style={{ margin: "1px 0 0", fontSize: 11.5, color: S.ts }}>{a.descricao}</p>}
             <p style={{ margin: 0, fontSize: 11, color: S.td }}>{((a.tamanho || 0) / 1024).toFixed(0)} KB</p>
           </div>
