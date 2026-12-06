@@ -114,7 +114,9 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 /* v140 — indicadores sobem 2 px ao passar o mouse (só onde há mouse) */
 .jc-kpi{transition:transform .15s ease, box-shadow .15s ease}
 @media (hover:hover) and (pointer:fine){.jc-kpi:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover)!important}}
-@media (prefers-reduced-motion:reduce){.jc-kpi,.jc-kpi:hover,button,input,select,textarea{transition:none!important;transform:none!important}}
+button:active:not(:disabled){transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){.jc-kpi,.jc-kpi:hover,button,button:active,input,select,textarea{transition:none!important;transform:none!important}}
+@media print{*{box-shadow:none!important;transition:none!important;transform:none!important}}
 
 .jc-main{position:relative;background:var(--bg-canvas);}
 .jc-main>*{position:relative;z-index:1}

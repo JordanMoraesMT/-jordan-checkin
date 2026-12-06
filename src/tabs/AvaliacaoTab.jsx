@@ -59,7 +59,7 @@ function Barra({ nome, v }) {
   const f = faixaPorNota(v);
   return <div style={{ display: "grid", gridTemplateColumns: "minmax(110px,160px) 1fr 44px", gap: 8, alignItems: "center", margin: "4px 0" }}>
     <span style={{ fontSize: 13, color: S.t2 }}>{nome}</span>
-    <div style={{ height: 10, background: S.track, borderRadius: 2, overflow: "hidden" }}><div style={{ width: `${v == null ? 0 : Math.max(2, v)}%`, height: "100%", background: f ? solidoDe(S[f.cor]) : S.ts }} /></div>
+    <div style={{ height: 10, background: S.track, borderRadius:"var(--r-pill)", overflow: "hidden" }}><div style={{ width: `${v == null ? 0 : Math.max(2, v)}%`, height: "100%", background: f ? solidoDe(S[f.cor]) : S.ts }} /></div>
     <b style={{ fontSize: 13, textAlign: "right", color: S.txt, fontVariantNumeric: "tabular-nums" }}>{pct(v)}</b>
   </div>;
 }

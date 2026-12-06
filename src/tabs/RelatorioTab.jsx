@@ -146,7 +146,7 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
         return(<div key={dt} style={{marginBottom:10,paddingBottom:8,borderBottom:`1px solid ${S.brd}`}}>
           <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
             <span className="mono" style={{fontSize:12,fontWeight:600,color:S.t2,width:46,textAlign:"right",flexShrink:0}}>{fDS(dt+"T12:00")}</span>
-            <div style={{flex:1,height:9,background:"var(--track)",borderRadius:4,overflow:"hidden"}}><div style={{height:"100%",width:`${(dvs.length/mx)*100}%`,background:S.pri,borderRadius:"var(--r-card)",minWidth:4}}/></div>
+            <div style={{flex:1,height:9,background:"var(--track)",borderRadius:"var(--r-pill)",overflow:"hidden"}}><div style={{height:"100%",width:`${(dvs.length/mx)*100}%`,background:S.pri,borderRadius:"var(--r-card)",minWidth:4}}/></div>
             <span style={{fontSize:12.5,fontWeight:700,color:S.txt,width:18,textAlign:"right",flexShrink:0}}>{dvs.length}</span>
           </div>
           <div style={{display:"flex",gap:4,marginLeft:48}}>

@@ -71,7 +71,7 @@ input.tclg-input:-webkit-autofill,input.tclg-input:-webkit-autofill:hover,input.
 .tclg-grid,.tclg-orb1,.tclg-orb2{display:none;}
 .tclg-wrap::before{display:none}
 .tclg-logo{position:relative;z-index:2;display:block;width:220px;height:auto;margin:auto 0 20px;flex-shrink:0;}
-.tclg-card{margin:0 0 auto;width:380px;border-radius:var(--r-card);box-shadow:none;border:1px solid #C5DAE7;animation:none;}
+.tclg-card{margin:0 0 auto;width:380px;border-radius:var(--r-card);box-shadow:0 1px 2px rgba(2,40,58,.10),0 18px 40px -18px rgba(2,40,58,.45);border:1px solid #C5DAE7;animation:none;}
 .tclg-head{padding:22px 28px 12px;text-align:left;}
 .tclg-title{margin-top:0;font-size:18px;font-weight:700;color:#0A2533;letter-spacing:-.01em;}
 .tclg-sub{font-size:12px;color:#4B6373;font-style:italic;}
@@ -493,7 +493,7 @@ function NoteModal({org,onSave,onCancel,pendencias,remoto=false,carregandoPend=f
     onSave(n,tp,querProx?{nextType:nt,nextDate:nd,nextTime:nh,nextDesc:ndsc}:null,sale?{brand,value:parseFloat(saleVal)||0}:null,{resolvidas:pend.filter(x=>res[x.id]),novas:pendNovas,prosp:querProsp===true?prosp:[]});};
   return createPortal(<div className="jc-ov" onClick={e=>{if(e.target===e.currentTarget)onCancel();}} style={{position:"fixed",inset:0,background:"rgba(4,10,18,0.66)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:60}}>
   <div className="jc-sheet" role="dialog" aria-modal="true" aria-label={remoto?"Atendimento a distância":"Encerrar visita"} style={{background:S.cardSolid,borderRadius:"4px 4px 0 0",padding:"8px 16px 20px",width:"100%",maxWidth:520,maxHeight:"94vh",overflowY:"auto",display:"flex",flexDirection:"column",gap:18}}>
-  <div style={{width:36,height:4,borderRadius:2,background:S.inpBdr,alignSelf:"center"}}/>
+  <div style={{width:36,height:4,borderRadius:"var(--r-pill)",background:S.inpBdr,alignSelf:"center"}}/>
   <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12}}>
     <div style={{minWidth:0}}>
       <p style={{fontWeight:700,fontSize:21,letterSpacing:"-.3px",margin:0,color:S.txt}}>{remoto?"Atendimento a distância":"Encerrar visita"}</p>
@@ -816,7 +816,7 @@ function BaseEditInline({day,dayBases,userId,plocs,lastVisitCoord,onSave,onCance
     <div style={{display:"flex",gap:8}}><button onClick={onCancel} style={{flex:1,fontSize:11}}>Cancelar</button><button onClick={save} style={{flex:1,fontSize:11,background:S.sol.acc,border:"none",fontWeight:600}}>Salvar</button></div>
   </div>);}
 function ProgressBar({active,msg}){if(!active)return null;return(<div style={{width:"100%",marginBottom:8}}>
-  <div style={{height:4,background:S.brd,borderRadius:2,overflow:"hidden"}}><div style={{height:"100%",background:S.sol.pri,borderRadius:2,animation:"progFill 2s ease-in-out infinite",width:"60%"}}/>
+  <div style={{height:4,background:S.brd,borderRadius:"var(--r-pill)",overflow:"hidden"}}><div style={{height:"100%",background:S.sol.pri,borderRadius:"var(--r-pill)",animation:"progFill 2s ease-in-out infinite",width:"60%"}}/>
   </div><p style={{fontSize:11,color:S.acc,margin:"4px 0 0",textAlign:"center"}}>{msg}</p>
   <style>{`@keyframes progFill{0%{width:5%;margin-left:0}50%{width:60%;margin-left:20%}100%{width:5%;margin-left:95%}}`}</style>
 </div>);}
