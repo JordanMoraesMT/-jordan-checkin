@@ -18,6 +18,7 @@ const MapaTab=lazy(()=>import("./tabs/MapaTab").then(m=>({default:m.MapaTab})));
 import { CrmTab } from "./tabs/CrmTab";
 import { TopBar, BarraCelular, PainelMenu, CSS_TOPO } from "./TopBar";
 import { cnpjLimpo, cnpjChave } from "./cnpj.js";
+import { GravacaoAtendimento } from "./GravacaoAtendimento.jsx";
 
 // ─── CRM próprio (D1 via Worker do Dashboard) — registro em segundo plano ───
 const DASH_CRM = "https://dashboard.jordanmt.com";
@@ -99,7 +100,7 @@ export default function App(){
   // SSO: sem sessão local mas com cookie "ses" (ex.: logou no Dashboard) → entra sozinho
   useEffect(()=>{if(token&&user)return;const c=readCookie("ses");if(!c)return;(async()=>{try{const r=await fetch(`${API}/me`,{headers:{"X-Session":c}});const d=await r.json().catch(()=>({}));if(r.ok&&d&&d.ok){setToken(c);const u={id:d.userId,name:d.name,role:d.role,email:d.email};setUser(u);sS("jc:session",c);sS("jc:user",u);}}catch{}})();},[]);
   // Auto-clear cache once after v13.5 upgrade to remove old corrupted cached responses
-  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v142")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v142","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
+  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v143")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v143","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
   // Auto-atualização v19: PWAs antigos seguram o service worker velho e mostram o app desatualizado.
   // Uma única vez por aparelho: limpa caches, desregistra o SW e recarrega — o servidor já serve a v19.
   useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v19")){(async()=>{localStorage.setItem("jc:cleaned_v19","1");try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}location.reload();}catch{}})();}},[]);
@@ -463,6 +464,7 @@ export default function App(){
       {<CartaoSugestao sug={sugVisita.sug} ldId={ldId} onDispensar={sugVisita.dispensar}
         onCheckin={o2=>{sugVisita.limpar();checkin(o2);}}
         onCheckout={o2=>{sugVisita.limpar();setCoTarget((allOrgs||[]).find(x=>String(x.id)===String(o2.id))||o2);}}/>}
+      <GravacaoAtendimento token={token} active={active} allOrgs={allOrgs}/>
       {tab!=="config"&&(active||(teamActive&&isAdmin))&&<section aria-label="Em atendimento agora" style={{border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",overflow:"hidden",marginBottom:14,background:S.card, boxShadow: "var(--card-shadow)"}}>
         {active&&<button onClick={()=>{setTab("pdvs");setFocusReq({id:active.orgId,name:active.orgName,t:Date.now()});}} style={{width:"100%",display:"flex",alignItems:"center",gap:10,padding:"10px 12px",minHeight:48,border:"none",borderRadius:0,background:"transparent",textAlign:"left"}}>
           <span style={{width:8,height:8,borderRadius:4,background:S.sol.ok,flexShrink:0}}/>
