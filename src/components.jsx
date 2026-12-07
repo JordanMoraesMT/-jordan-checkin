@@ -475,7 +475,8 @@ function NoteModal({org,onSave,onCancel,pendencias,remoto=false,carregandoPend=f
   const addNova=t=>{const x=String(t??novaTxt).trim();if(!x)return;setNovas(p=>p.includes(x)?p:[...p,x]);setNovaTxt("");};
   const tipos=remoto?TYPES.filter(t=>t.id!=="VISITA"):TYPES;
   const[n,setN]=useState("");const[tp,setTp]=useState(remoto?"LIGACAO":"VISITA");const[nt,setNt]=useState("VISITA");const[nd,setNd]=useState("");const[nh,setNh]=useState("09:00");const[ndsc,setNdsc]=useState("");
-  const[querProx,setQuerProx]=useState(remoto?null:true);
+  // v145: no check-out presencial o próximo contato deixou de ser obrigatório (pedido do Jordan, 07/12): começa em "Agora não"
+  const[querProx,setQuerProx]=useState(remoto?null:false);
   const[sale,setSale]=useState(false);const[brand,setBrand]=useState("");const[saleVal,setSaleVal]=useState("");
   const today=todayLocal();
   const dateValid=nd>=today;const pendVazia=querPend===true&&!novas.length&&!novaTxt.trim();
@@ -549,8 +550,8 @@ function NoteModal({org,onSave,onCancel,pendencias,remoto=false,carregandoPend=f
     </div>}
   </div>
   <div style={{borderTop:`1px solid ${S.brd}`,paddingTop:16}}>
-    <Lbl c={remoto?null:"obrigatório"}>Próximo contato</Lbl>
-    {remoto&&<div style={{marginBottom:querProx?10:0}}><SimNao v={querProx} set={setQuerProx} lSim="Agendar" lNao="Agora não"/></div>}
+    <Lbl c={remoto?null:"opcional"}>Próximo contato</Lbl>
+    <div style={{marginBottom:querProx?10:0}}><SimNao v={querProx} set={setQuerProx} lSim="Agendar" lNao="Agora não"/></div>
     {querProx===true&&<div style={{display:"flex",flexDirection:"column",gap:8}}>
       <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:6}}>{TYPES.map(t=><button key={t.id} type="button" aria-pressed={nt===t.id} onClick={()=>setNt(t.id)} style={{...sel(nt===t.id),height:40,fontSize:13.5}}>{t.l}</button>)}</div>
       <div style={{display:"flex",gap:6}}><DateField value={nd} onChange={setNd} today={today} placeholder="Data" style={{flex:1}}/><input type="time" value={nh} onChange={e=>setNh(e.target.value)} aria-label="Hora" className="num" style={{width:96,height:44,boxSizing:"border-box"}}/></div>
