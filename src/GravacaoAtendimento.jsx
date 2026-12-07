@@ -1,115 +1,131 @@
-// v143 — Cartão "Gravar o atendimento" (no check-in) e selo fixo "● Gravando atendimento".
-// Só aparece com a função ligada na Juvina. A gravação só começa com a caixa do aviso marcada,
-// e "Não gravar esta visita" sempre pode. O vendedor não vê nota nem resumo.
-import { useEffect, useState } from "react";
+// v144 — Gravação do atendimento NO AUTOMÁTICO (instrução v2 da Juvina, 06/12/2026 21h20).
+// Começa sozinha no check-in (se a função estiver ligada na Juvina) e para sozinha no check-out.
+// Nada escondido: o selo vermelho "● Gravando atendimento" fica no topo de todas as telas, com a frase
+// do aviso para o vendedor ler ao cliente e o botão "Cliente não quer". O vendedor não vê nota nem resumo.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Mic, Square } from "lucide-react";
+import { Mic, ChevronUp, ChevronDown } from "lucide-react";
 import { S } from "./lib";
 import { cnpjLimpo } from "./cnpj.js";
-import { situacao, iniciar, parar, estado, ouvir, processaFila, gravacaoInterrompida, encerrarInterrompida } from "./gravacao.js";
+import { situacao, iniciar, parar, cancelar, voltarAGravar, estado, ouvir, processaFila, gravacaoInterrompida, encerrarInterrompida, MAX_PARTES } from "./gravacao.js";
 
-const CAIXA = "Avisei o cliente de que a conversa será gravada para a avaliação interna do atendimento";
+const AVISO_PADRAO = "Esta conversa será gravada só para a avaliação interna do atendimento.";
 const chaveVisita = (a) => a ? `${a.orgId}:${a.checkinTime}` : null;
-const decisaoLS = (k) => { try { return localStorage.getItem("jc:gravDecisao:" + k); } catch { return null; } };
-const guardaDecisao = (k, v) => { try { localStorage.setItem("jc:gravDecisao:" + k, v); } catch {} };
-const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+const recusouLS = (k) => { try { return localStorage.getItem("jc:gravDecisao:" + k) === "nao"; } catch { return false; } };
+const guardaRecusa = (k) => { try { localStorage.setItem("jc:gravDecisao:" + k, "nao"); } catch {} };
+const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? h + ":" : ""}${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+// Não liga sozinha numa visita esquecida aberta: depois do limite de 3 h da Juvina, só se já vinha gravando
+const LIMITE_MS = MAX_PARTES * 60 * 1000;
 
 export function GravacaoAtendimento({ token, active, allOrgs }) {
   const [g, setG] = useState(estado());
   const [sit, setSit] = useState(null);
-  const [avisei, setAvisei] = useState(false);
-  const [decisao, setDecisao] = useState(null);
   const [agora, setAgora] = useState(Date.now());
+  const [frase, setFrase] = useState(true);
+  const tentou = useRef(null);
   const chave = active && !active.fromSync ? chaveVisita(active) : null;
+  const org = active ? (allOrgs || []).find(o => String(o.id) === String(active.orgId)) : null;
 
   useEffect(() => ouvir(setG), []);
   useEffect(() => { processaFila(); }, []);
 
   // Situação da função na Juvina, uma vez por visita
   useEffect(() => {
-    setSit(null); setAvisei(false); setDecisao(chave ? decisaoLS(chave) : null);
+    setSit(null);
     if (!chave || !token) return;
     let vivo = true;
-    situacao(token).then(d => { if (vivo) setSit(d); });
+    situacao(token).then(d => { if (vivo) setSit(d || { ligado: false }); });
     return () => { vivo = false; };
   }, [chave, token]);
 
-  // Página recarregada no meio de uma gravação: retoma na mesma visita; se a visita acabou, encerra
+  // Página recarregada com uma gravação de visita que já acabou: encerra
   useEffect(() => {
     const salvo = gravacaoInterrompida();
     if (!salvo || estado().fase === "gravando") return;
     if (!chave || salvo.chave !== chave) encerrarInterrompida(salvo);
   }, [chave]);
 
+  const comecar = () => iniciar(token, { cnpj: cnpjLimpo(org?.cnpj || ""), cliente: active?.orgName || org?.name || "", checkinId: chave, chave });
+
+  // Automático: no check-in (ou ao reabrir o app com o check-in aberto), sem perguntar nada
+  useEffect(() => {
+    if (!chave || !sit?.ligado || tentou.current === chave) return;
+    if (!org && !(allOrgs || []).length) return; // espera a lista de clientes para mandar o CNPJ
+    if (recusouLS(chave)) { tentou.current = chave; return; }
+    const e = estado();
+    if ((e.fase === "gravando" || e.fase === "iniciando") && e.chave === chave) { tentou.current = chave; return; }
+    const salvo = gravacaoInterrompida();
+    const idade = Date.now() - new Date(active.checkinTime).getTime();
+    if (!(idade < LIMITE_MS || salvo?.chave === chave)) { tentou.current = chave; return; }
+    tentou.current = chave;
+    setFrase(true);
+    comecar();
+  }, [chave, sit, org, allOrgs]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Check-out (ou visita encerrada por outro caminho): fecha a última parte e encerra
-  useEffect(() => { if (!chave && g.fase === "gravando") parar(); }, [chave, g.fase]);
+  useEffect(() => { if ((g.fase === "gravando" || g.fase === "iniciando") && g.chave !== chave) parar(); }, [chave, g.fase, g.chave]);
 
   useEffect(() => { if (g.fase !== "gravando") return; const t = setInterval(() => setAgora(Date.now()), 1000); return () => clearInterval(t); }, [g.fase]);
 
-  const org = active ? (allOrgs || []).find(o => String(o.id) === String(active.orgId)) : null;
-  const comecar = (retomar = null) => {
-    if (!retomar && !avisei) return;
-    guardaDecisao(chave, "sim"); setDecisao("sim");
-    iniciar(token, { cnpj: cnpjLimpo(org?.cnpj || ""), cliente: active?.orgName || org?.name || "", checkinId: chave, chave, retomar });
-  };
-  const naoGravar = () => { guardaDecisao(chave, "nao"); setDecisao("nao"); };
+  // O selo não cobre nada: fica logo abaixo do topo do app e empurra o conteúdo e as janelas para baixo
+  const seloRef = useRef(null);
+  const reservaEspaco = (g.fase === "gravando" || g.fase === "iniciando") && g.chave === chave && !!chave;
+  useLayoutEffect(() => {
+    const raiz = document.documentElement;
+    if (!reservaEspaco) { raiz.classList.remove("jc-gravando"); return; }
+    const mede = () => {
+      const main = document.querySelector(".jc-main");
+      const topo = Math.max(0, Math.round(main ? main.getBoundingClientRect().top : 56));
+      raiz.style.setProperty("--jc-selo-top", topo + "px");
+      raiz.style.setProperty("--jc-selo-h", Math.round(seloRef.current?.getBoundingClientRect().height || 0) + "px");
+    };
+    mede(); raiz.classList.add("jc-gravando");
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(mede) : null;
+    if (ro && seloRef.current) ro.observe(seloRef.current);
+    window.addEventListener("resize", mede);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", mede); raiz.classList.remove("jc-gravando"); };
+  }, [reservaEspaco, frase]);
 
-  const gravandoEsta = g.fase === "gravando" && g.chave === chave;
-  const salvo = chave && g.fase !== "gravando" ? gravacaoInterrompida() : null;
-  const retomavel = salvo && salvo.chave === chave;
+  const naoQuer = () => { if (chave) guardaRecusa(chave); cancelar(); };
+  // A Juvina manda "Antes de gravar, avise o cliente: "<frase>"": o selo mostra só a frase entre aspas
+  const avisoJuvina = (sit?.aviso || AVISO_PADRAO).trim();
+  const entreAspas = avisoJuvina.match(/["“]([^"”]{8,})["”]/);
+  const aviso = `“${(entreAspas ? entreAspas[1] : avisoJuvina).replace(/[.\s]+$/, "")}.”`;
+  const pausaRecente = g.pausa && agora - g.pausa.quando < 20000;
 
-  // Selo fixo, visível em todas as telas enquanto grava
-  // Portal no <body>: fica por cima das janelas (check-out etc.) em qualquer tela
-  const selo = g.fase === "gravando" && typeof document !== "undefined" ? createPortal(
-    <div role="status" aria-live="polite" style={{ position: "fixed", top: "calc(env(safe-area-inset-top, 0px) + 56px)", left: "50%", transform: "translateX(-50%)", zIndex: 10000, display: "flex", alignItems: "center", gap: 10, padding: "6px 6px 6px 14px", borderRadius: "var(--r-pill)", background: "#C62828", color: "#FFFFFF", boxShadow: "0 6px 18px rgba(0,0,0,.28)", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap" }}>
-      <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: "#FFFFFF", animation: "jcPisca 1.2s ease-in-out infinite" }} />
-      <span>Gravando atendimento <span className="num" style={{ fontWeight: 600, opacity: .9 }}>{mmss(agora - g.inicio)}</span></span>
-      <button onClick={parar} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 36, padding: "0 12px", border: "1px solid rgba(255,255,255,.6)", borderRadius: "var(--r-pill)", background: "rgba(255,255,255,.14)", color: "#FFFFFF", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Square size={13} fill="#FFFFFF" />Parar</button>
-      <style>{"@keyframes jcPisca{0%,100%{opacity:1}50%{opacity:.25}}@media (prefers-reduced-motion:reduce){[role=status] span{animation:none!important}}"}</style>
+  // Selo fixo, visível em todas as telas enquanto grava (portal no <body>: fica por cima das janelas, como a de check-out)
+  const gravandoEsta = (g.fase === "gravando" || g.fase === "iniciando") && g.chave === chave && !!chave;
+  const botaoSelo = { display: "flex", alignItems: "center", gap: 6, minHeight: 36, padding: "0 12px", border: "1px solid rgba(255,255,255,.65)", borderRadius: "var(--r-pill)", background: "rgba(255,255,255,.14)", color: "#FFFFFF", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" };
+  const selo = gravandoEsta && typeof document !== "undefined" ? createPortal(
+    <div ref={seloRef} role="status" aria-live="polite" aria-label="Gravando atendimento" style={{ position: "fixed", top: "calc(var(--jc-selo-top, 56px) + 6px)", left: "50%", transform: "translateX(-50%)", zIndex: 10000, width: "max-content", maxWidth: "min(96vw, 560px)", boxSizing: "border-box", padding: "6px 6px 6px 14px", borderRadius: 18, background: "#C62828", color: "#FFFFFF", boxShadow: "0 6px 18px rgba(0,0,0,.28)", fontSize: 13.5 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 auto", fontWeight: 700, whiteSpace: "nowrap" }}><span aria-hidden="true" className="jc-grav-ponto" style={{ width: 10, height: 10, flexShrink: 0, borderRadius: 5, background: "#FFFFFF", animation: "jcPisca 1.2s ease-in-out infinite" }} />Gravando atendimento {g.fase === "gravando" && <span className="num" style={{ fontWeight: 600, opacity: .9 }}>{mmss(agora - g.inicio)}</span>}</span>
+        <span style={{ display: "flex", gap: 6, marginLeft: "auto" }}><button onClick={naoQuer} style={botaoSelo}>Cliente não quer</button>
+        <button onClick={() => setFrase(v => !v)} aria-label={frase ? "Ocultar a frase do aviso" : "Mostrar a frase do aviso"} aria-expanded={frase} style={{ ...botaoSelo, padding: 0, width: 36, justifyContent: "center" }}>{frase ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button></span>
+      </div>
+      {frase && <p style={{ margin: "6px 8px 4px 0", fontSize: 12.5, lineHeight: 1.4, fontWeight: 500 }}>Leia ao cliente: {aviso}</p>}
+      {pausaRecente && <p style={{ margin: "6px 8px 4px 0", padding: "6px 8px", borderRadius: 8, background: "rgba(0,0,0,.22)", fontSize: 12.5, lineHeight: 1.4, fontWeight: 600 }}>
+        Gravação pausada: a tela saiu do TeamCheck{g.pausa.fora != null ? ` (gravou ${mmss(g.pausa.fora * 1000)} fora da tela)` : ""}. {g.pausa.voltou ? "Já voltou a gravar." : ""}
+      </p>}
+      {g.pausa && !g.pausa.voltou && g.fase === "gravando" && <button onClick={voltarAGravar} style={{ ...botaoSelo, margin: "4px 0 2px" }}><Mic size={14} />Voltar a gravar</button>}
+      <style>{"@keyframes jcPisca{0%,100%{opacity:1}50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.jc-grav-ponto{animation:none!important}}"}</style>
     </div>, document.body) : null;
 
   if (!chave || !sit?.ligado) return selo;
 
-  const caixa = { border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", background: S.card, boxShadow: "var(--card-shadow)", padding: "12px 14px", marginBottom: 14 };
-  const titulo = (txt) => <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: S.txt }}><Mic size={16} color={S.pl} />{txt}</p>;
-  const nota = { margin: "6px 0 0", fontSize: 12.5, color: S.ts, lineHeight: 1.45 };
+  const caixa = { border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", background: S.card, boxShadow: "var(--card-shadow)", padding: "10px 14px", marginBottom: 14 };
+  const linha = (txt, cor = S.ts) => <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: cor, lineHeight: 1.45 }}><Mic size={15} color={S.pl} style={{ flexShrink: 0 }} />{txt}</p>;
 
   let corpo = null;
-  if (gravandoEsta) {
-    corpo = <>
-      {titulo("Gravando o atendimento")}
-      <p style={nota}>Mantenha a tela ligada e o TeamCheck aberto: com a tela apagada ou o app em segundo plano, o aparelho pode pausar a gravação. Ela para sozinha no check-out.</p>
-      {g.segundoPlano && <p style={{ ...nota, color: "var(--status-warning-text)", fontWeight: 600 }}>O TeamCheck saiu da tela durante a gravação: esse trecho pode não ter sido gravado.</p>}
-    </>;
-  } else if (g.fase === "iniciando") {
-    corpo = <>{titulo("Gravar o atendimento")}<p style={nota}>Ligando o microfone…</p></>;
-  } else if (g.fase === "erro" && decisao === "sim") {
-    corpo = <>{titulo("Gravar o atendimento")}<p style={{ ...nota, color: S.dng }}>{g.erro}</p></>;
-  } else if (retomavel) {
-    corpo = <>
-      {titulo("Gravação interrompida")}
-      <p style={nota}>O TeamCheck foi recarregado durante a gravação desta visita. O cliente já foi avisado.</p>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-        <button onClick={() => comecar(salvo)} style={{ minHeight: 44, padding: "0 16px", border: "none", borderRadius: "var(--r-ctl)", background: "#C62828", color: "#FFFFFF", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Continuar gravando</button>
-        <button onClick={() => { encerrarInterrompida(salvo); naoGravar(); }} style={{ minHeight: 44, padding: "0 16px", border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", background: "transparent", color: S.txt, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Encerrar a gravação</button>
-      </div>
-    </>;
-  } else if (!decisao) {
-    corpo = <>
-      {titulo("Gravar o atendimento")}
-      <p style={nota}>Antes de começar, leia para o cliente:</p>
-      <blockquote style={{ margin: "8px 0 0", padding: "8px 12px", borderLeft: `3px solid ${S.pri}`, borderRadius: "var(--r-tag)", background: S.cl, color: S.txt, fontSize: 13.5, lineHeight: 1.45 }}>{sit.aviso || "Esta conversa será gravada só para a avaliação interna do atendimento."}</blockquote>
-      <label style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 10, minHeight: 44, cursor: "pointer", fontSize: 13.5, color: S.txt, lineHeight: 1.4 }}>
-        <input type="checkbox" checked={avisei} onChange={e => setAvisei(e.target.checked)} style={{ width: 22, height: 22, minHeight: 22, flexShrink: 0, marginTop: 1 }} />
-        <span>{CAIXA}</span>
-      </label>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-        <button onClick={() => comecar()} disabled={!avisei} aria-disabled={!avisei} style={{ minHeight: 44, padding: "0 16px", border: "none", borderRadius: "var(--r-ctl)", background: avisei ? "#C62828" : "var(--state-disabled-bg)", color: avisei ? "#FFFFFF" : "var(--state-disabled-text)", fontSize: 14, fontWeight: 700, cursor: avisei ? "pointer" : "not-allowed", display: "flex", alignItems: "center", gap: 8 }}><Mic size={16} />Começar a gravar</button>
-        <button onClick={naoGravar} style={{ minHeight: 44, padding: "0 16px", border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", background: "transparent", color: S.txt, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Não gravar esta visita</button>
-      </div>
-    </>;
-  } else if (decisao === "sim" && g.fase === "encerrado") {
-    corpo = <>{titulo("Gravação encerrada")}<p style={nota}>{g.fila ? `Enviando ${g.fila} parte${g.fila > 1 ? "s" : ""} da gravação…` : "Gravação enviada."}</p></>;
+  if (g.chave === chave && g.fase === "gravando") {
+    corpo = linha("Gravando o atendimento. Mantenha a tela ligada e o TeamCheck aberto: com a tela apagada ou outro aplicativo na frente, o aparelho pode pausar a gravação. Ela para sozinha no check-out.");
+  } else if (g.chave === chave && g.fase === "erro") {
+    corpo = <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+      {linha(<span><b style={{ color: S.txt }}>Gravação não iniciou.</b> {g.erro} A visita segue normal.</span>)}
+      <button onClick={() => { tentou.current = chave; comecar(); }} style={{ minHeight: 40, padding: "0 14px", border: `1px solid ${S.brd}`, borderRadius: "var(--r-ctl)", background: "transparent", color: S.txt, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Tentar de novo</button>
+    </div>;
+  } else if (g.chave === chave && g.fase === "cancelado") {
+    corpo = linha("Gravação cancelada: o cliente não quis. Nada desta visita fica guardado.");
   }
   return <>{selo}{corpo && <section aria-label="Gravação do atendimento" style={caixa}>{corpo}</section>}</>;
 }
