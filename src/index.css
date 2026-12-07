@@ -189,6 +189,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 html.jc-gravando .jc-main:not([data-embutida]){padding-top:calc(var(--jc-selo-h,0px) + 28px)!important}
 html.jc-gravando .jc-main[data-embutida]{padding-top:calc(var(--jc-selo-h,0px) + 12px)!important}
 html.jc-gravando .jc-ov{padding-top:calc(var(--jc-selo-top,56px) + var(--jc-selo-h,0px) + 12px)!important}
+html.jc-gravando .jc-sheet{max-height:calc(100vh - var(--jc-selo-top,56px) - var(--jc-selo-h,0px) - 16px)!important} /* v146: no computador a janela também fica abaixo do selo */
 @media (max-width:640px), (max-height:500px){
   html.jc-gravando .jc-sheet{max-height:calc(var(--vvh,100dvh) - var(--jc-selo-top,56px) - var(--jc-selo-h,0px) - 16px)!important}
 }

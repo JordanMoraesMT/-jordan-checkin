@@ -14,6 +14,8 @@ export const JUVINA = "https://juvina.jordanmt.com";
 const PARTE_MS = (() => { try { const v = +localStorage.getItem("jc:gravParteMs"); return v >= 2000 ? v : 60 * 1000; } catch { return 60 * 1000; } })();
 export const MAX_PARTES = 180; // 3 h, o limite da Juvina
 const MAX_TENT = 3;
+// v146: qualidade de voz (32 kbps) em vez dos ~128 kbps padrão do navegador: ~14 MB por hora de visita, e não ~55 MB
+const BITS = 32000;
 const CHAVE_LS = "jc:gravacao";
 
 // ---------- IndexedDB (fila) ----------
@@ -85,24 +87,24 @@ function novaParte() {
   if (!_stream) return;
   const pedacos = [];
   let rec;
-  try { rec = _mime ? new MediaRecorder(_stream, { mimeType: _mime }) : new MediaRecorder(_stream); } catch (e) { emite({ erro: "O gravador do aparelho falhou: " + (e?.message || e) }); return; }
+  try { rec = new MediaRecorder(_stream, _mime ? { mimeType: _mime, audioBitsPerSecond: BITS } : { audioBitsPerSecond: BITS }); } catch (e) { emite({ erro: "O gravador do aparelho falhou: " + (e?.message || e) }); return; }
   _rec = rec;
   rec.ondataavailable = (e) => { if (e.data && e.data.size) pedacos.push(e.data); };
   rec._fim = new Promise(fim => {
     rec.onstop = async () => {
+      let guarda = null;
       if (!_descarta) {
         const tipo = (rec.mimeType || _mime || "audio/webm").split(";")[0];
         const blob = new Blob(pedacos, { type: tipo });
-        if (blob.size && st.id) {
-          const n = st.n + 1;
-          emite({ n }); salvaLS();
-          try { await put("partes", chaveParte(st.id, n), { id: st.id, n, blob, tok: _tok, tent: 0 }); } catch {}
-          processaFila();
-        }
+        if (blob.size && st.id) { const n = st.n + 1; emite({ n }); salvaLS(); guarda = { id: st.id, n, blob, tok: _tok, tent: 0 }; }
       }
+      // v146: abre a parte seguinte ANTES de guardar esta (menos buraco entre partes; e a tela que volta
+      // nesse instante não confunde a troca de parte com uma pausa do aparelho)
+      const segue = !_parando && !_segura && st.fase === "gravando" && st.n < MAX_PARTES;
+      if (segue) novaParte();
+      if (guarda) { try { await put("partes", chaveParte(guarda.id, guarda.n), guarda); } catch {} processaFila(); }
       fim();
-      if (!_parando && !_segura && st.fase === "gravando" && st.n < MAX_PARTES) novaParte();
-      else if (st.n >= MAX_PARTES && !_parando) parar();
+      if (!segue && st.n >= MAX_PARTES && !_parando) parar();
     };
   });
   try { rec.start(); } catch (e) { emite({ erro: "O gravador do aparelho falhou: " + (e?.message || e) }); return; }
