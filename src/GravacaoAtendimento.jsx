@@ -16,13 +16,15 @@ const guardaRecusa = (k) => { try { localStorage.setItem("jc:gravDecisao:" + k, 
 const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? h + ":" : ""}${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 // Não liga sozinha numa visita esquecida aberta: depois do limite de 3 h da Juvina, só se já vinha gravando
 const LIMITE_MS = MAX_PARTES * 60 * 1000;
+// v148: com o selo encolhido, ele abre por só 3 s no começo da gravação e no aviso de pausa (pedido do Jordan, 07/12 21h56; antes 15 s e 20 s)
+const ABERTO_MS = 3000;
 
 export function GravacaoAtendimento({ token, active, allOrgs }) {
   const [g, setG] = useState(estado());
   const [sit, setSit] = useState(null);
   const [agora, setAgora] = useState(Date.now());
   // v147: o selo pode ENCOLHER para um ícone vermelho no topo, junto dos botões do canto direito (pedido do Jordan, 07/12).
-  // A escolha fica guardada no aparelho; mesmo encolhido, cada gravação abre com o selo inteiro por 15 s (para ler o aviso ao cliente).
+  // A escolha fica guardada no aparelho; mesmo encolhido, cada gravação abre com o selo inteiro por 3 s (para ler o aviso ao cliente).
   const [min, setMin] = useState(() => { try { return localStorage.getItem("jc:gravMin") === "1"; } catch { return false; } });
   const [abertoAte, setAbertoAte] = useState(0);
   const [slot, setSlot] = useState(null);
@@ -68,7 +70,7 @@ export function GravacaoAtendimento({ token, active, allOrgs }) {
   const comecouRef = useRef(null);
   useEffect(() => {
     const gravandoAqui = g.fase === "gravando" && g.chave === chave && !!chave;
-    if (gravandoAqui && comecouRef.current !== g.id) { comecouRef.current = g.id; setAbertoAte(Date.now() + 15000); }
+    if (gravandoAqui && comecouRef.current !== g.id) { comecouRef.current = g.id; setAbertoAte(Date.now() + ABERTO_MS); }
   }, [g.fase, g.chave, g.id, chave]);
 
   // Check-out (ou visita encerrada por outro caminho): fecha a última parte e encerra
@@ -78,7 +80,7 @@ export function GravacaoAtendimento({ token, active, allOrgs }) {
 
   // O selo não cobre nada: fica logo abaixo do topo do app e empurra o conteúdo e as janelas para baixo
   const seloRef = useRef(null);
-  const encolhidoJa = min && Date.now() >= abertoAte && !(g.pausa && (Date.now() - g.pausa.quando < 20000 || !g.pausa.voltou));
+  const encolhidoJa = min && Date.now() >= abertoAte && !(g.pausa && (Date.now() - g.pausa.quando < ABERTO_MS || !g.pausa.voltou));
   const reservaEspaco = (g.fase === "gravando" || g.fase === "iniciando") && g.chave === chave && !!chave && !encolhidoJa;
   useLayoutEffect(() => {
     const raiz = document.documentElement;
@@ -105,7 +107,7 @@ export function GravacaoAtendimento({ token, active, allOrgs }) {
   const avisoJuvina = (sit?.aviso || AVISO_PADRAO).trim();
   const entreAspas = avisoJuvina.match(/["“]([^"”]{8,})["”]/);
   const aviso = `“${(entreAspas ? entreAspas[1] : avisoJuvina).replace(/[.\s]+$/, "")}.”`;
-  const pausaRecente = g.pausa && agora - g.pausa.quando < 20000;
+  const pausaRecente = g.pausa && agora - g.pausa.quando < ABERTO_MS;
   const alerta = pausaRecente || (g.pausa && !g.pausa.voltou && g.fase === "gravando");
   const encolhido = min && agora >= abertoAte && !alerta; // aviso de pausa sempre abre o selo
 
