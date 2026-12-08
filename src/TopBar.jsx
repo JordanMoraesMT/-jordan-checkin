@@ -70,6 +70,7 @@ export function TopBar({ grupos, tab, onIr, isAdmin, nome, tema, trocarTema, sai
         {menuMob === "topo" && <PainelMenu grupos={grupos} tab={tab} onIr={it => ir(grupos.find(g => g.itens.includes(it)), it)} rodape={rodapeMenu} onFechar={() => setMenuMob(null)} />}
       </div>
       <span style={{ flex: 1 }} />
+      <span id="jc-grav-slot" style={{ display: "contents" }} />
       <button type="button" className="tb-acao tb-acao-cheio" onClick={onNovo} title="Adicionar / buscar cliente" aria-label="Novo cliente"><Plus size={16} strokeWidth={2.2} /><span className="tb-so-desktop">Cliente</span></button>
       <button type="button" className="tb-acao" onClick={onSync} disabled={syncing} title={syncTitulo} aria-label="Sincronizar">
         <RefreshCw size={15} strokeWidth={1.9} className={syncing ? "spin" : ""} />{syncErro && <span className="tb-ponto" />}</button>
