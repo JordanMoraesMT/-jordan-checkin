@@ -1,10 +1,39 @@
 // TeamCheck — aba ConfigTab
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { InterruptorSugestao } from "../proximidade";
 import { HOMES, TZ, S, DASH, API, csv, getBase, getEnd, sL, sS, normBusca, syncFetch } from "../lib";
 import { HotelGeoInput, ProgressBar } from "../components";
 import { ConfigCatalogos } from "./ConfigCatalogos";
 import { cnpjLimpo } from "../cnpj.js";
+
+// v149: Google Agenda automático (agendor-proxy v18). Cada usuário conecta a própria conta Google; o servidor cria
+// a agenda "TeamCheck" e espelha nela as tarefas com prazo (criar, adiar, concluir ✔, excluir). Só o administrador, por ora.
+function GoogleAgendaCard({token}){
+  const[st,setSt]=useState(null);const[lo,setLo]=useState(false);const[msg,setMsg]=useState("");
+  const guarda=v=>{try{localStorage.setItem("jc:gcal",v?"1":"0");}catch{}};
+  const carrega=async()=>{try{const r=await fetch(`${API}/api/google/status`,{headers:{"X-Session":token},cache:"no-store"});const d=await r.json().catch(()=>({}));if(r.ok&&d.ok){setSt(d);guarda(!!d.conectado);}else setSt({erroRede:d.erro||r.status});}catch(e){setSt({erroRede:e.message});}};
+  useEffect(()=>{if(token)carrega();},[token]);// eslint-disable-line
+  const conectar=async()=>{setLo(true);setMsg("");try{const r=await fetch(`${API}/api/google/conectar`,{method:"POST",headers:{"X-Session":token}});const d=await r.json().catch(()=>({}));if(r.ok&&d.ok&&d.url){window.location.href=d.url;return;}setMsg("Não deu para conectar: "+(d.erro||r.status));}catch(e){setMsg("Sem internet: "+e.message);}setLo(false);};
+  const sincronizar=async()=>{setLo(true);setMsg("");try{const r=await fetch(`${API}/api/google/sincronizar`,{method:"POST",headers:{"X-Session":token}});const d=await r.json().catch(()=>({}));setMsg(r.ok&&d.ok?(d.feitos?`${d.feitos} ${d.feitos===1?"tarefa enviada":"tarefas enviadas"} ao Google Agenda.`:"Tudo em dia no Google Agenda."):"Erro: "+(d.erro||r.status));await carrega();}catch(e){setMsg("Sem internet: "+e.message);}setLo(false);};
+  const desconectar=async()=>{if(!confirm("Desconectar o Google Agenda? A agenda \"TeamCheck\" continua no Google (apague à mão se quiser), mas deixa de ser atualizada."))return;setLo(true);try{await fetch(`${API}/api/google/desconectar`,{method:"POST",headers:{"X-Session":token}});guarda(false);setMsg("Google Agenda desconectado.");await carrega();}catch(e){setMsg("Sem internet: "+e.message);}setLo(false);};
+  const btn=(cheio)=>({minHeight:40,padding:"0 14px",fontSize:13,fontWeight:600,background:cheio?S.pri:"transparent",color:cheio?"#fff":S.txt,border:`1px solid ${cheio?S.pri:S.brd}`,borderRadius:"var(--r-ctl)",cursor:lo?"wait":"pointer",opacity:lo?.6:1});
+  const fData=s=>{if(!s)return"";const d=new Date(String(s).replace(" ","T")+"Z");return isNaN(d)?s:d.toLocaleString("pt-BR",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});};
+  return <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"1rem",marginBottom:12,boxShadow:S.shadow}}>
+    <p style={{fontSize:13,fontWeight:700,color:S.txt,margin:"0 0 6px"}}>Google Agenda</p>
+    {!st?<p style={{fontSize:12.5,color:S.td,margin:0}}>Verificando…</p>
+    :st.erroRede?<p style={{fontSize:12.5,color:S.dng,margin:0}}>Não deu para ver a situação ({String(st.erroRede)}).</p>
+    :!st.configurado?<p style={{fontSize:12.5,color:S.ts,margin:0,lineHeight:1.5}}>Falta configurar no servidor: o projeto e a credencial do Google (guia "TeamCheck + Google Agenda", passos 1 a 5). Depois disso, o botão de conectar aparece aqui.</p>
+    :st.conectado?<>
+      <p style={{fontSize:12.5,color:S.ok,margin:"0 0 4px",fontWeight:600}}>Conectado{st.desde?` desde ${fData(st.desde)}`:""}</p>
+      <p style={{fontSize:12,color:S.ts,margin:"0 0 10px",lineHeight:1.5}}>As tarefas com prazo vão sozinhas para a agenda "TeamCheck" (em até 5 minutos; na hora, quando você cria, adia ou conclui por aqui). {st.eventos?`${st.eventos} no Google${st.ultima?` · última atualização ${fData(st.ultima)}`:""}.`:""}</p>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button disabled={lo} onClick={sincronizar} style={btn(true)}>Sincronizar agora</button><button disabled={lo} onClick={desconectar} style={btn(false)}>Desconectar</button></div>
+    </>:<>
+      <p style={{fontSize:12,color:S.ts,margin:"0 0 10px",lineHeight:1.5}}>{st.erro==="reconectar"?"O Google pediu uma nova autorização (acesso vencido ou retirado). Conecte de novo para voltar a atualizar a agenda.":"Cria a agenda \"TeamCheck\" na sua conta Google e coloca nela as tarefas com prazo. O TeamCheck não lê nem altera seus outros compromissos."}</p>
+      <button disabled={lo} onClick={conectar} style={btn(true)}>{st.erro==="reconectar"?"Reconectar Google Agenda":"Conectar Google Agenda"}</button>
+    </>}
+    {msg&&<p style={{fontSize:12,color:S.ts,margin:"8px 0 0"}}>{msg}</p>}
+  </div>;
+}
 
 // Parser de CSV que respeita aspas ("") — casa com o export do helper csv() (delimitador ; e aspas)
 function parseCSV(text){
@@ -111,6 +140,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
       </div>
       <p style={{fontSize:11,color:S.td,margin:"8px 0 0"}}>Mesmo sistema de temas do Dashboard. A escolha fica salva neste aparelho.</p>
     </div>
+    {isAdmin&&<GoogleAgendaCard token={token}/>}
     {setSugLigado&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"1rem",marginBottom:12,boxShadow:S.shadow}}>
       <InterruptorSugestao user={user} valor={!!sugLigado} onChange={setSugLigado}/>
     </div>}
@@ -123,7 +153,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
     <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"16px 18px", boxShadow: "var(--card-shadow)"}}>
       <p style={{fontSize:12.5,color:S.t2,margin:0}}>{orgs.length} clientes · {visits.length} visitas · {Object.keys(plocs).length} GPS</p>
       <p className="mono" style={{fontSize:11.5,color:syncStatus.startsWith?.("Erro")?S.dng:S.pl,margin:"6px 0 0"}}>Sync {syncStatus||"aguardando..."}</p>
-      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v148</p>
+      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v149</p>
     </div>
     </div>
     <ProgressBar active={syncing||histLoading||shareLoading} msg={syncing?syncMsg:histLoading?"Carregando historico...":"Enviando GPS..."}/>

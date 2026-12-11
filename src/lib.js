@@ -363,11 +363,19 @@ function gcalUrl({titulo,detalhes,inicio,duracaoMin=60,local}){
   return "https://calendar.google.com/calendar/render?"+p.toString();
 }
 
+// ─── v149: Google Agenda automático (agendor-proxy v18, agenda "TeamCheck" na conta Google) ───
+// "jc:gcal"="1" quando a conta está conectada (vem do /api/google/status). Com ele ligado, o app não abre mais o
+// "Adicionar evento" manual: só pede ao servidor para espelhar na hora (o cron de 5 min cobre o resto).
+const gcalAuto=()=>{try{return localStorage.getItem("jc:gcal")==="1";}catch{return false;}};
+let _gcalT=null;
+function gcalSync(token){if(!token||!gcalAuto())return;clearTimeout(_gcalT);_gcalT=setTimeout(()=>{fetch(`${API}/api/google/sincronizar`,{method:"POST",headers:{"X-Session":token}}).catch(()=>{});},2500);}
+
 // ─── Helper: resolve GPS from visit directly OR from plocs by orgId ───
 function getVCoord(v,plocs){if(v.lat&&v.lng)return{lat:v.lat,lng:v.lng};if(plocs&&v.orgId&&plocs[v.orgId])return{lat:plocs[v.orgId].lat,lng:plocs[v.orgId].lng};return null;}
 function getVEndCoord(v,plocs){if(!checkoutEsquecido(v)&&v.checkoutLat&&v.checkoutLng)return{lat:v.checkoutLat,lng:v.checkoutLng};return getVCoord(v,plocs);}
 const MIN_OBS=50;
 
 export {syncFetch, reenviarSyncPendente, temSyncPendente};
+export {gcalAuto, gcalSync};
 export {marcaFora, EX_REPRESENTADAS};
 export {etiquetasCat, corEtiqueta, jornadaDia, minDiaCba, chaveMarca, marcasCadastro, _bk as chaveTexto, normBusca, contemBusca, cidadeCanon, unificarCidades, PEND_PREFIXO, pendenciasDe, fD1, bairroCanon, CARGOS, CARGOS_IND, SEG_INDUSTRIA, cargosDe, CANAIS, API, OSRM, DASH, crmFire, HOMES, LUNCH_START, LUNCH_END, PG, TZ, toLocalDate, todayLocal, TYPES, CATS, BRANDS, SECTORS, CAT_IDS, ORIGINS, USERS, CC, CITY_GEO, BRG, RGC, geoEstimate, S, PC, solidoDe, corIndustria, TEMA_ESCURO, aplicarTema, parCor, fT, fD, fDS, fTU, fDU, mins, hrsMin, hourDec, hav, sL, sS, cfgApi, loadCatalogos, agErr, trAg, gps, roadKm, csv, txtCel, fixMojibake, strip, fetchCNPJ, getBase, getEnd, isRealVisit, getVCoord, getVEndCoord, MIN_OBS, gcalUrl, temCoord, checkoutEsquecido, saidaEfetiva, dedupVisitas };

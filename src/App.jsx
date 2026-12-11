@@ -1,7 +1,7 @@
 // TeamCheck — App (orquestração principal)
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { Store, Map as MapIcon, MapPin, BarChart3, Calendar, Users, Settings, Plus, RefreshCw, ChevronUp, BookUser, Building2, Contact, Menu, Sun, Moon, ChevronRight, Gauge, KeyRound, Sparkles, Settings2, ClipboardCheck } from "lucide-react";
-import { aplicarTema, chaveMarca, HOMES, API, USERS, PEND_PREFIXO, pendenciasDe, fD1, toLocalDate, todayLocal, S, fT, fD, mins, hrsMin, hav, sL, sS, gps, fixMojibake, isRealVisit, loadCatalogos, syncFetch, reenviarSyncPendente, temSyncPendente, unificarCidades, temCoord } from "./lib";
+import { aplicarTema, chaveMarca, HOMES, API, USERS, PEND_PREFIXO, pendenciasDe, fD1, toLocalDate, todayLocal, S, fT, fD, mins, hrsMin, hav, sL, sS, gps, fixMojibake, isRealVisit, loadCatalogos, gcalSync, syncFetch, reenviarSyncPendente, temSyncPendente, unificarCidades, temCoord } from "./lib";
 import { useSugestaoVisita, CartaoSugestao, sugCheckinLigado } from "./proximidade";
 import { Login, Banner, NoteModal, PendenciasAlerta, NewClientModal, PeopleModal, EditModal, JourneyModal, DayEndModal, DivergentModal, SearchOrAddModal, JordanLogo } from "./components";
 import { RotasTab } from "./tabs/RotasTab";
@@ -53,6 +53,11 @@ export default function App(){
   // Tema (espelho do Dashboard): escuro por padrão; troca na aba Config, persistida
   useEffect(()=>{document.documentElement.dataset.theme=sL("jc:theme","dark");let m=document.querySelector("meta[name=theme-color]");if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);}m.content=sL("jc:theme","dark")==="light"?"#0578A6":"#045B82";},[]);
   const[instEvt,setInstEvt]=useState(null);const[mapaLigado,setMapaLigado]=useState(false);
+  // v149: volta do login do Google (agendor-proxy v18 → ?google=ok|recusado|expirado|falhou): avisa, limpa o endereço e abre a Configuração
+  useEffect(()=>{try{const u=new URL(window.location.href);const g=u.searchParams.get("google");if(!g)return;u.searchParams.delete("google");window.history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);
+    if(g==="ok"){try{localStorage.setItem("jc:gcal","1");}catch{}}
+    const M={ok:"Google Agenda conectado. As tarefas com prazo vão aparecer na agenda \"TeamCheck\" em até 5 minutos.",recusado:"Conexão com o Google Agenda cancelada.",expirado:"O pedido de conexão venceu (10 minutos). Toque em Conectar de novo.",falhou:"Não deu para conectar o Google Agenda. Tente de novo em instantes."};
+    setTimeout(()=>alert(M[g]||M.falhou),400);}catch{}},[]);
   useEffect(()=>{const h=(e)=>{e.preventDefault();setInstEvt(e);};window.addEventListener("beforeinstallprompt",h);return()=>window.removeEventListener("beforeinstallprompt",h);},[]);
   // v137: sem zoom no body — o celular tem layout próprio (≤ 640 px)
   useEffect(()=>{document.body.style.zoom="";},[]);
@@ -74,7 +79,7 @@ export default function App(){
     // visitas reconstruídas em versões antigas ficaram com UTC cru ("YYYY-MM-DD HH:MM:SS") — corrigir formato
     purged=purged.map(v=>(v.checkinTime&&v.checkinTime.includes(" ")&&!v.checkinTime.includes("T"))?{...v,d1:true,checkinTime:v.checkinTime.replace(" ","T")+"Z",checkoutTime:v.checkoutTime&&v.checkoutTime.includes(" ")?v.checkoutTime.replace(" ","T")+"Z":v.checkoutTime}:v);
     return purged;});const[active,setActive]=useState(()=>sL("jc:active",null));
-  const[tab,setTab]=useState(()=>{try{const sp=new URL(window.location.href).searchParams;if(sp.get("cliente"))return"crm_empresas";if(sp.get("pessoa"))return"crm_pessoas";}catch{}return"pdvs";});const[focusReq,setFocusReq]=useState(null);
+  const[tab,setTab]=useState(()=>{try{const sp=new URL(window.location.href).searchParams;if(sp.get("cliente"))return"crm_empresas";if(sp.get("pessoa"))return"crm_pessoas";if(sp.get("google"))return"config";}catch{}return"pdvs";});const[focusReq,setFocusReq]=useState(null);
   const[pessoaQ0]=useState(()=>{try{return new URL(window.location.href).searchParams.get("pessoa")||"";}catch{return"";}});
   const[crmBump,setCrmBump]=useState(0);// sinaliza mudanças no CRM (Agenda→feed Início)
   const[crmFocus,setCrmFocus]=useState(null);// abre a ficha de um cliente na aba Empresas
@@ -100,7 +105,7 @@ export default function App(){
   // SSO: sem sessão local mas com cookie "ses" (ex.: logou no Dashboard) → entra sozinho
   useEffect(()=>{if(token&&user)return;const c=readCookie("ses");if(!c)return;(async()=>{try{const r=await fetch(`${API}/me`,{headers:{"X-Session":c}});const d=await r.json().catch(()=>({}));if(r.ok&&d&&d.ok){setToken(c);const u={id:d.userId,name:d.name,role:d.role,email:d.email};setUser(u);sS("jc:session",c);sS("jc:user",u);}}catch{}})();},[]);
   // Auto-clear cache once after v13.5 upgrade to remove old corrupted cached responses
-  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v148")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v148","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
+  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v149")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v149","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
   // Auto-atualização v19: PWAs antigos seguram o service worker velho e mostram o app desatualizado.
   // Uma única vez por aparelho: limpa caches, desregistra o SW e recarrega — o servidor já serve a v19.
   useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v19")){(async()=>{localStorage.setItem("jc:cleaned_v19","1");try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}location.reload();}catch{}})();}},[]);
@@ -306,7 +311,7 @@ export default function App(){
       if(l.length&&recente&&!pendAvisadas.current.has(k)){pendAvisadas.current.add(k);setPendAlerta({org:active.orgName,itens:l});}});
     return()=>{vivo=false;};
   },[active?.orgId,active?.checkinTime,token]);// eslint-disable-line
-  const crmLog=(payload)=>{try{fetch(`${DASH_CRM}/api/crm/atividades`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify(payload)}).catch(()=>{});}catch{}};
+  const crmLog=(payload)=>{try{fetch(`${DASH_CRM}/api/crm/atividades`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(()=>{if(payload&&payload.due_em)gcalSync(token);}).catch(()=>{});}catch{}};
   const crmGps=(orgId,cnpj,g)=>{try{fetch(`${DASH_CRM}/api/crm/gps`,{method:"PUT",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({org_id:orgId,cnpj:cnpj||null,lat:g.lat,lng:g.lng,precisao:g.acc})}).catch(()=>{});}catch{}};
   // v74: atendimento a distância (sem check-in) — mesma janela do check-out, conferindo as pendências do cliente.
   // Grava como atividade do app (origem "teamcheck") com o tipo do contato; a Equipe conta como produtividade de escritório.

@@ -1,4 +1,14 @@
-// agendor-proxy — v17 (06/dez/2026)
+// agendor-proxy — v18 (11/dez/2026)
+// Novidade da v18 — TeamCheck → Google Agenda (guia "TeamCheck + Google Agenda: passo a passo", Opção A), em google.js:
+//   POST /api/google/conectar     (sessão) → { url } para o login do Google (escopo calendar.app.created)
+//   GET  /api/google/callback     (vem do Google) → grava o refresh token CIFRADO no D1 e cria a agenda "TeamCheck"
+//   GET  /api/google/status       (sessão) → { configurado, conectado, desde, erro, eventos, ultima }
+//   POST /api/google/sincronizar  (sessão) → espelha na hora as tarefas com prazo do usuário
+//   POST /api/google/desconectar  (sessão) → revoga no Google e apaga a conexão
+//   Cron "*/5 * * * *" → sincroniza todos os conectados. O e-mail de tarefas continua só no cron de seg/qua/sex.
+//   Tabelas novas google_conta e google_evento (criadas sozinhas). Nada existente é alterado.
+//   Sem GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_TOKEN_KEY: rotas respondem "não configurado" e o cron não faz nada.
+// --- v17 (06/dez/2026) ---
 // Novidade da v17 — CNPJ com letras (Receita, inscrições desde 31/07/2026), igual ao TeamCheck v141:
 //   cnpjLimpo(): maiúsculas e só 0-9/A-Z (CNPJ só de números fica exatamente como antes; texto que não forma
 //   CNPJ de 14 posições cai na regra antiga, só números). ?cnpj= aceita 12 posições alfanuméricas + 2 dígitos
@@ -150,6 +160,8 @@ function corsPara(request, env) {
 const SYNC_CHAVE_OK = /^[A-Za-z0-9_.:-]{1,120}$/;
 const SYNC_MAX_BYTES = 5 * 1024 * 1024;
 
+import { googleConfigurado, iniciarConexao, callback, sincronizarUsuario, sincronizarTodos, statusConta, desconectar } from "./google.js";
+
 export default {
   async fetch(request, env) {
     const corsOk = corsPara(request, env);
@@ -158,6 +170,24 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const ip = request.headers.get("CF-Connecting-IP") || "";
+
+    // ===== v18: Google Agenda =====
+    if (path === "/api/google/callback") return callback(request, env); // vem do Google (sem sessão; protegido pelo state de uso único)
+    if (path.startsWith("/api/google/")) {
+      const u = await sessaoUsuario(request, env);
+      if (!u || !u.userId) return json({ ok: false, erro: "sessão" }, cors, 401);
+      if (path === "/api/google/status") return json({ ok: true, ...(await statusConta(env, u.userId)) }, cors);
+      if (!googleConfigurado(env)) return json({ ok: false, erro: "Google Agenda ainda não configurado no servidor" }, cors, 503);
+      if (path === "/api/google/conectar" && request.method === "POST") return json({ ok: true, url: await iniciarConexao(env, u) }, cors);
+      if (path === "/api/google/sincronizar" && request.method === "POST") {
+        const c = await env.DASHBOARD_DB.prepare("SELECT * FROM google_conta WHERE user_id=? AND erro IS NULL").bind(u.userId).first();
+        if (!c) return json({ ok: false, erro: "não conectado" }, cors, 400);
+        try { return json({ ok: true, feitos: await sincronizarUsuario(env, c) }, cors); }
+        catch (e) { return json({ ok: false, erro: e.message }, cors, 502); }
+      }
+      if (path === "/api/google/desconectar" && request.method === "POST") { await desconectar(env, u.userId); return json({ ok: true }, cors); }
+      return json({ ok: false, erro: "rota" }, cors, 404);
+    }
 
     // ===== AUTH: login =====
     if (path === "/login") {
@@ -674,6 +704,11 @@ export default {
   // ===== CRON: e-mail de alerta de tarefas pendentes (segunda/quarta/sexta) =====
   // Acionador Cron: "0 11 * * 1,3,5"  (11:00 UTC = 07:00 em Cuiabá)
   async scheduled(event, env, ctx) {
+    // v18: cron de 5 em 5 minutos = só o Google Agenda. SEM este desvio o e-mail de tarefas sairia a cada 5 minutos.
+    // Trava extra: o e-mail só sai às 11:00 UTC de seg/qua/sex, mesmo que o painel escreva o cron de outro jeito.
+    const quando = new Date(event.scheduledTime || Date.now());
+    const horaDoEmail = quando.getUTCHours() === 11 && quando.getUTCMinutes() === 0 && [1, 3, 5].includes(quando.getUTCDay());
+    if (/\*\/5/.test(event.cron || "") || !horaDoEmail) { ctx.waitUntil(sincronizarTodos(env).catch(e => console.warn("gcal cron", e.message))); return; }
     ctx.waitUntil(enviarAlertasTarefas(env));
     // v10: limpeza do registro de tentativas
     ctx.waitUntil((async () => { try { await garantirTentativa(env); await env.DASHBOARD_DB.prepare("DELETE FROM auth_tentativa WHERE criado_em < datetime('now','-2 days')").run(); } catch (e) {} })());

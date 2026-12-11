@@ -1,7 +1,7 @@
 // TeamCheck — aba AgendaTab
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Check } from "lucide-react";
-import { DASH, toLocalDate, todayLocal, TYPES, USERS, S, fT, fD, crmFire, gcalUrl } from "../lib";
+import { DASH, toLocalDate, todayLocal, TYPES, USERS, S, fT, fD, crmFire, gcalUrl, gcalAuto, gcalSync } from "../lib";
 import { RefreshCw } from "lucide-react";
 import { LB, SegTabs, Chip, DateField, MonthCalendar, TarefaModal } from "../components";
 
@@ -20,8 +20,8 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
   const criarParticular=async()=>{if(!pTxt.trim()||!pData)return;setPLo(true);
     try{
       await fetch(`${DASH}/api/crm/atividades`,{method:"POST",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({tipo:"NOTA",texto:pTxt.trim(),origem:"particular",org_nome:"(Particular)",due_em:`${pData}T${pHora}:00-04:00`,user_id:user?.id,user_nome:user?.name})});
-      const u=gcalUrl({titulo:`🔒 ${pTxt.trim().slice(0,60)}`,detalhes:pTxt.trim(),inicio:`${pData}T${pHora}:00-04:00`});
-      if(u)window.open(u,"_blank","noopener");
+      if(gcalAuto())gcalSync(token);// v149: Google Agenda conectado → vai sozinho
+      else{const u=gcalUrl({titulo:`🔒 ${pTxt.trim().slice(0,60)}`,detalhes:pTxt.trim(),inicio:`${pData}T${pHora}:00-04:00`});if(u)window.open(u,"_blank","noopener");}
       setPTxt("");setShowPart(false);load();
     }catch(e){alert("Erro: "+e.message);}
     setPLo(false);};
@@ -43,14 +43,14 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
       const r=await fetch(`${DASH}/api/crm/tarefa-adiar`,{method:"PUT",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify({...corpo,due_em:`${date}T${time}:00-04:00`})});
       const d=await r.json().catch(()=>({}));
       if(!r.ok||!d.ok)throw new Error(d.erro||r.status);
-      setAdiando(null);setErr("Tarefa adiada!");await load();onCrmChange&&onCrmChange();
+      setAdiando(null);setErr("Tarefa adiada!");gcalSync(token);await load();onCrmChange&&onCrmChange();
     }catch(e){alert("Erro ao adiar: "+e.message);}
   };
   const markDone=async(t)=>{if(!confirm(`Finalizar "${t.text.slice(0,50)}..."?`))return;try{
     // v24: conclui só no D1 (fonte de verdade). Usa d1_id se houver, senao o id (agendor_id legado).
     const corpo=t.d1_id?{id:t.d1_id}:{agendor_id:t.id};
     try{await fetch(`${DASH}/api/crm/tarefa-concluir`,{method:"PUT",headers:{"X-Session":token,"Content-Type":"application/json"},body:JSON.stringify(corpo)});}catch(e){console.warn("concluir D1:",e);}
-    setTasks(prev=>prev.map(x=>x.id===t.id?{...x,done:true,finished:new Date().toISOString()}:x));setErr("Finalizada!");onCrmChange&&onCrmChange();
+    setTasks(prev=>prev.map(x=>x.id===t.id?{...x,done:true,finished:new Date().toISOString()}:x));setErr("Finalizada!");gcalSync(token);onCrmChange&&onCrmChange();
   }catch(e){console.warn("markDone:",e);alert("Erro: "+e.message);}};
   // Filters
   const today=todayLocal();const dow=new Date().getDay();const weekStart=toLocalDate(new Date(Date.now()-dow*86400000));const weekEnd=toLocalDate(new Date(Date.now()+(6-dow)*86400000));
@@ -89,7 +89,7 @@ function AgendaTab({visible,token,user,allOrgs,onCrmChange,bump}){
       <div style={{display:"flex",alignItems:"center",gap:10,marginTop:7,flexWrap:"wrap"}}>
         <span className="mono" style={{fontSize:11.5,fontWeight:600,color:t.done?S.td:t.due&&t.due.slice(0,10)<today?S.dng:S.td,textDecoration:t.done?"line-through":"none"}}>{t.due?`Prazo ${fD(t.due)} ${fT(t.due)}`:`Criada ${fD(t.created)}`}</span>
         {t.done&&t.finished&&<><span style={{width:3,height:3,borderRadius:"50%",background:S.td}}/><span className="mono" style={{fontSize:11.5,color:S.ok}}>Finalizada {fD(t.finished)}</span></>}
-        {!t.done&&t.due&&<a href={gcalUrl({titulo:`${t.type||"Tarefa"} — ${t.org||""}`,detalhes:t.text||"",inicio:t.due,local:t.org||""})||"#"} target="_blank" rel="noopener" title="Adicionar ao Google Agenda" className="jc-alvo" style={{fontSize:11,fontWeight:600,color:S.pl,textDecoration:"none",border:`1px solid ${S.brd}`,borderRadius:"var(--r-tag)",padding:"2px 8px"}}>Google Agenda</a>}
+        {!t.done&&t.due&&!gcalAuto()&&<a href={gcalUrl({titulo:`${t.type||"Tarefa"} — ${t.org||""}`,detalhes:t.text||"",inicio:t.due,local:t.org||""})||"#"} target="_blank" rel="noopener" title="Adicionar ao Google Agenda" className="jc-alvo" style={{fontSize:11,fontWeight:600,color:S.pl,textDecoration:"none",border:`1px solid ${S.brd}`,borderRadius:"var(--r-tag)",padding:"2px 8px"}}>Google Agenda</a>}
         {!t.done&&<button onClick={()=>{const base=t.due?new Date(new Date(t.due).getTime()+86400000):new Date(Date.now()+86400000);const d=toLocalDate(base);const hr=t.due?(t.due.slice(11,16)||"09:00"):"09:00";setAdiando(adiando&&adiando.key===t.id?null:{key:t.id,date:d,time:hr});}} title="Adiar esta tarefa" style={{fontSize:11,fontWeight:600,color:S.gold,background:"transparent",border:`1px solid ${S.gold}66`,borderRadius:"var(--r-ctl)",padding:"2px 8px",cursor:"pointer"}}>Adiar</button>}
       </div>
       {adiando&&adiando.key===t.id&&<div style={{display:"flex",gap:8,alignItems:"center",marginTop:8,flexWrap:"wrap"}}>
