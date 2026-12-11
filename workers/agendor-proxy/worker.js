@@ -1,4 +1,5 @@
-// agendor-proxy — v19 (11/dez/2026)
+// agendor-proxy — v20 (11/dez/2026)
+// Novidade da v20 — Google Agenda: tarefas da Juvina (origem agente-whatsapp) entram no espelho; lembrete de 1 hora.
 // Novidade da v19 — alinhamento com a sessão da Juvina (regra nova do Google para agentes de IA, 01/02/2027):
 //   /api/google/* (menos o callback) só atende o TeamCheck no navegador: exige Origin do app. Chamada de servidor
 //   (Juvina, Íris, outro robô) → 403. Status devolve o motivo do erro do Google; evento com horário -04:00.

@@ -1,4 +1,7 @@
-// google.js — TeamCheck → Google Agenda (agendor-proxy v19, 11/dez/2026)
+// google.js — TeamCheck → Google Agenda (agendor-proxy v20, 11/dez/2026)
+// v20 (adendo da sessão da Juvina, 11/12 12h45): espelha também as tarefas que a Juvina grava (origem 'agente-whatsapp')
+//   e as antigas 'teamcheck' — o mesmo que a Agenda do TeamCheck mostra. Lembrete explícito de 1 hora antes (decisão do
+//   Jordan): agenda nova criada por API não traz lembrete padrão. Tarefa concluída não avisa.
 // v19 (alinhamento com a sessão da Juvina, 11/12 12h30): o TeamCheck NÃO é agente de IA — espelho automático por regra
 //   fixa, pela API REST, com projeto/cliente OAuth próprios ("TeamCheck Agenda", sem a marca de agente). As rotas só
 //   atendem o app no navegador (Origin do TeamCheck); chamada de servidor (Juvina, Íris, outro robô) recebe 403.
@@ -12,7 +15,8 @@
 const ESCOPOS = "https://www.googleapis.com/auth/calendar.app.created";
 const TZ = "America/Cuiaba";
 const CAL = "https://www.googleapis.com/calendar/v3";
-const ORIGENS_TAREFA = ["tarefa", "particular"];
+const ORIGENS_TAREFA = ["tarefa", "particular", "agente-whatsapp", "teamcheck"];
+const LEMBRETE_MIN = 60; // aviso no celular 1 hora antes (Jordan, 11/12)
 const LIMITE_RODADA = 40; // chamadas ao Google por execução (o resto vai na próxima rodada de 5 min)
 
 export function googleConfigurado(env) {
@@ -192,7 +196,7 @@ function montarEvento(a) {
     start: { dateTime: isoCuiaba(inicio), timeZone: TZ },
     end: { dateTime: isoCuiaba(fim), timeZone: TZ },
     status: "confirmed",
-    reminders: { useDefault: true },
+    reminders: a.concluida ? { useDefault: false, overrides: [] } : { useDefault: false, overrides: [{ method: "popup", minutes: LEMBRETE_MIN }] },
     extendedProperties: { private: { teamcheck_id: String(a.id) } },
   };
 }
