@@ -1,4 +1,8 @@
-// agendor-proxy — v18 (11/dez/2026)
+// agendor-proxy — v19 (11/dez/2026)
+// Novidade da v19 — alinhamento com a sessão da Juvina (regra nova do Google para agentes de IA, 01/02/2027):
+//   /api/google/* (menos o callback) só atende o TeamCheck no navegador: exige Origin do app. Chamada de servidor
+//   (Juvina, Íris, outro robô) → 403. Status devolve o motivo do erro do Google; evento com horário -04:00.
+// --- v18 (11/dez/2026) ---
 // Novidade da v18 — TeamCheck → Google Agenda (guia "TeamCheck + Google Agenda: passo a passo", Opção A), em google.js:
 //   POST /api/google/conectar     (sessão) → { url } para o login do Google (escopo calendar.app.created)
 //   GET  /api/google/callback     (vem do Google) → grava o refresh token CIFRADO no D1 e cria a agenda "TeamCheck"
@@ -174,6 +178,10 @@ export default {
     // ===== v18: Google Agenda =====
     if (path === "/api/google/callback") return callback(request, env); // vem do Google (sem sessão; protegido pelo state de uso único)
     if (path.startsWith("/api/google/")) {
+      // v19: só o app TeamCheck no navegador (nenhuma IA chama o Google por aqui; a Juvina só grava tarefa no D1)
+      const origemApp = request.headers.get("Origin") || "";
+      if (!["https://teamcheck.jordanmt.com", "https://jordan-checkin.vercel.app", "http://localhost:5173"].includes(origemApp))
+        return json({ ok: false, erro: "Esta rota é só do app TeamCheck" }, cors, 403);
       const u = await sessaoUsuario(request, env);
       if (!u || !u.userId) return json({ ok: false, erro: "sessão" }, cors, 401);
       if (path === "/api/google/status") return json({ ok: true, ...(await statusConta(env, u.userId)) }, cors);

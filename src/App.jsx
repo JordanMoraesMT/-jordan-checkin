@@ -54,10 +54,10 @@ export default function App(){
   useEffect(()=>{document.documentElement.dataset.theme=sL("jc:theme","dark");let m=document.querySelector("meta[name=theme-color]");if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);}m.content=sL("jc:theme","dark")==="light"?"#0578A6":"#045B82";},[]);
   const[instEvt,setInstEvt]=useState(null);const[mapaLigado,setMapaLigado]=useState(false);
   // v149: volta do login do Google (agendor-proxy v18 → ?google=ok|recusado|expirado|falhou): avisa, limpa o endereço e abre a Configuração
-  useEffect(()=>{try{const u=new URL(window.location.href);const g=u.searchParams.get("google");if(!g)return;u.searchParams.delete("google");window.history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);
+  useEffect(()=>{try{const u=new URL(window.location.href);const g=u.searchParams.get("google");if(!g)return;const motivo=u.searchParams.get("motivo")||"";u.searchParams.delete("google");u.searchParams.delete("motivo");window.history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);
     if(g==="ok"){try{localStorage.setItem("jc:gcal","1");}catch{}}
     const M={ok:"Google Agenda conectado. As tarefas com prazo vão aparecer na agenda \"TeamCheck\" em até 5 minutos.",recusado:"Conexão com o Google Agenda cancelada.",expirado:"O pedido de conexão venceu (10 minutos). Toque em Conectar de novo.",falhou:"Não deu para conectar o Google Agenda. Tente de novo em instantes."};
-    setTimeout(()=>alert(M[g]||M.falhou),400);}catch{}},[]);
+    setTimeout(()=>alert((M[g]||M.falhou)+(motivo&&g!=="ok"?`\nMotivo: ${motivo}.`:"")),400);}catch{}},[]);
   useEffect(()=>{const h=(e)=>{e.preventDefault();setInstEvt(e);};window.addEventListener("beforeinstallprompt",h);return()=>window.removeEventListener("beforeinstallprompt",h);},[]);
   // v137: sem zoom no body — o celular tem layout próprio (≤ 640 px)
   useEffect(()=>{document.body.style.zoom="";},[]);
@@ -105,7 +105,7 @@ export default function App(){
   // SSO: sem sessão local mas com cookie "ses" (ex.: logou no Dashboard) → entra sozinho
   useEffect(()=>{if(token&&user)return;const c=readCookie("ses");if(!c)return;(async()=>{try{const r=await fetch(`${API}/me`,{headers:{"X-Session":c}});const d=await r.json().catch(()=>({}));if(r.ok&&d&&d.ok){setToken(c);const u={id:d.userId,name:d.name,role:d.role,email:d.email};setUser(u);sS("jc:session",c);sS("jc:user",u);}}catch{}})();},[]);
   // Auto-clear cache once after v13.5 upgrade to remove old corrupted cached responses
-  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v149")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v149","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
+  useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v150")){(async()=>{try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}}catch{}localStorage.setItem("jc:cleaned_v150","1");if(token&&user)setTimeout(()=>doSync(),500);})();}},[]);
   // Auto-atualização v19: PWAs antigos seguram o service worker velho e mostram o app desatualizado.
   // Uma única vez por aparelho: limpa caches, desregistra o SW e recarrega — o servidor já serve a v19.
   useEffect(()=>{if(!localStorage.getItem("jc:cleaned_v19")){(async()=>{localStorage.setItem("jc:cleaned_v19","1");try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}if("serviceWorker" in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();}location.reload();}catch{}})();}},[]);

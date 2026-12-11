@@ -1,4 +1,8 @@
-// google.js — TeamCheck → Google Agenda (agendor-proxy v18, 11/dez/2026)
+// google.js — TeamCheck → Google Agenda (agendor-proxy v19, 11/dez/2026)
+// v19 (alinhamento com a sessão da Juvina, 11/12 12h30): o TeamCheck NÃO é agente de IA — espelho automático por regra
+//   fixa, pela API REST, com projeto/cliente OAuth próprios ("TeamCheck Agenda", sem a marca de agente). As rotas só
+//   atendem o app no navegador (Origin do TeamCheck); chamada de servidor (Juvina, Íris, outro robô) recebe 403.
+//   Evento gravado com horário de Cuiabá (-04:00) + timeZone America/Cuiaba. Erro do Google vira motivo legível no status.
 // Guia "TeamCheck + Google Agenda: passo a passo" (Opção A). Cada usuário que conectar ganha uma agenda
 // própria chamada "TeamCheck" na conta Google dele, e o Worker espelha nela as tarefas com prazo do D1
 // (crm_atividade, origem 'tarefa' ou 'particular'): criar, adiar, concluir (✔ no título) e excluir.
@@ -66,6 +70,21 @@ async function gapi(token, metodo, caminho, corpo) {
   return d;
 }
 
+// ---------- motivo legível dos erros do Google (vai para google_conta.erro como "reconectar|<motivo>") ----------
+export function motivoGoogle(e) {
+  const m = String(e?.message || e || "");
+  if (/has not been used|is disabled|accessNotConfigured|API.*(not|não).*(enabled|ativad)/i.test(m)) return "a Google Calendar API não está ativada no projeto TeamCheck Agenda";
+  if (/insufficient|scope|ACCESS_TOKEN_SCOPE/i.test(m)) return "a permissão da agenda não foi marcada na tela do Google";
+  if (/invalid_grant/i.test(m)) return "o acesso venceu ou foi retirado na conta Google";
+  if (/invalid_client|unauthorized_client/i.test(m)) return "o ID ou a chave secreta do cliente no Cloudflare não confere com o Google Cloud";
+  if (/redirect_uri/i.test(m)) return "o endereço de retorno no Google Cloud não é https://teamcheck-api.jordanmt.com/api/google/callback";
+  if (/not ?found/i.test(m)) return "a agenda TeamCheck foi apagada no Google";
+  return m.slice(0, 140) || "erro do Google";
+}
+async function marcaReconectar(env, userId, motivo) {
+  await env.DASHBOARD_DB.prepare("UPDATE google_conta SET erro=? WHERE user_id=?").bind("reconectar|" + motivo, userId).run();
+}
+
 // ---------- 1) início do login Google (state aleatório, 10 min, uso único) ----------
 export async function iniciarConexao(env, u) {
   const state = crypto.randomUUID();
@@ -88,7 +107,7 @@ export async function iniciarConexao(env, u) {
 export async function callback(request, env) {
   const url = new URL(request.url);
   const destino = env.TEAMCHECK_URL || "https://teamcheck.jordanmt.com";
-  const volta = q => Response.redirect(destino + "/?google=" + q, 302);
+  const volta = (q, motivo) => Response.redirect(destino + "/?google=" + q + (motivo ? "&motivo=" + encodeURIComponent(motivo) : ""), 302);
   if (!googleConfigurado(env)) return volta("falhou");
   if (url.searchParams.get("error")) return volta("recusado");
   const state = url.searchParams.get("state") || "";
@@ -106,7 +125,7 @@ export async function callback(request, env) {
       grant_type: "authorization_code",
     });
     const t = await r.json().catch(() => ({}));
-    if (!r.ok || !t.refresh_token || !t.access_token) { console.warn("gcal callback token", r.status, t.error || ""); return volta("falhou"); }
+    if (!r.ok || !t.refresh_token || !t.access_token) { console.warn("gcal callback token", r.status, t.error || ""); return volta("falhou", motivoGoogle(t.error || t.error_description || r.status)); }
     await garantirGoogle(env);
     const DB = env.DASHBOARD_DB;
     const atual = await DB.prepare("SELECT agenda_id FROM google_conta WHERE user_id=?").bind(userId).first();
@@ -127,7 +146,7 @@ export async function callback(request, env) {
     return volta("ok");
   } catch (e) {
     console.warn("gcal callback", e.status || "", e.message);
-    return volta("falhou");
+    return volta("falhou", motivoGoogle(e));
   }
 }
 
@@ -141,8 +160,8 @@ async function tokenAcesso(env, conta) {
   });
   const t = await r.json().catch(() => ({}));
   if (!r.ok) {
-    if (t.error === "invalid_grant") // acesso revogado ou vencido: precisa reconectar
-      await env.DASHBOARD_DB.prepare("UPDATE google_conta SET erro='reconectar' WHERE user_id=?").bind(conta.user_id).run();
+    if (t.error === "invalid_grant" || t.error === "invalid_client" || t.error === "unauthorized_client") // precisa reconectar (ou corrigir as chaves)
+      await marcaReconectar(env, conta.user_id, motivoGoogle(t.error));
     throw new Error("token: " + (t.error || r.status));
   }
   return t.access_token;
@@ -155,6 +174,11 @@ function dataCuiaba(s) {
   if (t.length === 10) t += "T09:00:00";   // só data: 09h
   return new Date(t + "-04:00");            // Cuiabá, sem horário de verão
 }
+// "2026-12-12T10:00:00-04:00" (Cuiabá, sem horário de verão) — nunca UTC solto
+function isoCuiaba(d) {
+  const l = new Date(d.getTime() - 4 * 3600000).toISOString().slice(0, 19);
+  return l + "-04:00";
+}
 function montarEvento(a) {
   const inicio = dataCuiaba(a.due_em);
   const fim = new Date(inicio.getTime() + 60 * 60000); // 1 hora
@@ -165,8 +189,8 @@ function montarEvento(a) {
     summary: titulo,
     description: (a.texto || "") + "\n\nCriado pelo TeamCheck. Altere no TeamCheck: mudanças feitas aqui são sobrescritas.",
     location: particular ? undefined : (a.org_nome || undefined),
-    start: { dateTime: inicio.toISOString(), timeZone: TZ },
-    end: { dateTime: fim.toISOString(), timeZone: TZ },
+    start: { dateTime: isoCuiaba(inicio), timeZone: TZ },
+    end: { dateTime: isoCuiaba(fim), timeZone: TZ },
     status: "confirmed",
     reminders: { useDefault: true },
     extendedProperties: { private: { teamcheck_id: String(a.id) } },
@@ -222,8 +246,9 @@ export async function sincronizarUsuario(env, conta, orc = { resta: LIMITE_RODAD
       feitos++;
     } catch (e) {
       console.warn("gcal tarefa", chaveId, e.status || "", e.message);
-      if (e.status === 401 || (e.status === 404 && /calendar/i.test(e.message || ""))) { // agenda apagada ou acesso perdido
-        await DB.prepare("UPDATE google_conta SET erro='reconectar' WHERE user_id=?").bind(conta.user_id).run();
+      // acesso perdido, API desligada, permissão faltando ou agenda apagada: para e pede para reconectar, com o motivo
+      if (e.status === 401 || e.status === 403 || e.status === 404) {
+        await marcaReconectar(env, conta.user_id, motivoGoogle(e));
         break;
       }
     }
@@ -248,7 +273,8 @@ export async function statusConta(env, userId) {
   await garantirGoogle(env);
   const c = await env.DASHBOARD_DB.prepare("SELECT conectado_em, erro FROM google_conta WHERE user_id=?").bind(userId).first();
   const n = c ? await env.DASHBOARD_DB.prepare("SELECT count(*) n, max(sincronizado_em) ult FROM google_evento WHERE user_id=?").bind(userId).first() : null;
-  return c ? { configurado: true, conectado: !c.erro, desde: c.conectado_em, erro: c.erro, eventos: n?.n || 0, ultima: n?.ult || null } : { configurado: true, conectado: false };
+  const [erro, motivo] = String(c?.erro || "").split("|");
+  return c ? { configurado: true, conectado: !c.erro, desde: c.conectado_em, erro: erro || null, motivo: motivo || null, eventos: n?.n || 0, ultima: n?.ult || null } : { configurado: true, conectado: false };
 }
 
 export async function desconectar(env, userId) {

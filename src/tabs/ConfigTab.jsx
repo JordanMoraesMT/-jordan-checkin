@@ -28,7 +28,7 @@ function GoogleAgendaCard({token}){
       <p style={{fontSize:12,color:S.ts,margin:"0 0 10px",lineHeight:1.5}}>As tarefas com prazo vão sozinhas para a agenda "TeamCheck" (em até 5 minutos; na hora, quando você cria, adia ou conclui por aqui). {st.eventos?`${st.eventos} no Google${st.ultima?` · última atualização ${fData(st.ultima)}`:""}.`:""}</p>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button disabled={lo} onClick={sincronizar} style={btn(true)}>Sincronizar agora</button><button disabled={lo} onClick={desconectar} style={btn(false)}>Desconectar</button></div>
     </>:<>
-      <p style={{fontSize:12,color:S.ts,margin:"0 0 10px",lineHeight:1.5}}>{st.erro==="reconectar"?"O Google pediu uma nova autorização (acesso vencido ou retirado). Conecte de novo para voltar a atualizar a agenda.":"Cria a agenda \"TeamCheck\" na sua conta Google e coloca nela as tarefas com prazo. O TeamCheck não lê nem altera seus outros compromissos."}</p>
+      <p style={{fontSize:12,color:S.ts,margin:"0 0 10px",lineHeight:1.5}}>{st.erro==="reconectar"?`O Google recusou: ${st.motivo||"acesso vencido ou retirado"}. Depois de corrigir, conecte de novo para voltar a atualizar a agenda.`:"Cria a agenda \"TeamCheck\" na sua conta Google e coloca nela as tarefas com prazo. O TeamCheck não lê nem altera seus outros compromissos."}</p>
       <button disabled={lo} onClick={conectar} style={btn(true)}>{st.erro==="reconectar"?"Reconectar Google Agenda":"Conectar Google Agenda"}</button>
     </>}
     {msg&&<p style={{fontSize:12,color:S.ts,margin:"8px 0 0"}}>{msg}</p>}
@@ -153,7 +153,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
     <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"16px 18px", boxShadow: "var(--card-shadow)"}}>
       <p style={{fontSize:12.5,color:S.t2,margin:0}}>{orgs.length} clientes · {visits.length} visitas · {Object.keys(plocs).length} GPS</p>
       <p className="mono" style={{fontSize:11.5,color:syncStatus.startsWith?.("Erro")?S.dng:S.pl,margin:"6px 0 0"}}>Sync {syncStatus||"aguardando..."}</p>
-      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v149</p>
+      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v150</p>
     </div>
     </div>
     <ProgressBar active={syncing||histLoading||shareLoading} msg={syncing?syncMsg:histLoading?"Carregando historico...":"Enviando GPS..."}/>
