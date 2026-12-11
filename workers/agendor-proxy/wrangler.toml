@@ -18,8 +18,9 @@ keep_vars = true
 MAIL_FROM = "TeamCheck <nao-responda@send.jordanmt.com>"
 # v10: sync (?sync=) e CNPJ (?cnpj=) só com sessão válida (TeamCheck v120+ manda X-Session)
 SYNC_EXIGE_SESSAO = "1"
-# v18: Google Agenda. O ID do cliente OAuth não é segredo: entra aqui quando o Jordan criar no Google Cloud
-# (ou como variável no painel). Segredos GOOGLE_CLIENT_SECRET e GOOGLE_TOKEN_KEY: só com "wrangler secret put".
+# v18: Google Agenda. Segredos GOOGLE_CLIENT_SECRET e GOOGLE_TOKEN_KEY ficam só no painel (Segredo) — nunca aqui.
+# v20 (11/12): ID do cliente OAuth "TeamCheck Agenda (sem IA)", projeto teamcheck-agenda. Não é segredo.
+GOOGLE_CLIENT_ID = "805923428832-0e1b9lpdstgdcujb4h9fcme120vbmi1a.apps.googleusercontent.com"
 GOOGLE_REDIRECT_URI = "https://teamcheck-api.jordanmt.com/api/google/callback"
 TEAMCHECK_URL = "https://teamcheck.jordanmt.com"
 
