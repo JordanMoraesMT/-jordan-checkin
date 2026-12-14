@@ -4,6 +4,7 @@ import { InterruptorSugestao } from "../proximidade";
 import { HOMES, TZ, S, DASH, API, csv, getBase, getEnd, sL, sS, normBusca, syncFetch } from "../lib";
 import { HotelGeoInput, ProgressBar } from "../components";
 import { ConfigCatalogos } from "./ConfigCatalogos";
+import { ContatosIndustrias } from "./ContatosIndustrias";
 import { cnpjLimpo } from "../cnpj.js";
 
 // v149: Google Agenda automático (agendor-proxy v18). Cada usuário conecta a própria conta Google; o servidor cria
@@ -76,7 +77,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
   const[tema,setTema]=useState(()=>sL("jc:theme","dark"));
   const trocaTema=(t)=>{setTema(t);sS("jc:theme",t);document.documentElement.dataset.theme=t;};
   const isAdmin=user?.id===743088;
-  const[sub,setSub]=useState("acoes"); // acoes | cadastros
+  const[sub,setSub]=useState("acoes"); // acoes | cadastros | contatos (v151: contatos das indústrias, todos veem)
   const jaInstalado=window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches;
   const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   // v43: reconstrói o GPS dos clientes a partir das coordenadas das visitas de campo (KV visits_*)
@@ -127,11 +128,11 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
     else alert("No Android (Chrome): toque nos 3 pontinhos ⋮ e depois em \"Instalar aplicativo\" (ou \"Adicionar à tela inicial\").\nNo computador: ícone de instalação na barra de endereço.");
   };
   return(<div>
-    {isAdmin&&<div style={{display:"flex",gap:5,background:S.cl,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:4,marginBottom:16,maxWidth:420}}>
-      {[["acoes","Ações & Sync"],["cadastros","Cadastros"]].map(([id,l])=>
+    {<div style={{display:"flex",gap:5,background:S.cl,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:4,marginBottom:16,maxWidth:560}}>
+      {[["acoes","Ações & Sync"],...(isAdmin?[["cadastros","Cadastros"]]:[]),["contatos","Contatos das indústrias"]].map(([id,l])=>
         <button key={id} onClick={()=>setSub(id)} style={{flex:1,textAlign:"center",padding:"9px 6px",borderRadius:"var(--r-ctl)",fontSize:13,fontWeight:sub===id?600:500,background:sub===id?"var(--card-solid)":"transparent",color:sub===id?S.pl:S.ts,boxShadow:"none",border:"none",cursor:"pointer"}}>{l}</button>)}
     </div>}
-    {isAdmin&&sub==="cadastros"?<ConfigCatalogos token={token}/>:<div>
+    {sub==="contatos"?<ContatosIndustrias token={token}/>:isAdmin&&sub==="cadastros"?<ConfigCatalogos token={token}/>:<div>
     <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"1rem",marginBottom:12,boxShadow:S.shadow}}>
       <p style={{fontSize:13,fontWeight:700,color:S.txt,margin:"0 0 8px"}}>Tema</p>
       <div style={{display:"flex",gap:8}}>
@@ -153,7 +154,7 @@ function ConfigTab({instEvt,sugLigado,setSugLigado,user,orgs,allOrgs,token,visit
     <div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"16px 18px", boxShadow: "var(--card-shadow)"}}>
       <p style={{fontSize:12.5,color:S.t2,margin:0}}>{orgs.length} clientes · {visits.length} visitas · {Object.keys(plocs).length} GPS</p>
       <p className="mono" style={{fontSize:11.5,color:syncStatus.startsWith?.("Erro")?S.dng:S.pl,margin:"6px 0 0"}}>Sync {syncStatus||"aguardando..."}</p>
-      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v150</p>
+      <p className="mono" style={{fontSize:11,color:S.td,margin:"3px 0 0"}}>User {user?.id} · Polling 15s · TZ Cuiabá · v151</p>
     </div>
     </div>
     <ProgressBar active={syncing||histLoading||shareLoading} msg={syncing?syncMsg:histLoading?"Carregando historico...":"Enviando GPS..."}/>

@@ -1,4 +1,8 @@
-// agendor-proxy — v20 (11/dez/2026)
+// agendor-proxy — v21 (13/dez/2026)
+// Novidade da v21 — Contatos das indústrias (instrução da sessão Máquina da Íris, 13/12), em contatos.js:
+//   GET/POST/PATCH /api/industria-contatos sobre a tabela industria_contato (a mesma da Juvina). Sessão obrigatória;
+//   gravar só administrador; a área "Comissões" nunca vai para o vendedor. Nunca apaga (ativo=0).
+// --- v20 (11/dez/2026) ---
 // Novidade da v20 — Google Agenda: tarefas da Juvina (origem agente-whatsapp) entram no espelho; lembrete de 1 hora.
 // Novidade da v19 — alinhamento com a sessão da Juvina (regra nova do Google para agentes de IA, 01/02/2027):
 //   /api/google/* (menos o callback) só atende o TeamCheck no navegador: exige Origin do app. Chamada de servidor
@@ -157,7 +161,7 @@ const ORIGENS = [
 function corsPara(request, env) {
   const o = request.headers.get("Origin") || "";
   const extra = String(env.CORS_EXTRA || "").split(",").map(s => s.trim()).filter(Boolean);
-  const base = { "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Session", "Vary": "Origin" };
+  const base = { "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Session", "Vary": "Origin" };
   if (!o) return base;                                     // servidor→servidor: CORS não se aplica
   if (ORIGENS.includes(o) || extra.includes(o) || o.startsWith("chrome-extension://")) return { ...base, "Access-Control-Allow-Origin": o };
   return null;                                             // origem desconhecida
@@ -166,6 +170,7 @@ const SYNC_CHAVE_OK = /^[A-Za-z0-9_.:-]{1,120}$/;
 const SYNC_MAX_BYTES = 5 * 1024 * 1024;
 
 import { googleConfigurado, iniciarConexao, callback, sincronizarUsuario, sincronizarTodos, statusConta, desconectar } from "./google.js";
+import { listar as listarContatos, criar as criarContato, alterar as alterarContato } from "./contatos.js";
 
 export default {
   async fetch(request, env) {
@@ -196,6 +201,23 @@ export default {
       }
       if (path === "/api/google/desconectar" && request.method === "POST") { await desconectar(env, u.userId); return json({ ok: true }, cors); }
       return json({ ok: false, erro: "rota" }, cors, 404);
+    }
+
+    // ===== v21: Contatos das indústrias (tabela industria_contato, fonte única com a Juvina) =====
+    if (path === "/api/industria-contatos") {
+      const u = await sessaoUsuario(request, env);
+      if (!u) return json({ ok: false, erro: "sessão" }, cors, 401);
+      const admin = u.role === "admin";
+      try {
+        if (request.method === "GET") return json({ ok: true, ...(await listarContatos(env, admin)) }, cors);
+        if (!admin) return json({ ok: false, erro: "Só o administrador altera contatos das indústrias." }, cors, 403);
+        let b; try { b = await request.json(); } catch { return json({ ok: false, erro: "json inválido" }, cors, 400); }
+        const quem = u.name || u.email;
+        const r = request.method === "POST" ? await criarContato(env, b, quem)
+                : request.method === "PATCH" ? await alterarContato(env, b, quem)
+                : { status: 405, body: { ok: false, erro: "método" } };
+        return json(r.body, cors, r.status);
+      } catch (e) { return json({ ok: false, erro: "Erro no servidor: " + e.message }, cors, 500); }
     }
 
     // ===== AUTH: login =====
