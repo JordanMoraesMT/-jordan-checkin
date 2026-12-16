@@ -21,8 +21,8 @@ SYNC_EXIGE_SESSAO = "1"
 # v18: Google Agenda. Segredos GOOGLE_CLIENT_SECRET e GOOGLE_TOKEN_KEY ficam só no painel (Segredo) — nunca aqui.
 # v20 (11/12): ID do cliente OAuth "TeamCheck Agenda (sem IA)", projeto teamcheck-agenda. Não é segredo.
 # v22 (16/12/2026): PONTO do vendedor. As rotas /api/ponto/* só criam as tabelas e funcionam com PONTO_LIBERADO = "1".
-# Deixar DESLIGADO até o OK do Jordan ao esquema (RETORNO_TEAMCHECK_ponto_jornada_descontos.md). Para liberar, trocar "0" por "1".
-PONTO_LIBERADO = "0"
+# Liberado em 16/12/2026 com o OK do Jordan ao esquema (RETORNO_TEAMCHECK_ponto_jornada_descontos.md).
+PONTO_LIBERADO = "1"
 GOOGLE_CLIENT_ID = "805923428832-0e1b9lpdstgdcujb4h9fcme120vbmi1a.apps.googleusercontent.com"
 GOOGLE_REDIRECT_URI = "https://teamcheck-api.jordanmt.com/api/google/callback"
 TEAMCHECK_URL = "https://teamcheck.jordanmt.com"
