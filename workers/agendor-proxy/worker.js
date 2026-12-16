@@ -1,4 +1,9 @@
-// agendor-proxy — v21 (13/dez/2026)
+// agendor-proxy — v22 (16/dez/2026)
+// Novidade da v22 — PONTO do vendedor (instrução "RH — escala 5x2 do Alisson", 16/12), em ponto.js:
+//   /api/ponto/marcar · dados · comprovantes · solicitacao · anexo · ciencia (sessão) e ajuste · abono · escala · escala-mes ·
+//   solicitacoes (só admin). Hora oficial = do servidor; offline vale a hora do aparelho marcada "offline". NSR sequencial.
+//   TRAVA: sem PONTO_LIBERADO="1" responde 503 e não cria tabela nenhuma (esquema aguarda o OK do Jordan).
+// --- v21 (13/dez/2026) ---
 // Novidade da v21 — Contatos das indústrias (instrução da sessão Máquina da Íris, 13/12), em contatos.js:
 //   GET/POST/PATCH /api/industria-contatos sobre a tabela industria_contato (a mesma da Juvina). Sessão obrigatória;
 //   gravar só administrador; a área "Comissões" nunca vai para o vendedor. Nunca apaga (ativo=0).
@@ -171,6 +176,7 @@ const SYNC_MAX_BYTES = 5 * 1024 * 1024;
 
 import { googleConfigurado, iniciarConexao, callback, sincronizarUsuario, sincronizarTodos, statusConta, desconectar } from "./google.js";
 import { listar as listarContatos, criar as criarContato, alterar as alterarContato } from "./contatos.js";
+import { rotaPonto } from "./ponto.js";
 
 export default {
   async fetch(request, env) {
@@ -218,6 +224,14 @@ export default {
                 : { status: 405, body: { ok: false, erro: "método" } };
         return json(r.body, cors, r.status);
       } catch (e) { return json({ ok: false, erro: "Erro no servidor: " + e.message }, cors, 500); }
+    }
+
+    // ===== v22: PONTO do vendedor (marcações, ajustes, abonos, escala, espelho) — trava PONTO_LIBERADO até o OK do esquema =====
+    if (path.startsWith("/api/ponto/")) {
+      const u = await sessaoUsuario(request, env);
+      if (!u) return json({ ok: false, erro: "sessão" }, cors, 401);
+      try { return await rotaPonto(request, env, url, u, json, cors); }
+      catch (e) { return json({ ok: false, erro: "Erro no servidor: " + e.message }, cors, 500); }
     }
 
     // ===== AUTH: login =====

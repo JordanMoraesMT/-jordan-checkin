@@ -1,4 +1,4 @@
-// TeamCheck v138 — jornada IDEAL (lei que acaba com a escala 6×1).
+// TeamCheck v138 — jornada IDEAL (lei que acaba com a escala 6×1). v152: escala 5×2 desde 16/12/2026.
 // O cálculo da jornada trabalhada NÃO muda (lib.jornadaDia, regra v112 = Dashboard v342).
 // Aqui fica só a jornada ideal, para comparar trabalhado × ideal no Relatório.
 //
@@ -11,9 +11,13 @@
 // o JSON [{"desde":"AAAA-MM-DD","dias":[dom,seg,ter,qua,qui,sex,sab] em minutos}, …]. O app lê no sync
 // (lib.loadCatalogos → definirJornadaIdeal). Sem cadastro, vale a tabela abaixo.
 
+// v152 (instrução "RH — escala 5x2 do Alisson", 16/12/2026): desde 16/12/2026 a escala é 5x2 — seg a sex 8h24
+// (08:00–12:00 e 13:00–17:24), sábado e domingo repouso, 42 h. A divisão antiga (seg a sex 8 h + sábado 2 h) vale só
+// para as datas anteriores. O limite de 40 h desde 16/12/2027 ainda não tem escala definida pelo Jordan: quando ele
+// definir, entra aqui (ou no cadastro jornada_ideal) com "desde": "2027-12-16".
 export const JORNADA_IDEAL_PADRAO = [
-  { desde: "2000-01-01", dias: [0, 480, 480, 480, 480, 480, 120] }, // 42 h
-  { desde: "2027-12-16", dias: [0, 480, 480, 480, 480, 480, 0] },   // 40 h — fim da escala 6×1
+  { desde: "2000-01-01", dias: [0, 480, 480, 480, 480, 480, 120] }, // 42 h (6×1: seg a sex 8 h, sáb 2 h)
+  { desde: "2026-12-16", dias: [0, 504, 504, 504, 504, 504, 0] },   // 42 h (5×2: seg a sex 8h24, sáb 0)
 ];
 
 const RX_DATA = /^\d{4}-\d{2}-\d{2}$/;

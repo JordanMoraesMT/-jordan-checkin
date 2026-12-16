@@ -1,12 +1,14 @@
 // TeamCheck — aba RelatorioTab
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Pencil } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { toLocalDate, todayLocal, USERS, S, PC, fT, fD, fDS, mins, hrsMin, hav, csv, getBase, getEnd, getVCoord, getVEndCoord, temCoord, checkoutEsquecido, saidaEfetiva, dedupVisitas, jornadaDia } from "../lib";
 import { BaseEditInline, Kpi, SegTabs, DateField } from "../components";
 import { EscritorioResumo } from "./EscritorioResumo";
 import { JornadaIdealCard, hm, dif } from "./JornadaIdealCard";
-import { idealDia, idealPeriodo } from "../jornadaIdeal";
+import { idealDia, idealPeriodo, inicioDoMes, fimDoMes, segundaDa } from "../jornadaIdeal";
+import { apurarPeriodo } from "../shared/pontoApuracao.js";
+import { pontoDados, feriadoDe } from "../ponto.js";
 
 function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
   const[sd,setSd]=useState(todayLocal);// v41: inicial e final abrem no dia presente
@@ -31,6 +33,14 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
     // v90: dedup por sobreposição de horário (lib.dedupVisitas) — a 2ª visita real ao mesmo cliente no dia conta
     return dedupVisitas(filtered);
   },[visits,selUser,user.name,user.id,repUserName]);
+  // v152: PONTO — quando o dia tem as marcações completas, a jornada vem do ponto (entrada → saída − intervalo).
+  // Os indicadores de visitas seguem como estão. Sem ponto (ou ainda não liberado), tudo continua pelas visitas.
+  const[ponto,setPonto]=useState(null);
+  useEffect(()=>{let vivo=true;const de0=sd<=ed?sd:ed,ate0=sd<=ed?ed:sd;const hoje=todayLocal();const de=[inicioDoMes(de0),segundaDa(de0)].sort()[0];const ate=[fimDoMes(ate0),hoje].sort()[0];
+    if(ate<de){setPonto(null);return;}
+    pontoDados(repUserId,de,ate).then(d=>{if(!vivo)return;const ap=apurarPeriodo({userId:repUserId,de,ate,marcacoes:d.marcacoes,ajustes:d.ajustes,abonos:d.abonos,escalas:d.escalas,escalaMes:d.escala_mes,feriadoDe,hoje});
+      const m={};ap.dias.forEach(x=>{if(!x.pendente&&!x.em_andamento&&x.trabalhado_min>0)m[x.data]=x.trabalhado_min;});setPonto(m);}).catch(()=>{if(vivo)setPonto(null);});
+    return()=>{vivo=false;};},[repUserId,sd,ed]);
   const pvAll=useMemo(()=>pvUser.filter(v=>{const d=toLocalDate(v.checkinTime);return d>=sd&&d<=ed;}),[pvUser,sd,ed]);
   // v90: TODAS as visitas contam (contagem, km, jornada). O selo ⚠️ (GPS longe do cadastro) é só para conferir o cadastro.
   const pv=pvAll;
@@ -60,7 +70,9 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
       segs.push(ca&&cb?hav(ca.lat,ca.lng,cb.lat,cb.lng)*1.3:0);}
     return segs;};
   const totKm=useMemo(()=>bd.reduce((acc,[dt,dvs])=>acc+calcDayKm(dvs,dt),0),[bd,dayBases,plocs,repUserId]);
-  const workH=bd.reduce((s,[,d])=>{if(!d||!d.length)return s;const sr=[...d].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));if(!sr[0]?.checkinTime||!sr[sr.length-1]?.checkoutTime)return s;return s+jornadaDia(sr).liquida;/* v112: − intervalo real (antes −1h fixa) */},0);
+  const jDia=(dt,sr)=>ponto&&ponto[dt]!=null?ponto[dt]:jornadaDia(sr).liquida;// v152: ponto completo manda
+  const workH=(()=>{let t=bd.reduce((s,[dt,d])=>{if(!d||!d.length)return s;const sr=[...d].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));if(!sr[0]?.checkinTime||!sr[sr.length-1]?.checkoutTime)return s;return s+jDia(dt,sr);/* v112: − intervalo real (antes −1h fixa) */},0);
+    if(ponto){const comVisita=new Set(bd.map(([dt])=>dt));const de0=sd<=ed?sd:ed,ate0=sd<=ed?ed:sd;for(const[dt,m]of Object.entries(ponto))if(dt>=de0&&dt<=ate0&&!comVisita.has(dt))t+=m;}return t;})();
   const mx=Math.max(1,...bd.map(([,v])=>v.length));
   // v138: ideal do período (lei do fim da escala 6×1), só até hoje — dia futuro ainda não conta
   const idealH=useMemo(()=>idealPeriodo(sd<=ed?sd:ed,sd<=ed?ed:sd,todayLocal()),[sd,ed]);
@@ -102,7 +114,7 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
           </ResponsiveContainer>
         </div>
       </div>);})()}
-    <JornadaIdealCard visitasUsuario={pvUser} sd={sd} ed={ed}/>
+    <JornadaIdealCard visitasUsuario={pvUser} sd={sd} ed={ed} pontoMin={ponto}/>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(340px,100%),1fr))",gap:16,alignItems:"start"}}>
     <div>
 {bd.length>0&&(isMe||user?.id===743088)&&<div style={{background:S.card,border:`1px solid ${S.brd}`,borderRadius:"var(--r-card)",padding:"10px 14px",marginBottom:14, boxShadow: "var(--card-shadow)"}}>
@@ -117,7 +129,7 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
     {editDay&&<BaseEditInline day={editDay} dayBases={dayBases} userId={repUserId} dayKey={!isMe?repUserId+"_"+editDay:editDay} plocs={plocs} lastVisitCoord={bd.find(([d])=>d===editDay)?getVEndCoord([...bd.find(([d])=>d===editDay)[1]].sort((a,b)=>new Date(b.checkinTime)-new Date(a.checkinTime))[0],plocs):null} onSave={(d,start,end)=>{onEditBase(d,start,end,!isMe?repUserId:null);setEditDay(null);}} onCancel={()=>setEditDay(null)}/>}
     <div style={{display:"flex",gap:6,marginBottom:12}}>
       {/* FIX: Export with correct user name and bases */}
-      <button onClick={()=>{const rows=[["Data","Vendedor","Origem","Destino","Visitas","Km","Jornada líquida","Jornada bruta","Intervalo","Ideal","Diferença","Clientes"]];bd.forEach(([dt,dvs])=>{const sr=[...dvs].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));if(!sr.length)return;const b2=getRepBase(dt);const eb=getRepEnd(dt);const dk=calcDayKm(dvs,dt);rows.push([fD(dt+"T12:00"),repUserName,b2?.label||"Casa",eb?.label||"Casa",dvs.length,dk.toFixed(1),(()=>{const j=jornadaDia(sr);return hrsMin(j.liquida);})(),(()=>{const j=jornadaDia(sr);return hrsMin(j.bruto);})(),(()=>{const j=jornadaDia(sr);return j.intervalo?hrsMin(j.intervalo)+(j.medido?"":" (padrão)"):"—";})(),hm(idealDia(dt).min),dif(jornadaDia(sr).liquida-idealDia(dt).min),dvs.map(v=>v.orgName).join(", ")]);});rows.push([],["TOTAL","","","",pv.length,totKm.toFixed(1),hrsMin(workH),"","",hm(idealH)+" (até hoje)",dif(workH-idealH),""]);csv(rows,`km-${repUserName}-${sd}-${ed}.csv`);}} style={{flex:1,textAlign:"center",padding:9,borderRadius:"var(--r-ctl)",fontSize:12.5,fontWeight:500,border:`1px solid ${S.inpBdr}`,color:S.t2,background:"transparent"}}>Exportar resumo</button>
+      <button onClick={()=>{const rows=[["Data","Vendedor","Origem","Destino","Visitas","Km","Jornada líquida","Jornada bruta","Intervalo","Ideal","Diferença","Clientes"]];bd.forEach(([dt,dvs])=>{const sr=[...dvs].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));if(!sr.length)return;const b2=getRepBase(dt);const eb=getRepEnd(dt);const dk=calcDayKm(dvs,dt);rows.push([fD(dt+"T12:00"),repUserName,b2?.label||"Casa",eb?.label||"Casa",dvs.length,dk.toFixed(1),hrsMin(jDia(dt,sr))+(ponto&&ponto[dt]!=null?" (ponto)":""),(()=>{const j=jornadaDia(sr);return hrsMin(j.bruto);})(),(()=>{const j=jornadaDia(sr);return j.intervalo?hrsMin(j.intervalo)+(j.medido?"":" (padrão)"):"—";})(),hm(idealDia(dt).min),dif(jDia(dt,sr)-idealDia(dt).min),dvs.map(v=>v.orgName).join(", ")]);});rows.push([],["TOTAL","","","",pv.length,totKm.toFixed(1),hrsMin(workH),"","",hm(idealH)+" (até hoje)",dif(workH-idealH),""]);csv(rows,`km-${repUserName}-${sd}-${ed}.csv`);}} style={{flex:1,textAlign:"center",padding:9,borderRadius:"var(--r-ctl)",fontSize:12.5,fontWeight:500,border:`1px solid ${S.inpBdr}`,color:S.t2,background:"transparent"}}>Exportar resumo</button>
       {/* FIX: Detailed export with Km column */}
       <button onClick={()=>{const rows=[["Data","In","Out","Min","Cliente","Cidade","Km Trecho","Tipo","Obs","Venda","Conferir"]];
         bd.forEach(([dt,dvs])=>{const sr=[...dvs].sort((a,b)=>new Date(a.checkinTime)-new Date(b.checkinTime));const segs=calcSegKm(sr,dt);const b2=getRepBase(dt);const eb=getRepEnd(dt);

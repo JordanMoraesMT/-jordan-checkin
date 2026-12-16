@@ -36,9 +36,10 @@ function Tabela({ cab, linhas, rotulo }) {
   </div></>;
 }
 
-export function JornadaIdealCard({ visitasUsuario, sd, ed }) {
+export function JornadaIdealCard({ visitasUsuario, sd, ed, pontoMin = null }) {
   const hoje = todayLocal();
-  const trab = useMemo(() => trabalhadoPorDia(visitasUsuario), [visitasUsuario]);
+  // v152: dia com ponto completo usa o PONTO (entrada → saída − intervalo); os outros seguem pelas visitas
+  const trab = useMemo(() => { const t = trabalhadoPorDia(visitasUsuario); if (pontoMin) for (const [k, m] of Object.entries(pontoMin)) t[k] = { min: m, visitas: (t[k] && t[k].visitas) || 0, ponto: true }; return t; }, [visitasUsuario, pontoMin]);
   const tDe = (a, b, lim = null) => { let t = 0; const fim = lim && lim < b ? lim : b; for (let s = a; s <= fim; s = addDias(s, 1)) t += (trab[s] && trab[s].min) || 0; return t; };
   const de = sd <= ed ? sd : ed, ate = sd <= ed ? ed : sd;
 
@@ -91,10 +92,10 @@ export function JornadaIdealCard({ visitasUsuario, sd, ed }) {
     <Tabela cab={["Dia", "Trabalhado", "Ideal", "Diferença"]}
       linhas={dias.map(({ s, i, t, futuro }) => <tr key={s} data-dia={s}>
         <td style={{ ...td, textAlign: "left", color: S.t2 }}><span style={{ fontWeight: 600 }}>{DOW[new Date(s + "T00:00:00Z").getUTCDay()]} {ddmm(s)}</span>{i.feriado ? <i style={{ display: "block", fontSize: 11, color: S.ts, whiteSpace: "normal" }}>{i.feriado}</i> : null}</td>
-        <td style={{ ...td, fontWeight: 700, color: S.txt }}>{t == null ? (futuro ? "" : "—") : hm(t)}</td>
+        <td style={{ ...td, fontWeight: 700, color: S.txt }}>{t == null ? (futuro ? "" : "—") : hm(t)}{trab[s] && trab[s].ponto ? <span title="pelo ponto" style={{ fontSize: 10, fontWeight: 600, color: S.acc, marginLeft: 4 }}>ponto</span> : null}</td>
         <td style={{ ...td, color: S.t2 }}>{hm(i.min)}</td>
         <td style={{ ...td, fontWeight: 600, color: futuro ? S.ts : corDif((t || 0) - i.min) }}>{futuro ? "" : dif((t || 0) - i.min)}</td>
       </tr>)} />
-    <div style={{ fontSize: 11.5, color: S.ts, fontStyle: "italic" }}>Trabalhado = 1º check-in → último check-out − intervalo real (sem intervalo medido e atravessando o almoço, desconta 1 h). Mesma regra do Dashboard e da Íris.</div>
+    <div style={{ fontSize: 11.5, color: S.ts, fontStyle: "italic" }}>{pontoMin && Object.keys(pontoMin).length ? "Dias com ponto completo: trabalhado = entrada → saída − intervalo do ponto. Demais dias: " : "Trabalhado = "}1º check-in → último check-out − intervalo real (sem intervalo medido e atravessando o almoço, desconta 1 h). Mesma regra do Dashboard e da Íris.</div>
   </div>;
 }
