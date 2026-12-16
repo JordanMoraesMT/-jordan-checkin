@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Clock } from "lucide-react";
 import { S, todayLocal } from "../lib";
 import { TIPOS, ROTULO_TIPO, escalaDoDia, marcacoesEfetivas } from "../shared/pontoApuracao.js";
-import { pontoDados, filaPonto, feriadoDe } from "../ponto.js";
+import { pontoDados, filaPonto, feriadoDeDados } from "../ponto.js";
 const CHAVE = { entrada: "ent", saida_intervalo: "sai_int", retorno_intervalo: "ret", saida: "sai" };
 
 // v152: cartão de atalho no topo dos PDVs — próxima marcação do dia (não bloqueia nada)
@@ -11,7 +11,7 @@ export function PontoAtalho({ user, onAbrir }) {
   const [txt, setTxt] = useState(null);
   useEffect(() => { let vivo = true; const hoje = todayLocal();
     pontoDados(user.id, hoje, hoje).then((d) => { if (!vivo) return;
-      const e = escalaDoDia(hoje, { escalas: d.escalas, escalaMes: d.escala_mes, feriadoDe, userId: user.id }); if (!e.marcas) return setTxt(null);
+      const e = escalaDoDia(hoje, { escalas: d.escalas, escalaMes: d.escala_mes, feriadoDe: feriadoDeDados(d), userId: user.id, ferias: d.ferias }); if (!e.marcas) return setTxt(null);
       const feitos = new Set(marcacoesEfetivas(d.marcacoes, d.ajustes).filter((m) => !m.desconsiderada).map((m) => m.tipo)); filaPonto().forEach((f) => feitos.add(f.tipo));
       const prox = TIPOS.filter((t) => e.marcas[CHAVE[t]]).find((t) => !feitos.has(t));
       setTxt(prox ? `${ROTULO_TIPO[prox]} · previsto ${e.marcas[CHAVE[prox]]}` : null);

@@ -2,10 +2,15 @@
 // Hora oficial = a do servidor. Sem internet: a marcação fica na fila deste aparelho com a hora do aparelho,
 // vai marcada como "offline" quando a rede voltar (a empresa confere). GPS é tentado, mas nunca bloqueia.
 import { API, sL, sS, sessaoAtualPonto } from "./lib";
-import { feriadosAno } from "./jornadaIdeal";
+import { feriadoDe as feriadoDeCom } from "./shared/feriados.js";
 
 const FILA = "jc:ponto-fila";
-export const feriadoDe = (d) => feriadosAno(Number(d.slice(0, 4))).get(d) || null;
+// v153: feriados = lista única (src/shared/feriados.js, igual ao Dashboard) + feriados extras do cadastro do Dashboard
+export const feriadoDe = feriadoDeCom([]);
+export const feriadoDeDados = (d) => feriadoDeCom((d && d.feriados_extras) || []);
+// parâmetros da apuração a partir da resposta de /api/ponto/dados (férias, início do controle, feriados extras)
+export const paramsApuracao = (d) => ({ marcacoes: d.marcacoes, ajustes: d.ajustes, abonos: d.abonos, escalas: d.escalas, escalaMes: d.escala_mes,
+  feriadoDe: feriadoDeDados(d), ferias: d.ferias || [], inicio: (d.inicio && d.inicio.data) || null });
 
 async function req(path, { method = "GET", body = null } = {}) {
   const tok = sessaoAtualPonto();
@@ -26,6 +31,8 @@ export const pontoEscalaMes = (b) => req("/api/ponto/escala-mes", { method: "POS
 export const pontoEscalaMesCancelar = (id) => req("/api/ponto/escala-mes-cancelar", { method: "POST", body: { id } });
 export const pontoSolicitacoes = () => req("/api/ponto/solicitacoes");
 export const pontoResponder = (b) => req("/api/ponto/solicitacao-responder", { method: "POST", body: b });
+export const pontoInicio = (b) => req("/api/ponto/inicio", { method: "POST", body: b });
+export const pontoConcordancia = (b) => req("/api/ponto/escala-mes-concordancia", { method: "POST", body: b });
 
 // GPS em até 8 s; sem permissão ou sem sinal → null (a marcação segue "sem localização")
 export function gpsRapido() {

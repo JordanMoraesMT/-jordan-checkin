@@ -1,3 +1,4 @@
+// TeamCheck v153 — v2: férias, início do controle, dispensa pela empresa, concordância do sábado; administrador não marca ponto.
 // TeamCheck v152 — PONTO do vendedor: 4 marcações, comprovante (NSR), esquecimento/erro, espelho mensal e administração.
 // Instrução "RH — escala 5x2 do Alisson" (16/12/2026). O check-in de visita NÃO é ponto. Nada de R$ nem comissão aqui.
 import { useState, useEffect, useMemo, useCallback } from "react";
@@ -6,13 +7,19 @@ import { S, USERS, todayLocal } from "../lib";
 import { DateField, SegTabs, Kpi } from "../components";
 import { TIPOS, ROTULO_TIPO, escalaDoDia, apurarPeriodo, marcacoesEfetivas, localCuiaba, minHHMM, alertasPrazo, addDias, diaSemana } from "../shared/pontoApuracao.js";
 import { pontoDados, pontoComprovantes, marcarPonto, filaPonto, enviarFilaPonto, ligarReenvioPonto, pontoSolicitar, pontoCiencia, pontoAnexo, pontoAjuste, pontoAbono, pontoAbonoCancelar,
-  pontoEscalaMes, pontoEscalaMesCancelar, pontoSolicitacoes, pontoResponder, reduzirFoto, feriadoDe } from "../ponto.js";
+  pontoEscalaMes, pontoEscalaMesCancelar, pontoSolicitacoes, pontoResponder, reduzirFoto, feriadoDeDados, paramsApuracao, pontoInicio, pontoConcordancia } from "../ponto.js";
 
 const EMPRESA = "Jordan Representações Comerciais · CNPJ 44.185.799/0001-03";
 const DOW = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const DOWc = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const ABONOS = [["atestado", "Atestado"], ["ausencia_legal", "Ausência legal (art. 473 CLT)"], ["saida_autorizada", "Saída autorizada"]];
+const ABONOS = [["atestado", "Atestado"], ["ausencia_legal", "Ausência legal (art. 473 CLT)"], ["saida_autorizada", "Saída autorizada"], ["dispensa_empresa", "Dispensa pela empresa"]];
+const AJUDA_ABONO = {
+  atestado: "Falta justificada. Sem desconto, mas no dia inteiro o vendedor perde o prêmio assiduidade (CCT, cláusula 11ª).",
+  ausencia_legal: "Falta justificada pela lei (art. 473 da CLT). Sem desconto, mas no dia inteiro perde o prêmio assiduidade.",
+  saida_autorizada: "A empresa autorizou sair antes ou chegar depois. Use em minutos; sem desconto.",
+  dispensa_empresa: "A empresa liberou o vendedor: ele NÃO faltou. Sem desconto, sem falta e NÃO perde o prêmio assiduidade.",
+};
 const ddmm = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
 const ddmmaa = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
 const hm = (m) => (m ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : "—");
@@ -21,7 +28,7 @@ const dataDe = (iso) => { const l = localCuiaba(iso); return l ? l.data : ""; };
 const fimMes = (c) => { const [y, m] = c.split("-").map(Number); return `${c}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`; };
 const mesMais = (c, n) => { let [y, m] = c.split("-").map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return `${y}-${String(m).padStart(2, "0")}`; };
 const nomeMes = (c) => `${MESES[Number(c.slice(5, 7)) - 1]}/${c.slice(0, 4)}`;
-const ROT_DIA = { util: "Dia útil", sabado_trabalho: "Sábado escalado", repouso: "Repouso", domingo: "Domingo", feriado: "Feriado", folga: "Folga compensatória", sem_escala: "Sem escala" };
+const ROT_DIA = { util: "Dia útil", sabado_trabalho: "Sábado escalado", repouso: "Repouso", domingo: "Domingo", feriado: "Feriado", folga: "Folga compensatória", sem_escala: "Sem escala", ferias: "Férias" };
 const escalaTxt = (e) => !e || !e.marcas ? (e?.feriado ? `Feriado — ${e.feriado}` : ROT_DIA[e?.tipo] || "—")
   : e.marcas.sai_int ? `${e.marcas.ent}–${e.marcas.sai_int} · ${e.marcas.ret}–${e.marcas.sai}` : `${e.marcas.ent}–${e.marcas.sai}`;
 const card = { background: S.card, border: `1px solid ${S.brd}`, borderRadius: "var(--r-card)", padding: "12px 14px", marginBottom: 14, boxShadow: "var(--card-shadow)" };
@@ -43,16 +50,16 @@ const Rot = ({ t, children }) => <label style={{ display: "block", fontSize: 12.
 // ───────────────────────── tela ─────────────────────────
 export function PontoTab({ token, user, isAdmin }) {
   const admin = isAdmin || user?.role === "admin";
-  const [sec, setSec] = useState("marcar");
+  const [sec, setSec] = useState(admin ? "espelho" : "marcar"); // v153: administrador não marca ponto (o dono não é empregado)
   const [uid, setUid] = useState(() => String(admin ? (USERS.find((u) => String(u.id) !== String(user.id))?.id || user.id) : user.id));
   useEffect(() => ligarReenvioPonto(), []);
-  const itens = [["marcar", "Marcar ponto"], ["espelho", "Espelho do mês"], ...(admin ? [["admin", "Administração"]] : [])];
+  const itens = admin ? [["espelho", "Espelho do mês"], ["admin", "Administração"]] : [["marcar", "Marcar ponto"], ["espelho", "Espelho do mês"]];
   return <div>
     <div style={{ marginBottom: 14 }}><SegTabs items={itens} value={sec} onChange={setSec} /></div>
     {admin && sec !== "marcar" && <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
       {USERS.map((u) => { const on = String(uid) === String(u.id); return <button key={u.id} onClick={() => setUid(String(u.id))} style={{ flex: "1 1 140px", padding: 10, borderRadius: "var(--r-ctl)", fontSize: 13.5, fontWeight: on ? 600 : 500, background: S.card, border: on ? `1.5px solid ${S.acc}` : `1px solid ${S.brd}`, color: on ? S.acc : S.ts, cursor: "pointer" }}>{u.n}</button>; })}
     </div>}
-    {sec === "marcar" && <Marcar user={user} />}
+    {sec === "marcar" && !admin && <Marcar user={user} />}
     {sec === "espelho" && <Espelho user={user} uid={admin ? uid : String(user.id)} admin={admin} />}
     {sec === "admin" && admin && <Administracao user={user} uid={uid} />}
   </div>;
@@ -72,7 +79,7 @@ function Marcar({ user }) {
   }, [user.id, hoje]);
   useEffect(() => { carregar(); const iv = setInterval(() => setAgora(Date.now()), 20000); return () => clearInterval(iv); }, [carregar]);
 
-  const esc = useMemo(() => escalaDoDia(hoje, { escalas: dados?.escalas, escalaMes: dados?.escala_mes, feriadoDe, userId: user.id }), [dados, hoje, user.id]);
+  const esc = useMemo(() => escalaDoDia(hoje, { escalas: dados?.escalas, escalaMes: dados?.escala_mes, feriadoDe: feriadoDeDados(dados), userId: user.id, ferias: dados?.ferias }), [dados, hoje, user.id]);
   const doDia = useMemo(() => {
     const srv = marcacoesEfetivas(dados?.marcacoes || [], dados?.ajustes || []).filter((m) => !m.desconsiderada && dataDe(m.ts) === hoje).map((m) => ({ ...m, origem: "servidor" }));
     const loc = fila.filter((f) => dataDe(f.ts_aparelho) === hoje).map((f) => ({ tipo: f.tipo, ts: f.ts_aparelho, offline: 1, pendente: true, client_id: f.client_id, erro: f.erro }));
@@ -194,7 +201,7 @@ function useMes(uid, comp, bump) {
   useEffect(() => { let vivo = true; setD(null); setErro("");
     pontoDados(uid, `${comp}-01`, fimMes(comp)).then((x) => vivo && setD(x)).catch((e) => vivo && setErro(e.message || "Erro ao carregar"));
     return () => { vivo = false; }; }, [uid, comp, bump]);
-  const ap = useMemo(() => d && apurarPeriodo({ userId: Number(uid), de: `${comp}-01`, ate: fimMes(comp), marcacoes: d.marcacoes, ajustes: d.ajustes, abonos: d.abonos, escalas: d.escalas, escalaMes: d.escala_mes, feriadoDe, hoje: todayLocal() }), [d, uid, comp]);
+  const ap = useMemo(() => d && apurarPeriodo({ userId: Number(uid), de: `${comp}-01`, ate: fimMes(comp), ...paramsApuracao(d), hoje: todayLocal() }), [d, uid, comp]);
   return { d, ap, erro };
 }
 
@@ -222,6 +229,9 @@ function Espelho({ user, uid, admin }) {
     {erro && <div style={{ ...card, color: S.dng }}>{erro}</div>}
     {!ap && !erro && <p style={{ color: S.ts, textAlign: "center" }}>Carregando espelho…</p>}
     {ap && <>
+      {(ap.inicio && ap.inicio > ap.de && ap.inicio <= ap.ate) || ap.totais.ferias ? <div style={{ fontSize: 12.5, color: S.t2, marginBottom: 10 }}>
+        {ap.inicio && ap.inicio > ap.de && ap.inicio <= ap.ate ? `Controle de ponto desde ${ddmmaa(ap.inicio)}: os dias anteriores não são apurados. ` : ""}
+        {ap.totais.ferias ? `${ap.totais.ferias} dia(s) de férias no mês (cadastro de férias do Dashboard).` : ""}</div> : null}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(140px,100%),1fr))", gap: 10, marginBottom: 14 }}>
         <Kpi k="Trabalhado" v={hm(ap.totais.trabalhado_min)} /><Kpi k="Previsto até hoje" v={hm(ap.totais.previsto_min)} />
         <Kpi k="Atrasos" v={hm(ap.totais.atraso_min)} /><Kpi k="Saídas antecipadas" v={hm(ap.totais.saida_antecipada_min)} />
@@ -265,9 +275,11 @@ function Espelho({ user, uid, admin }) {
 
 function situacao(x) {
   if (x.futuro) return "";
+  if (x.antes_inicio) return "antes do início do controle";
+  if (x.tipo_dia === "ferias") return "Férias";
   const s = [];
   if (x.em_andamento) s.push("em andamento");
-  if (x.falta) s.push("FALTA"); if (x.abonado) s.push("abonado"); if (x.pendente) s.push("marcação incompleta");
+  if (x.falta) s.push("FALTA"); if (x.abonado) s.push(x.abono_tipo === "dispensa_empresa" ? "dispensa pela empresa" : "abonado"); if (x.pendente) s.push("marcação incompleta");
   if (x.intervalo_reduzido_min) s.push(`intervalo −${x.intervalo_reduzido_min} min`);
   if (x.excedente_100_min) s.push(`dom/feriado ${hm(x.excedente_100_min)}`);
   for (const a of x.alertas) if (!["marcação incompleta", "intervalo menor que 60 min"].includes(a)) s.push(a);
@@ -285,19 +297,19 @@ function celula(x, t) {
   </div>);
 }
 function LinhaDia({ x, admin, onAjustar, onAbonar }) {
-  const escala = x.escala?.tipo === "util" ? "" : (x.escala?.feriado || ROT_DIA[x.escala?.tipo]);
+  const escala = x.escala?.tipo === "util" ? "" : x.escala?.tipo === "ferias" ? "Férias" : (x.escala?.feriado || ROT_DIA[x.escala?.tipo]);
   const forte = x.falta || x.pendente || x.atraso_min || x.saida_antecipada_min || x.alertas.length;
   const n = (m) => (m ? m : <span style={{ color: S.ts }}>—</span>);
-  return <tr style={{ borderTop: `1px solid ${S.brd}`, opacity: x.futuro ? 0.5 : 1, background: forte && !x.futuro && !x.em_andamento ? S.gold + "10" : "transparent" }}>
+  return <tr style={{ borderTop: `1px solid ${S.brd}`, opacity: x.futuro || x.antes_inicio ? 0.5 : 1, background: forte && !x.futuro && !x.em_andamento ? S.gold + "10" : "transparent" }}>
     <td style={{ padding: "7px 6px", whiteSpace: "nowrap", color: S.t2 }}><b>{DOWc[diaSemana(x.data)]} {ddmm(x.data)}</b></td>
-    <td style={{ padding: "7px 6px", color: S.ts, fontSize: 11.5 }}>{escala || escalaTxt(x.escala)}</td>
+    <td style={{ padding: "7px 6px", color: S.ts, fontSize: 11.5 }}>{x.antes_inicio && !x.escala?.feriado ? "—" : escala || escalaTxt(x.escala)}</td>
     {TIPOS.map((t) => <td key={t} style={{ padding: "7px 6px", textAlign: "center" }}>{celula(x, t)}</td>)}
     <td className="num" style={{ textAlign: "center" }}>{x.trabalhado_min ? hm(x.trabalhado_min) : "—"}</td>
     <td className="num" style={{ textAlign: "center", color: x.atraso_min ? S.dng : undefined }}>{n(x.atraso_min)}</td>
     <td className="num" style={{ textAlign: "center", color: x.saida_antecipada_min ? S.dng : undefined }}>{n(x.saida_antecipada_min)}</td>
     <td className="num" style={{ textAlign: "center", color: x.excedente_min ? S.acc : undefined }}>{n(x.excedente_min)}</td>
     <td style={{ padding: "7px 6px", fontSize: 11.5, color: x.falta ? S.dng : S.t2, maxWidth: 220 }}>{situacao(x)}</td>
-    {admin && <td style={{ padding: "4px 6px", whiteSpace: "nowrap" }}>{!x.futuro && <>
+    {admin && <td style={{ padding: "4px 6px", whiteSpace: "nowrap" }}>{!x.futuro && !x.antes_inicio && x.tipo_dia !== "ferias" && <>
       <button style={{ ...btnS, height: 28, fontSize: 12, padding: "0 8px" }} onClick={onAjustar}>Ajustar</button>{" "}
       <button style={{ ...btnS, height: 28, fontSize: 12, padding: "0 8px" }} onClick={onAbonar}>Abonar</button></>}</td>}
   </tr>;
@@ -346,7 +358,8 @@ function AbonoModal({ data, uid, onFechar, onFeito, solicitacao }) {
   };
   return <Modal titulo={`Abonar — ${ddmmaa(data)}`} onFechar={onFechar}>
     <Rot t="Motivo" /><select value={tipo} onChange={(e) => setTipo(e.target.value)} style={inp}>{ABONOS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-    <Rot t="Quanto" /><SegTabs items={[["dia", "Dia inteiro / falta"], ["min", "Minutos (atraso ou saída)"]]} value={inteiro ? "dia" : "min"} onChange={(v) => setInteiro(v === "dia")} size={12.5} />
+    <div style={{ fontSize: 12.5, color: tipo === "dispensa_empresa" ? S.acc : S.t2, marginTop: 6, lineHeight: 1.45 }}>{AJUDA_ABONO[tipo]}</div>
+    <Rot t="Quanto" /><SegTabs items={[["dia", "Dia inteiro"], ["min", "Minutos (atraso ou saída)"]]} value={inteiro ? "dia" : "min"} onChange={(v) => setInteiro(v === "dia")} size={12.5} />
     {!inteiro && <><Rot t="Minutos" /><input inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, "").slice(0, 4))} style={inp} /></>}
     <Rot t="Descrição" /><textarea rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} style={{ ...inp, resize: "vertical" }} />
     {!solicitacao?.anexo && <><Rot t="Documento (opcional)" /><label style={{ ...btnS, display: "inline-flex", alignItems: "center", gap: 6 }}><Paperclip size={15} />{anexo ? "Trocar" : "Anexar"}
@@ -363,11 +376,15 @@ function Administracao({ user, uid }) {
   const [comp, setComp] = useState(mesMais(todayLocal().slice(0, 7), 1));
   const { d, ap } = useMes(uid, comp, bump);
   const [nova, setNova] = useState(""); const [novoTipo, setNovoTipo] = useState("sabado_trabalho"); const [msg, setMsg] = useState("");
+  const [ini, setIni] = useState(""); const [msgIni, setMsgIni] = useState("");
+  useEffect(() => { setIni((d && d.inicio && d.inicio.data) || ""); }, [d]);
+  const salvarInicio = async () => { setMsgIni(""); if (!ini) return setMsgIni("Escolha a data."); try { await pontoInicio({ user_id: Number(uid), data: ini }); setMsgIni("Salvo."); setBump((b) => b + 1); } catch (e) { setMsgIni(e.message); } };
+  const anexarConcordancia = async (id, file) => { try { const a = await reduzirFoto(file); await pontoConcordancia({ id, anexo: a }); setBump((b) => b + 1); } catch (e) { alert(e.message); } };
   useEffect(() => { pontoSolicitacoes().then((r) => setSol(r.solicitacoes)).catch((e) => setErro(e.message)); }, [bump]);
   const nomeDe = (id) => USERS.find((u) => String(u.id) === String(id))?.n || id;
   const verAnexo = async (k) => { try { setAnexoVer((await pontoAnexo(k)).dataUrl); } catch (e) { alert(e.message); } };
   const abrirAcao = async (s, tipo) => {
-    try { const x = await pontoDados(s.user_id, s.data, s.data); const a = apurarPeriodo({ userId: s.user_id, de: s.data, ate: s.data, marcacoes: x.marcacoes, ajustes: x.ajustes, abonos: x.abonos, escalas: x.escalas, escalaMes: x.escala_mes, feriadoDe });
+    try { const x = await pontoDados(s.user_id, s.data, s.data); const a = apurarPeriodo({ userId: s.user_id, de: s.data, ate: s.data, ...paramsApuracao(x) });
       setAcaoSol({ s, tipo, dia: a.dias[0] }); } catch (e) { alert(e.message); }
   };
   const lancar = async () => {
@@ -378,6 +395,7 @@ function Administracao({ user, uid }) {
     const mesmo = (d?.escala_mes || []).filter((x) => x.data.slice(0, 7) === nova.slice(0, 7));
     if (novoTipo === "sabado_trabalho" && mesmo.filter((x) => x.tipo === "sabado_trabalho").length >= 2) avisos.push("já há 2 sábados escalados neste mês (limite combinado)");
     if (novoTipo === "sabado_trabalho" && mesmo.filter((x) => x.tipo === "folga_compensatoria").length <= mesmo.filter((x) => x.tipo === "sabado_trabalho").length) avisos.push("lance também a folga compensatória no mesmo mês");
+    if (novoTipo === "sabado_trabalho" && avisos.some((a) => a.includes("menos de 10 dias"))) avisos.push("SEM a concordância escrita do vendedor, este sábado vale como REPOUSO TRABALHADO (pago em dobro). Depois de lançar, anexe a foto do papel assinado em \"Anexar concordância\".");
     if (avisos.length && !confirm("Atenção:\n• " + avisos.join("\n• ") + "\n\nLançar mesmo assim?")) return;
     try { await pontoEscalaMes({ user_id: Number(uid), data: nova, tipo: novoTipo }); setNova(""); setBump((b) => b + 1); } catch (e) { setMsg(e.message); }
   };
@@ -399,15 +417,32 @@ function Administracao({ user, uid }) {
     </div>
 
     <div style={card}>
+      <div style={tit}>Início do controle de ponto — {nomeDe(uid)}</div>
+      <div style={{ fontSize: 12.5, color: S.ts, marginBottom: 8 }}>Antes desta data nenhum dia é apurado (sem falta, atraso ou alerta). Troque se o comunicado de ciência for assinado depois.
+        {d && d.inicio ? ` Hoje: ${ddmmaa(d.inicio.data)}${d.inicio.origem === "padrão" ? " (valor inicial)" : d.inicio.por ? ` — por ${d.inicio.por}` : ""}.` : " Sem data: todos os dias são apurados."}</div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <DateField value={ini} onChange={setIni} today={todayLocal()} placeholder="Data" style={{ flex: "1 1 150px" }} />
+        <button style={btnP} onClick={salvarInicio}>Salvar início</button>
+        {msgIni && <span style={{ fontSize: 13, color: msgIni === "Salvo." ? S.acc : S.dng }}>{msgIni}</span>}
+      </div>
+    </div>
+
+    <div style={card}>
       <div style={{ ...tit, display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ flex: 1 }}>Escala mensal — {nomeDe(uid)}</span>
         <button aria-label="Mês anterior" style={{ ...btnS, width: 34, height: 32, padding: 0 }} onClick={() => setComp(mesMais(comp, -1))}><ChevronLeft size={16} /></button>
         <span style={{ fontSize: 13, textTransform: "capitalize", minWidth: 120, textAlign: "center" }}>{nomeMes(comp)}</span>
         <button aria-label="Próximo mês" style={{ ...btnS, width: 34, height: 32, padding: 0 }} onClick={() => setComp(mesMais(comp, 1))}><ChevronRight size={16} /></button>
       </div>
-      <div style={{ fontSize: 12.5, color: S.ts, marginBottom: 8 }}>Até 2 sábados por mês, 08:00–12:00. Divulgar até o dia 20 do mês anterior. Cada sábado dá 1 dia útil de folga no mesmo mês.</div>
+      <div style={{ fontSize: 12.5, color: S.ts, marginBottom: 8 }}>Até 2 sábados por mês, 08:00–12:00. Divulgar até o dia 20 do mês anterior (regra interna) e com pelo menos 10 dias de antecedência. Com menos de 10 dias, o sábado só vale como escalado com a concordância escrita do vendedor. Cada sábado dá 1 dia útil de folga no mesmo mês.</div>
       {(d?.escala_mes || []).filter((x) => x.data.slice(0, 7) === comp).map((x) => <div key={x.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 0", borderTop: `1px solid ${S.brd}`, fontSize: 13 }}>
-        <span style={{ flex: 1, color: S.txt }}><b>{DOWc[diaSemana(x.data)]} {ddmmaa(x.data)}</b> · {x.tipo === "sabado_trabalho" ? "Sábado de trabalho (08:00–12:00)" : "Folga compensatória"} <i style={{ color: S.ts }}>· divulgado {ddmm(dataDe(x.divulgado_em))}</i></span>
+        <span style={{ flex: 1, color: S.txt }}><b>{DOWc[diaSemana(x.data)]} {ddmmaa(x.data)}</b> · {x.tipo === "sabado_trabalho" ? "Sábado de trabalho (08:00–12:00)" : "Folga compensatória"} <i style={{ color: S.ts }}>· divulgado {ddmm(dataDe(x.divulgado_em))}</i>
+          {x.tipo === "sabado_trabalho" && alertasPrazo(x).some((a) => a.includes("menos de 10 dias")) && (x.concordancia_anexo
+            ? <span style={{ color: S.acc }}> · com concordância ({x.concordancia_por}) <button style={{ border: "none", background: "transparent", color: S.pl, cursor: "pointer", fontSize: 12.5, padding: 0 }} onClick={() => verAnexo(x.concordancia_anexo)}>ver</button></span>
+            : <span style={{ color: S.dng }}> · menos de 10 dias, sem concordância: vale como repouso trabalhado</span>)}</span>
+        {x.tipo === "sabado_trabalho" && !x.concordancia_anexo && alertasPrazo(x).some((a) => a.includes("menos de 10 dias")) &&
+          <label style={{ ...btnS, height: 28, fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}><Paperclip size={13} />Anexar concordância
+            <input type="file" accept="image/*,application/pdf" style={{ display: "none" }} onChange={(e) => e.target.files[0] && anexarConcordancia(x.id, e.target.files[0])} /></label>}
         <button style={{ ...btnS, height: 28, fontSize: 12 }} onClick={async () => { if (confirm("Cancelar este lançamento?")) { await pontoEscalaMesCancelar(x.id); setBump((b) => b + 1); } }}>Cancelar</button>
       </div>)}
       {ap && ap.alertas.length > 0 && <div style={{ marginTop: 6 }}>{ap.alertas.map((a) => <div key={a} style={{ fontSize: 12.5, color: S.gold }}>⚠ {a}</div>)}</div>}
@@ -434,7 +469,7 @@ function imprimirEspelho({ ap, d, nome, comp, ciencia, admin }) {
   const cel = (x, t) => (x.marcacoes || []).filter((m) => m.tipo === t || (m.original && m.original.tipo === t)).map((m) =>
     `${m.desconsiderada ? "<s>" : ""}${horaDe(m.ts)}${m.desconsiderada ? "</s>" : ""}${m.offline ? "ᵒ" : ""}${m.original && m.original.ts !== m.ts ? `<br><small>orig. ${horaDe(m.original.ts)}</small>` : ""}${m.incluida ? "<br><small>incluída</small>" : ""}${m.ajuste ? "*" : ""}`).join("<br>") || "—";
   const n = (m) => (m ? m : "");
-  const linhas = ap.dias.map((x) => `<tr${x.futuro ? ' class="fut"' : ""}><td>${DOWc[diaSemana(x.data)]} ${ddmm(x.data)}</td><td>${esc(x.escala?.tipo === "util" ? escalaTxt(x.escala) : (x.escala?.feriado || ROT_DIA[x.escala?.tipo]))}</td>
+  const linhas = ap.dias.map((x) => `<tr${x.futuro || x.antes_inicio ? ' class="fut"' : ""}><td>${DOWc[diaSemana(x.data)]} ${ddmm(x.data)}</td><td>${esc(x.escala?.tipo === "util" ? escalaTxt(x.escala) : x.escala?.tipo === "ferias" ? "Férias" : (x.escala?.feriado || ROT_DIA[x.escala?.tipo]))}</td>
     ${TIPOS.map((t) => `<td class="c">${cel(x, t)}</td>`).join("")}<td class="c">${x.trabalhado_min ? hm(x.trabalhado_min) : ""}</td><td class="c">${n(x.atraso_min)}</td><td class="c">${n(x.saida_antecipada_min)}</td><td class="c">${n(x.excedente_min)}</td><td class="c">${n(x.excedente_100_min)}</td><td>${esc(situacao(x))}</td></tr>`).join("");
   const ajustes = (d.ajustes || []).map((a) => `<li>${esc(a.feito_em ? ddmmaa(dataDe(a.feito_em)) : "")} — ${esc(a.acao)} ${a.tipo ? esc(ROTULO_TIPO[a.tipo]) : ""} ${a.ts_novo ? ddmm(dataDe(a.ts_novo)) + " " + horaDe(a.ts_novo) : ""}: ${esc(a.motivo)} (${esc(a.feito_por)})</li>`).join("");
   const t = ap.totais;
@@ -445,8 +480,8 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #9EC4DC;padding
 @page{size:A4 landscape;margin:9mm}</style></head><body>
 <h1>Espelho de ponto — ${nomeMes(comp)}</h1>
 <div>${esc(EMPRESA)}</div><div>Empregado: <b>${esc(nome)}</b> · Período: ${ddmmaa(ap.de)} a ${ddmmaa(ap.ate)} · Jornada: seg a sex 08:00–12:00 e 13:00–17:24 (sáb e dom repouso, 42 h/semana)</div>
-<h2>Totais do mês</h2><div class="kv"><div>Trabalhado<b>${hm(t.trabalhado_min)}</b></div><div>Previsto<b>${hm(t.previsto_min)}</b></div><div>Atrasos<b>${hm(t.atraso_min)}</b></div><div>Saídas antecipadas<b>${hm(t.saida_antecipada_min)}</b></div><div>Excedente<b>${hm(t.excedente_min)}</b></div>
-<div>Domingo/feriado<b>${hm(t.excedente_100_min)}</b></div><div>Intervalo reduzido<b>${hm(t.intervalo_reduzido_min)}</b></div><div>Faltas<b>${t.faltas}</b></div><div>Dias abonados<b>${t.abonados}</b></div><div>Marcações incompletas<b>${t.pendentes}</b></div></div>
+${ap.inicio && ap.inicio > ap.de ? `<div>Início do controle de ponto: <b>${ddmmaa(ap.inicio)}</b> (dias anteriores não apurados)</div>` : ""}<h2>Totais do mês</h2><div class="kv"><div>Trabalhado<b>${hm(t.trabalhado_min)}</b></div><div>Previsto<b>${hm(t.previsto_min)}</b></div><div>Atrasos<b>${hm(t.atraso_min)}</b></div><div>Saídas antecipadas<b>${hm(t.saida_antecipada_min)}</b></div><div>Excedente<b>${hm(t.excedente_min)}</b></div>
+<div>Domingo/feriado<b>${hm(t.excedente_100_min)}</b></div><div>Intervalo reduzido<b>${hm(t.intervalo_reduzido_min)}</b></div><div>Faltas<b>${t.faltas}</b></div><div>Dias abonados<b>${t.abonados}</b></div><div>Dias de férias<b>${t.ferias || 0}</b></div><div>Marcações incompletas<b>${t.pendentes}</b></div></div>
 <h2>Marcações e apuração</h2><table><thead><tr><th>Dia</th><th>Escala</th><th>Entrada</th><th>Saída int.</th><th>Retorno</th><th>Saída</th><th>Trab.</th><th>Atraso (min)</th><th>Saída ant. (min)</th><th>Excedente (min)</th><th>Dom/fer. (min)</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>
 <p><small>Tolerância (CLT art. 58, § 1º): até 5 min por marcação e 10 min no dia; passou disso, conta todo o tempo de variação. * = marcação ajustada pela empresa (original mantida) · ᵒ = marcada sem internet (hora do aparelho).</small></p>
 ${ajustes ? `<h2>Ajustes da empresa</h2><ul>${ajustes}</ul>` : ""}

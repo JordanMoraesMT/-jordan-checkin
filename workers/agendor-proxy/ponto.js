@@ -1,3 +1,5 @@
+// agendor-proxy v23 (16/12/2026) — ajustes v2 do ponto: férias lidas do D1 (só as datas), início do controle (KV
+//   ponto:inicio:<user_id>), feriados extras (só data e nome), abono "dispensa_empresa", concordância escrita do sábado.
 // agendor-proxy v22 — PONTO do vendedor (4 marcações), ajustes, abonos, escala e ciência do espelho.
 // Instrução "RH — escala 5x2 do Alisson" (16/12/2026).
 //
@@ -16,7 +18,7 @@ export const ESQUEMA_PONTO = [
   "CREATE INDEX IF NOT EXISTS ix_ponto_abono_user ON ponto_abono (user_id, data)",
   "CREATE TABLE IF NOT EXISTS ponto_escala (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, desde TEXT NOT NULL, json_dias TEXT NOT NULL, semanal_min INTEGER NOT NULL, criado_por TEXT NOT NULL, criado_em TEXT DEFAULT (datetime('now')))",
   "CREATE INDEX IF NOT EXISTS ix_ponto_escala_user ON ponto_escala (user_id, desde)",
-  "CREATE TABLE IF NOT EXISTS ponto_escala_mes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, data TEXT NOT NULL, tipo TEXT NOT NULL, divulgado_em TEXT NOT NULL, criado_por TEXT NOT NULL, cancelado_por TEXT, cancelado_em TEXT)",
+  "CREATE TABLE IF NOT EXISTS ponto_escala_mes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, data TEXT NOT NULL, tipo TEXT NOT NULL, divulgado_em TEXT NOT NULL, criado_por TEXT NOT NULL, cancelado_por TEXT, cancelado_em TEXT, concordancia_anexo TEXT, concordancia_por TEXT, concordancia_em TEXT)",
   "CREATE INDEX IF NOT EXISTS ix_ponto_escmes_user ON ponto_escala_mes (user_id, data)",
   "CREATE TABLE IF NOT EXISTS ponto_solicitacao (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, user_nome TEXT, data TEXT NOT NULL, tipo TEXT, hora_informada TEXT, texto TEXT NOT NULL, anexo TEXT, status TEXT NOT NULL DEFAULT 'aberta', resposta TEXT, resolvido_por TEXT, resolvido_em TEXT, criado_em TEXT DEFAULT (datetime('now')))",
   "CREATE INDEX IF NOT EXISTS ix_ponto_solic_user ON ponto_solicitacao (user_id, data)",
@@ -25,7 +27,37 @@ export const ESQUEMA_PONTO = [
 ];
 
 const TIPOS = ["entrada", "saida_intervalo", "retorno_intervalo", "saida"];
-const ABONOS = ["atestado", "ausencia_legal", "saida_autorizada"];
+const ABONOS = ["atestado", "ausencia_legal", "saida_autorizada", "dispensa_empresa"]; // v23: dispensa pela empresa
+// v23: início do controle. Sem valor no KV vale este padrão (Alisson: 17/12/2026 — o ponto entrou no ar em 16/12 às 13:56).
+const INICIO_PADRAO = { 743347: "2026-12-17" };
+
+// v23: férias do cadastro do Dashboard (vend_comissao_config id 'geral', ferias.<nome>.gozos e .programacao.periodos).
+// Lê SÓ as datas ini/fim, direto no SQL: nenhum outro campo dessa configuração sai do servidor (comissão é interna).
+async function feriasDe(DB, uid) {
+  const u = await DB.prepare("SELECT nome FROM config_catalogo WHERE tipo='usuario' AND agendor_id=?").bind(uid).first();
+  if (!u || !u.nome) return [];
+  const { results } = await DB.prepare(
+    "SELECT json_extract(p.value,'$.ini') AS ini, json_extract(p.value,'$.fim') AS fim FROM vend_comissao_config c, json_each(c.json, '$.ferias') f, " +
+    "json_each(json_array(json_extract(f.value,'$.gozos'), json_extract(f.value,'$.programacao.periodos'))) g, json_each(g.value) p " +
+    "WHERE c.id='geral' AND f.key=? AND g.type='array'"
+  ).bind(u.nome).all();
+  const vistos = new Set(); const out = [];
+  for (const r of results || []) {
+    if (!RX_DATA.test(String(r.ini || "")) || !RX_DATA.test(String(r.fim || ""))) continue;
+    const [ini, fim] = r.ini <= r.fim ? [r.ini, r.fim] : [r.fim, r.ini];
+    if (!vistos.has(ini + fim)) { vistos.add(ini + fim); out.push({ ini, fim }); }
+  }
+  return out;
+}
+// v23: feriados extras do cadastro do Dashboard (só data e nome)
+async function feriadosExtras(DB) {
+  const { results } = await DB.prepare("SELECT json_extract(e.value,'$.data') AS data, json_extract(e.value,'$.nome') AS nome FROM vend_comissao_config c, json_each(c.json, '$.feriados_extras') e WHERE c.id='geral'").all();
+  return (results || []).filter((r) => RX_DATA.test(String(r.data || ""))).map((r) => ({ data: r.data, nome: String(r.nome || "Feriado").slice(0, 80) }));
+}
+async function inicioDe(env, uid) {
+  try { const v = await env.SYNC_KV.get("ponto:inicio:" + uid); if (v) { const o = JSON.parse(v); if (o && RX_DATA.test(o.data || "")) return { data: o.data, por: o.por || null, em: o.em || null, origem: "cadastro" }; } } catch {}
+  return INICIO_PADRAO[uid] ? { data: INICIO_PADRAO[uid], por: null, em: null, origem: "padrão" } : null;
+}
 const RX_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const RX_HORA = /^\d{2}:\d{2}$/;
 const ANEXO_MAX = 1.5 * 1024 * 1024; // foto já reduzida no aparelho (data URL)
@@ -97,10 +129,14 @@ export async function rotaPonto(request, env, url, u, json, cors) {
     const ajustes = await q("SELECT * FROM ponto_ajuste WHERE user_id=? AND ((ts_novo>=? AND ts_novo<?) OR marcacao_id IN (SELECT id FROM ponto_marcacao WHERE user_id=? AND ts_efetivo>=? AND ts_efetivo<?)) ORDER BY feito_em, id", uid, a, z, uid, a, z);
     const abonos = await q("SELECT id, user_id, data, tipo, minutos, motivo, anexo, feito_por, feito_em FROM ponto_abono WHERE user_id=? AND data>=? AND data<=? AND cancelado_em IS NULL ORDER BY data", uid, de, ate);
     const escalas = (await q("SELECT * FROM ponto_escala ORDER BY desde")).map((e) => { let d = null; try { d = JSON.parse(e.json_dias); } catch {} return { id: e.id, user_id: e.user_id, desde: e.desde, dias: d, semanal_min: e.semanal_min }; });
-    const escala_mes = await q("SELECT id, user_id, data, tipo, divulgado_em, criado_por FROM ponto_escala_mes WHERE user_id=? AND substr(data,1,7)>=substr(?,1,7) AND substr(data,1,7)<=substr(?,1,7) AND cancelado_em IS NULL ORDER BY data", uid, de, ate);
+    const escala_mes = await q("SELECT id, user_id, data, tipo, divulgado_em, criado_por, concordancia_anexo, concordancia_por, concordancia_em FROM ponto_escala_mes WHERE user_id=? AND substr(data,1,7)>=substr(?,1,7) AND substr(data,1,7)<=substr(?,1,7) AND cancelado_em IS NULL ORDER BY data", uid, de, ate);
     const solicitacoes = await q("SELECT id, user_id, user_nome, data, tipo, hora_informada, texto, anexo, status, resposta, resolvido_por, resolvido_em, criado_em FROM ponto_solicitacao WHERE user_id=? AND data>=? AND data<=? ORDER BY criado_em DESC", uid, de, ate);
     const ciencia = await q("SELECT * FROM ponto_espelho_ciencia WHERE user_id=? AND competencia>=substr(?,1,7) AND competencia<=substr(?,1,7) ORDER BY respondido_em DESC", uid, de, ate);
-    return json({ ok: true, user_id: uid, de, ate, agora: iso(), marcacoes, ajustes, abonos, escalas, escala_mes, solicitacoes, ciencia }, cors);
+    let ferias = [], feriados_extras = [];
+    try { ferias = await feriasDe(DB, uid); } catch {}
+    try { feriados_extras = await feriadosExtras(DB); } catch {}
+    const inicio = await inicioDe(env, uid);
+    return json({ ok: true, user_id: uid, de, ate, agora: iso(), marcacoes, ajustes, abonos, escalas, escala_mes, solicitacoes, ciencia, ferias, feriados_extras, inicio }, cors);
   }
 
   // ── comprovantes do vendedor (últimos 60) ──
@@ -126,7 +162,7 @@ export async function rotaPonto(request, env, url, u, json, cors) {
     const k = String(url.searchParams.get("k") || "");
     if (!/^ponto:anexo:[0-9a-f-]{36}$/.test(k)) return json({ ok: false, erro: "anexo" }, cors, 400);
     if (!admin) {
-      const s = await DB.prepare("SELECT 1 FROM ponto_solicitacao WHERE anexo=? AND user_id=? UNION SELECT 1 FROM ponto_abono WHERE anexo=? AND user_id=?").bind(k, eu, k, eu).first();
+      const s = await DB.prepare("SELECT 1 FROM ponto_solicitacao WHERE anexo=? AND user_id=? UNION SELECT 1 FROM ponto_abono WHERE anexo=? AND user_id=? UNION SELECT 1 FROM ponto_escala_mes WHERE concordancia_anexo=? AND user_id=?").bind(k, eu, k, eu, k, eu).first();
       if (!s) return json({ ok: false, erro: "sem acesso" }, cors, 403);
     }
     const v = await env.SYNC_KV.get(k); if (!v) return json({ ok: false, erro: "não encontrado" }, cors, 404);
@@ -192,8 +228,26 @@ export async function rotaPonto(request, env, url, u, json, cors) {
     const uid = parseInt(b.user_id, 10); const data = String(b.data || ""); const tipo = String(b.tipo || "");
     if (!uid || !RX_DATA.test(data) || !["sabado_trabalho", "folga_compensatoria"].includes(tipo)) return json({ ok: false, erro: "dados da escala inválidos" }, cors, 400);
     if (tipo === "sabado_trabalho" && new Date(data + "T00:00:00Z").getUTCDay() !== 6) return json({ ok: false, erro: "sábado de trabalho precisa cair num sábado" }, cors, 400);
-    const r = await DB.prepare("INSERT INTO ponto_escala_mes (user_id, data, tipo, divulgado_em, criado_por) VALUES (?,?,?,?,?)").bind(uid, data, tipo, iso(), quemFez).run();
+    let anexo = null; try { anexo = await guardarAnexo(env, b.concordancia_anexo); } catch (e) { return json({ ok: false, erro: e.message }, cors, 400); }
+    const agora = iso();
+    const r = await DB.prepare("INSERT INTO ponto_escala_mes (user_id, data, tipo, divulgado_em, criado_por, concordancia_anexo, concordancia_por, concordancia_em) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(uid, data, tipo, agora, quemFez, anexo, anexo ? quemFez : null, anexo ? agora : null).run();
     return json({ ok: true, id: r.meta && r.meta.last_row_id }, cors);
+  }
+  // v23: concordância escrita do vendedor (foto do papel assinado) para um sábado lançado com menos de 10 dias
+  if (path === "/api/ponto/escala-mes-concordancia" && request.method === "POST") {
+    const b = await body(); const id = parseInt(b && b.id, 10); if (!id) return json({ ok: false, erro: "id" }, cors, 400);
+    if (!b.anexo) return json({ ok: false, erro: "anexe a concordância assinada pelo vendedor" }, cors, 400);
+    let anexo = null; try { anexo = await guardarAnexo(env, b.anexo); } catch (e) { return json({ ok: false, erro: e.message }, cors, 400); }
+    await DB.prepare("UPDATE ponto_escala_mes SET concordancia_anexo=?, concordancia_por=?, concordancia_em=? WHERE id=? AND cancelado_em IS NULL").bind(anexo, quemFez, iso(), id).run();
+    return json({ ok: true }, cors);
+  }
+  // v23: início do controle do ponto por vendedor (KV ponto:inicio:<user_id>)
+  if (path === "/api/ponto/inicio" && request.method === "POST") {
+    const b = await body(); const uid = parseInt(b && b.user_id, 10); const data = String((b && b.data) || "");
+    if (!uid || !RX_DATA.test(data)) return json({ ok: false, erro: "usuário e data obrigatórios" }, cors, 400);
+    await env.SYNC_KV.put("ponto:inicio:" + uid, JSON.stringify({ data, por: quemFez, em: iso() }));
+    return json({ ok: true, inicio: await inicioDe(env, uid) }, cors);
   }
   if (path === "/api/ponto/escala-mes-cancelar" && request.method === "POST") {
     const b = await body(); const id = parseInt(b && b.id, 10); if (!id) return json({ ok: false, erro: "id" }, cors, 400);

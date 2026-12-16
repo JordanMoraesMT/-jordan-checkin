@@ -1,4 +1,7 @@
-// agendor-proxy — v22 (16/dez/2026)
+// agendor-proxy — v23 (16/dez/2026)
+// Novidade da v23 — ajustes do ponto (instrução v2): /api/ponto/dados traz férias (só datas, do cadastro do Dashboard),
+//   início do controle e feriados extras; abono "dispensa_empresa"; /api/ponto/inicio e /api/ponto/escala-mes-concordancia.
+// --- v22 (16/dez/2026) ---
 // Novidade da v22 — PONTO do vendedor (instrução "RH — escala 5x2 do Alisson", 16/12), em ponto.js:
 //   /api/ponto/marcar · dados · comprovantes · solicitacao · anexo · ciencia (sessão) e ajuste · abono · escala · escala-mes ·
 //   solicitacoes (só admin). Hora oficial = do servidor; offline vale a hora do aparelho marcada "offline". NSR sequencial.

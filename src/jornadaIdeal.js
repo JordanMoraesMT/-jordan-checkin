@@ -34,37 +34,10 @@ export function definirJornadaIdeal(t, origem = "configuração") {
 export const tabelaJornadaIdeal = () => TABELA;
 export const origemJornadaIdeal = () => ORIGEM;
 
-// ---- feriados (cópia fiel de feriadosAno do Dashboard) ----
-const pad = (n) => String(n).padStart(2, "0");
-const ymd = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
-function pascoa(y) {
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
-  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(Date.UTC(y, mes - 1, dia));
-}
-const somaDias = (dt, n) => { const d = new Date(dt.getTime()); d.setUTCDate(d.getUTCDate() + n); return d; };
-const isoDe = (dt) => dt.toISOString().slice(0, 10);
+// ---- feriados: v153 — lista única em src/shared/feriados.js (cópia idêntica do Dashboard, com o 08/12 de Cuiabá) ----
+import { feriadosAno as _feriadosAno } from "./shared/feriados.js";
 const _fer = new Map();
-export function feriadosAno(y) {
-  if (_fer.has(y)) return _fer.get(y);
-  const p = pascoa(y);
-  const m = new Map([
-    [ymd(y, 1, 1), "Confraternização Universal"],
-    [isoDe(somaDias(p, -2)), "Sexta-feira Santa"],
-    [ymd(y, 4, 8), "Aniversário de Cuiabá"],
-    [ymd(y, 4, 21), "Tiradentes"],
-    [ymd(y, 5, 1), "Dia do Trabalho"],
-    [isoDe(somaDias(p, 60)), "Corpus Christi"],
-    [ymd(y, 9, 7), "Independência"],
-    [ymd(y, 10, 12), "Nossa Senhora Aparecida"],
-    [ymd(y, 11, 2), "Finados"],
-    [ymd(y, 11, 15), "Proclamação da República"],
-    [ymd(y, 11, 20), "Consciência Negra"],
-    [ymd(y, 12, 25), "Natal"],
-  ]);
-  _fer.set(y, m); return m;
-}
+export function feriadosAno(y) { if (!_fer.has(y)) _fer.set(y, _feriadosAno(y)); return _fer.get(y); }
 
 // ---- datas "AAAA-MM-DD" sem fuso ----
 export const diaSemana = (s) => new Date(s + "T00:00:00Z").getUTCDay();

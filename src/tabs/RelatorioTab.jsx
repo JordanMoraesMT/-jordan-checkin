@@ -8,7 +8,7 @@ import { EscritorioResumo } from "./EscritorioResumo";
 import { JornadaIdealCard, hm, dif } from "./JornadaIdealCard";
 import { idealDia, idealPeriodo, inicioDoMes, fimDoMes, segundaDa } from "../jornadaIdeal";
 import { apurarPeriodo } from "../shared/pontoApuracao.js";
-import { pontoDados, feriadoDe } from "../ponto.js";
+import { pontoDados, paramsApuracao } from "../ponto.js";
 
 function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
   const[sd,setSd]=useState(todayLocal);// v41: inicial e final abrem no dia presente
@@ -38,7 +38,7 @@ function RelatorioTab({visits,dayBases,user,token,plocs,onEditBase}){
   const[ponto,setPonto]=useState(null);
   useEffect(()=>{let vivo=true;const de0=sd<=ed?sd:ed,ate0=sd<=ed?ed:sd;const hoje=todayLocal();const de=[inicioDoMes(de0),segundaDa(de0)].sort()[0];const ate=[fimDoMes(ate0),hoje].sort()[0];
     if(ate<de){setPonto(null);return;}
-    pontoDados(repUserId,de,ate).then(d=>{if(!vivo)return;const ap=apurarPeriodo({userId:repUserId,de,ate,marcacoes:d.marcacoes,ajustes:d.ajustes,abonos:d.abonos,escalas:d.escalas,escalaMes:d.escala_mes,feriadoDe,hoje});
+    pontoDados(repUserId,de,ate).then(d=>{if(!vivo)return;const ap=apurarPeriodo({userId:repUserId,de,ate,...paramsApuracao(d),hoje});
       const m={};ap.dias.forEach(x=>{if(!x.pendente&&!x.em_andamento&&x.trabalhado_min>0)m[x.data]=x.trabalhado_min;});setPonto(m);}).catch(()=>{if(vivo)setPonto(null);});
     return()=>{vivo=false;};},[repUserId,sd,ed]);
   const pvAll=useMemo(()=>pvUser.filter(v=>{const d=toLocalDate(v.checkinTime);return d>=sd&&d<=ed;}),[pvUser,sd,ed]);
